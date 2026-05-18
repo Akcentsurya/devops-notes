@@ -1,0 +1,850 @@
+Kubernetes Deployments — Complete Deep Dive
+
+Deployments are one of the MOST IMPORTANT Kubernetes objects.
+
+Real production Kubernetes revolves heavily around:
+
+Deployments
+ReplicaSets
+Pods
+
+If you deeply understand Deployments:
+
+You understand application lifecycle management
+Scaling becomes easy
+Rolling updates become logical
+Zero downtime deployments become understandable
+Production rollout strategies become easier
+What You Will Learn
+
+This is a COMPLETE deep dive into Deployments.
+
+You will learn:
+
+What Deployments are
+Why Deployments exist
+Problems with Pods alone
+ReplicaSets
+Desired state management
+Deployment architecture
+Scaling
+Self-healing
+Rolling updates
+Rollbacks
+Revision history
+Deployment strategies
+Recreate strategy
+RollingUpdate strategy
+Canary deployments
+Blue/Green deployments
+Max surge
+Max unavailable
+Deployment lifecycle
+Deployment states
+Deployment conditions
+Pausing deployments
+Resuming deployments
+Deployment YAML deep dive
+Resource management
+Production best practices
+Real production deployment patterns
+Troubleshooting
+Deep hands-on labs
+Failure simulation labs
+1. Why Pods Alone Are NOT Enough
+
+VERY IMPORTANT.
+
+Problem With Pods
+
+Suppose you create Pod manually:
+
+kind: Pod
+
+Problems:
+
+Pod dies → NOT recreated automatically
+Cannot scale easily
+No rolling updates
+No rollback
+No version history
+
+Pods are temporary.
+
+Real Production Need
+
+Production systems require:
+
+High availability
+Self-healing
+Scaling
+Controlled updates
+Rollbacks
+
+Deployments solve these.
+
+2. What is Deployment?
+Definition
+
+Deployment is a higher-level Kubernetes object that manages Pods and ReplicaSets.
+
+Simple Understanding
+Deployment
+    ↓
+ReplicaSet
+    ↓
+Pods
+
+Deployment NEVER directly manages containers.
+
+Responsibilities of Deployment
+Responsibility	Description
+Scaling	Increase/decrease Pods
+Self-healing	Replace failed Pods
+Rolling updates	Zero downtime updates
+Rollbacks	Revert failed versions
+Desired state	Maintain required replicas
+Real Production Example
+
+Suppose:
+
+E-commerce app
+Need 10 replicas
+Must stay available during updates
+
+Deployment handles everything.
+
+3. Deployment Architecture
+
+VERY IMPORTANT.
+
+Internal Flow
+Deployment
+    ↓
+ReplicaSet
+    ↓
+Pods
+What is ReplicaSet?
+
+ReplicaSet ensures:
+
+Desired number of Pods always running
+Why Deployment Uses ReplicaSet
+
+Deployment adds:
+
+Versioning
+Updates
+Rollbacks
+
+ReplicaSet focuses on:
+
+Maintaining replicas
+Real Example
+Deployment
+├── ReplicaSet v1
+│   ├── Pod
+│   ├── Pod
+│   └── Pod
+
+During update:
+
+Deployment
+├── ReplicaSet v1
+└── ReplicaSet v2
+4. First Deployment
+YAML
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nginx-deployment
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: nginx
+
+  template:
+    metadata:
+      labels:
+        app: nginx
+
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+Apply Deployment
+kubectl apply -f deployment.yaml
+Verify Deployment
+kubectl get deployments
+Verify ReplicaSet
+kubectl get rs
+Verify Pods
+kubectl get pods
+Observe Relationship
+
+Deployment created:
+
+ReplicaSet
+ReplicaSet created Pods
+5. Deployment YAML Deep Dive
+apiVersion
+apiVersion: apps/v1
+
+Deployment belongs to:
+
+apps API group
+replicas
+replicas: 3
+
+Desired Pod count.
+
+selector
+
+VERY IMPORTANT.
+
+What is Selector?
+
+Deployment identifies Pods using labels.
+
+Example
+selector:
+  matchLabels:
+    app: nginx
+template
+
+Defines Pod template.
+
+template.metadata.labels
+labels:
+  app: nginx
+
+Must match selector.
+
+VERY IMPORTANT RULE
+
+Selector MUST match Pod labels.
+
+Otherwise Deployment fails.
+
+6. Desired State Reconciliation
+
+CORE KUBERNETES CONCEPT.
+
+Desired State
+replicas: 3
+
+Desired:
+
+Always keep 3 Pods running
+What Happens If Pod Dies?
+
+Deployment notices:
+
+Actual replicas = 2
+Desired replicas = 3
+
+Creates new Pod automatically.
+
+Hands-On Lab — Self Healing
+Delete Pod
+kubectl delete pod <pod-name>
+Observe
+kubectl get pods -w
+
+New Pod created automatically.
+
+WHY?
+
+ReplicaSet reconciliation loop.
+
+7. Scaling Deployments
+
+VERY IMPORTANT.
+
+Manual Scaling
+kubectl scale deployment nginx-deployment --replicas=5
+Observe
+kubectl get pods
+
+Pods increased.
+
+Scale Down
+kubectl scale deployment nginx-deployment --replicas=2
+What Happens Internally?
+Deployment updated
+↓
+ReplicaSet desired replicas changed
+↓
+Pods created/deleted
+Production Use Cases
+
+Scaling used for:
+
+High traffic
+Flash sales
+Peak hours
+Resource optimization
+8. Rolling Updates
+
+MOST IMPORTANT DEPLOYMENT FEATURE.
+
+Problem Without Rolling Updates
+
+Traditional deployment:
+
+Stop old app
+↓
+Start new app
+↓
+Downtime
+Kubernetes Rolling Update
+Start new Pods gradually
+↓
+Remove old Pods gradually
+↓
+No downtime
+Update Deployment
+kubectl set image deployment/nginx-deployment nginx=nginx:1.25
+Observe Rollout
+kubectl rollout status deployment/nginx-deployment
+Watch Pods
+kubectl get pods -w
+
+Observe:
+
+New Pods created
+Old Pods terminated gradually
+Internal Rolling Update Flow
+ReplicaSet v1 → old Pods
+ReplicaSet v2 → new Pods
+
+Gradual replacement.
+
+9. Rollback
+
+VERY IMPORTANT FOR PRODUCTION.
+
+Why Rollback Needed?
+
+New version may:
+
+Crash
+Have bugs
+Break APIs
+
+Need instant recovery.
+
+Check Revision History
+kubectl rollout history deployment/nginx-deployment
+Rollback
+kubectl rollout undo deployment/nginx-deployment
+Rollback to Specific Revision
+kubectl rollout undo deployment/nginx-deployment --to-revision=2
+What Happens Internally?
+
+Deployment switches back to older ReplicaSet.
+
+10. Deployment Strategies
+
+VERY IMPORTANT.
+
+Types
+Strategy	Description
+RollingUpdate	Default
+Recreate	Destroy old then create new
+Recreate Strategy
+strategy:
+  type: Recreate
+Flow
+Delete all old Pods
+↓
+Create new Pods
+
+Causes downtime.
+
+Used When?
+
+Applications that:
+
+Cannot run multiple versions simultaneously
+
+Example:
+
+Database schema incompatibility
+RollingUpdate Strategy
+
+Default strategy.
+
+YAML
+strategy:
+  type: RollingUpdate
+Advantages
+Zero downtime
+Safer deployments
+Gradual replacement
+11. Max Surge and Max Unavailable
+
+VERY IMPORTANT.
+
+maxSurge
+
+Extra Pods allowed during update.
+
+Example
+maxSurge: 1
+
+Allows:
+
+1 extra Pod during rollout
+maxUnavailable
+
+Maximum unavailable Pods during update.
+
+Example
+maxUnavailable: 1
+Full Example
+strategy:
+  type: RollingUpdate
+
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 1
+Why Important?
+
+Controls:
+
+Availability
+Deployment speed
+Resource usage
+12. Deployment States
+Available
+
+Enough Pods available.
+
+Progressing
+
+Deployment updating.
+
+Failed
+
+Deployment stuck.
+
+Check Status
+kubectl describe deployment nginx-deployment
+Observe Conditions Section
+13. Pause and Resume Deployments
+Pause
+kubectl rollout pause deployment/nginx-deployment
+Why Useful?
+
+Batch multiple changes safely.
+
+Resume
+kubectl rollout resume deployment/nginx-deployment
+14. Deployment Revision History
+
+Every update creates revision.
+
+Why Important?
+
+Supports:
+
+Rollback
+Auditing
+Version tracking
+Check History
+kubectl rollout history deployment/nginx-deployment
+15. Deployment Labels and Selectors
+
+VERY IMPORTANT.
+
+Labels
+labels:
+  app: payment
+Selector
+selector:
+  matchLabels:
+    app: payment
+Critical Rule
+
+Selector immutable after creation.
+
+Changing it dangerous.
+
+16. Canary Deployments
+
+ADVANCED PRODUCTION STRATEGY.
+
+What is Canary?
+
+Release new version to SMALL subset of users first.
+
+Flow
+90% traffic → old version
+10% traffic → new version
+Why Important?
+
+Detect issues safely.
+
+Kubernetes Approach
+
+Usually implemented using:
+
+Multiple Deployments
+Service Mesh
+Ingress
+17. Blue/Green Deployments
+
+ADVANCED PRODUCTION STRATEGY.
+
+What is Blue/Green?
+
+Two environments:
+
+Environment	Version
+Blue	Current
+Green	New
+
+Switch traffic instantly.
+
+Flow
+Blue active
+↓
+Green deployed
+↓
+Traffic switched
+Benefits
+Instant rollback
+Safer testing
+Drawback
+
+Requires double resources.
+
+18. Resource Management
+
+VERY IMPORTANT.
+
+Example
+resources:
+  requests:
+    cpu: "250m"
+
+  limits:
+    cpu: "500m"
+Why Important?
+
+Without limits:
+
+Resource starvation
+Node instability
+19. Probes in Deployments
+
+Production deployments REQUIRE probes.
+
+Readiness Probe
+
+Controls traffic routing.
+
+Liveness Probe
+
+Restarts unhealthy containers.
+
+Example
+livenessProbe:
+  httpGet:
+    path: /
+    port: 80
+20. Deployment Troubleshooting
+
+MOST IMPORTANT PRACTICAL SKILL.
+
+Check Deployments
+kubectl get deployments
+Describe Deployment
+kubectl describe deployment nginx-deployment
+Check ReplicaSets
+kubectl get rs
+Check Pods
+kubectl get pods
+Check Logs
+kubectl logs <pod-name>
+Check Events
+kubectl get events
+21. Common Deployment Failures
+ImagePullBackOff
+
+Invalid image.
+
+CrashLoopBackOff
+
+Application crashing repeatedly.
+
+Readiness Probe Failure
+
+Pod not receiving traffic.
+
+Pending Pods
+
+Scheduling/resource issue.
+
+Failed Rollout
+
+Deployment stuck.
+
+22. Deep Hands-On Labs
+LAB 1 — Create Deployment
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: web-app
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: web
+
+  template:
+    metadata:
+      labels:
+        app: web
+
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+Apply
+kubectl apply -f deployment.yaml
+LAB 2 — Observe ReplicaSet
+kubectl get rs
+
+Observe:
+
+Deployment created ReplicaSet
+LAB 3 — Delete Pod
+kubectl delete pod <pod-name>
+
+Watch:
+
+kubectl get pods -w
+
+Observe self-healing.
+
+LAB 4 — Scale Deployment
+kubectl scale deployment web-app --replicas=5
+
+Then:
+
+kubectl get pods
+LAB 5 — Rolling Update
+
+Update image:
+
+kubectl set image deployment/web-app nginx=nginx:1.25
+
+Watch rollout:
+
+kubectl rollout status deployment/web-app
+LAB 6 — Rollback
+
+Deploy broken image:
+
+kubectl set image deployment/web-app nginx=invalid-image
+
+Observe failure.
+
+Rollback:
+
+kubectl rollout undo deployment/web-app
+LAB 7 — Pause and Resume
+
+Pause:
+
+kubectl rollout pause deployment/web-app
+
+Make changes.
+
+Resume:
+
+kubectl rollout resume deployment/web-app
+LAB 8 — Deployment History
+kubectl rollout history deployment/web-app
+LAB 9 — Resource Limits
+
+Add limits.
+
+Stress test containers.
+
+Observe scheduling.
+
+LAB 10 — Probe Failures
+
+Add broken readiness probe.
+
+Observe:
+
+Pod running
+Not receiving traffic
+LAB 11 — Observe RollingUpdate Internals
+
+During rollout:
+
+kubectl get rs -w
+
+Observe:
+
+New ReplicaSet grows
+Old ReplicaSet shrinks
+LAB 12 — Simulate CrashLoopBackOff
+
+Use invalid startup command.
+
+Observe:
+
+CrashLoopBackOff
+23. Real Production Deployment Patterns
+Web Applications
+
+Usually:
+
+Multiple replicas
+Rolling updates
+Readiness probes
+APIs
+
+Usually:
+
+Horizontal scaling
+Canary deployments
+Stateful Applications
+
+Usually:
+
+StatefulSets instead of Deployments
+Background Workers
+
+Usually:
+
+Deployments with queue consumers
+24. Production Best Practices
+1. Never Use Single Replica
+
+Use:
+
+replicas: 2+
+2. Always Use Readiness Probes
+
+Avoid broken traffic routing.
+
+3. Always Use Resource Limits
+
+Prevent node exhaustion.
+
+4. Use Rolling Updates
+
+Avoid downtime.
+
+5. Use Labels Properly
+
+Critical for organization.
+
+6. Monitor Rollouts
+
+Use:
+
+kubectl rollout status
+25. Interview Questions
+Q1. What is Deployment?
+
+Object managing ReplicaSets and Pods.
+
+Q2. Difference between Pod and Deployment?
+Pod	Deployment
+Single workload unit	Manages Pods
+No scaling	Scaling support
+No rollback	Rollback support
+Q3. What is ReplicaSet?
+
+Ensures desired number of Pods running.
+
+Q4. What is rolling update?
+
+Gradual replacement of Pods without downtime.
+
+Q5. What is rollback?
+
+Reverting deployment to previous version.
+
+Q6. Difference between maxSurge and maxUnavailable?
+Field	Meaning
+maxSurge	Extra Pods allowed
+maxUnavailable	Pods allowed down
+Q7. What causes CrashLoopBackOff?
+
+Repeated container crashes.
+
+Q8. Why readiness probes important?
+
+Prevents unhealthy Pods receiving traffic.
+
+Q9. What happens if Pod dies?
+
+ReplicaSet recreates it.
+
+Q10. Why Deployment uses ReplicaSet?
+
+ReplicaSet handles replicas while Deployment adds rollout logic.
+
+MOST IMPORTANT THINGS TO REMEMBER
+1. Deployments manage ReplicaSets
+
+ReplicaSets manage Pods.
+
+2. Pods are ephemeral
+
+Deployments provide stability.
+
+3. Rolling updates are core production feature
+
+Used everywhere.
+
+4. Readiness probes are critical
+
+Without them:
+
+Broken apps receive traffic
+5. Resource limits are mandatory
+
+Protect cluster stability.
+
+Next Recommended Topic
+
+Now you should learn:
+
+Kubernetes Services and Networking
+
+Including:
+
+ClusterIP
+NodePort
+LoadBalancer
+ExternalName
+Headless Services
+Service discovery
+DNS
+kube-proxy
+CNI
+Pod-to-Pod communication
+Ingress
+Network Policies
+Traffic flow internals
+Service mesh basics
+Real production networking
+
+This is where Kubernetes networking starts becoming truly powerful.

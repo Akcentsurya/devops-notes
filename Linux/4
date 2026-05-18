@@ -1,0 +1,743 @@
+USERS & PERMISSIONS IN LINUX — COMPLETE DEEP DIVE
+
+This is one of the MOST IMPORTANT Linux topics.
+
+If you master:
+
+users
+groups
+ownership
+permissions
+sudo
+ACLs
+special permissions
+authentication
+
+then you can:
+
+manage Linux servers
+secure production systems
+run DevOps pipelines safely
+troubleshoot permission issues
+manage Docker/Kubernetes security
+administer enterprise Linux environments
+
+Almost every production issue eventually touches:
+
+permissions
+PHASE 1 — WHY USERS EXIST IN LINUX
+WHAT IS A USER?
+
+A user is an identity inside Linux.
+
+Linux is multi-user operating system.
+
+Many users can:
+
+login
+run programs
+access files
+use resources
+
+simultaneously.
+
+WHY USERS IMPORTANT?
+
+Without users:
+
+no security
+no isolation
+no accountability
+
+Users provide:
+
+security
+ownership
+auditing
+access control
+REAL LIFE ANALOGY
+
+Imagine office building:
+
+employees have ID cards
+managers have more access
+security controls rooms
+
+Linux users work similarly.
+
+TYPES OF USERS
+Type	Purpose
+root	administrator
+normal user	human login
+system user	services/apps
+ROOT USER
+
+Most powerful account.
+
+UID:
+
+0
+
+Can:
+
+modify anything
+delete anything
+manage all users
+DANGER OF ROOT
+
+Command:
+
+rm -rf /
+
+can destroy system.
+
+That is why:
+
+root access restricted
+sudo preferred
+SYSTEM USERS
+
+Used by services:
+
+nginx
+mysql
+docker
+postgres
+
+Examples:
+
+nginx
+mysql
+www-data
+
+These usually:
+
+cannot login
+run services only
+CHECK CURRENT USER
+whoami
+CHECK USER ID
+id
+
+Example:
+
+uid=1000(surya)
+gid=1000(surya)
+groups=1000(surya)
+UID & GID
+Term	Meaning
+UID	User ID
+GID	Group ID
+
+Linux internally uses numbers.
+
+IMPORTANT UID RANGES
+Range	Purpose
+0	root
+1–999	system users
+1000+	normal users
+LAB — USER BASICS
+whoami
+id
+groups
+
+Check:
+
+cat /etc/passwd
+
+Observe users.
+
+PHASE 2 — USER DATABASE FILES
+/etc/passwd
+
+Stores user information.
+
+FORMAT
+
+Example:
+
+surya:x:1000:1000:Surya:/home/surya:/bin/bash
+
+Breakdown:
+
+Field	Meaning
+username	surya
+password placeholder	x
+UID	1000
+GID	1000
+comment	Surya
+home directory	/home/surya
+shell	/bin/bash
+WHY PASSWORD IS x?
+
+Actual password stored securely in:
+
+/etc/shadow
+/etc/shadow
+
+Contains encrypted passwords.
+
+Only root can read.
+
+VIEW SHADOW
+sudo cat /etc/shadow
+WHY IMPORTANT?
+
+Security.
+
+/etc/group
+
+Stores group information.
+
+Example:
+
+developers:x:1001:surya,john
+LAB — USER FILES
+cat /etc/passwd
+
+cat /etc/group
+
+sudo cat /etc/shadow
+PHASE 3 — USER MANAGEMENT
+CREATE USER
+sudo useradd surya
+SET PASSWORD
+sudo passwd surya
+CREATE HOME DIRECTORY
+sudo useradd -m surya
+SPECIFY SHELL
+sudo useradd -s /bin/bash surya
+DELETE USER
+sudo userdel surya
+
+Delete with home:
+
+sudo userdel -r surya
+MODIFY USER
+sudo usermod
+LOCK USER
+sudo passwd -l surya
+UNLOCK USER
+sudo passwd -u surya
+CHANGE USERNAME
+sudo usermod -l newname oldname
+REAL DEVOPS USAGE
+
+Manage:
+
+Jenkins users
+deployment accounts
+service accounts
+automation users
+LAB — USER MANAGEMENT
+
+Create user:
+
+sudo useradd -m devuser
+
+Set password:
+
+sudo passwd devuser
+
+Switch user:
+
+su - devuser
+
+Exit:
+
+exit
+
+Delete:
+
+sudo userdel -r devuser
+PHASE 4 — GROUPS IN LINUX
+WHAT IS GROUP?
+
+Collection of users.
+
+Used for:
+
+permission management
+team access control
+WHY GROUPS IMPORTANT?
+
+Instead of:
+
+assigning permissions one by one
+
+You manage groups.
+
+TYPES OF GROUPS
+Type	Meaning
+primary group	main group
+secondary group	extra memberships
+CREATE GROUP
+sudo groupadd developers
+ADD USER TO GROUP
+sudo usermod -aG developers surya
+
+IMPORTANT:
+
+-aG
+
+Without -a, groups may be overwritten.
+
+CHECK GROUPS
+groups surya
+DELETE GROUP
+sudo groupdel developers
+REAL USAGE
+
+Groups:
+
+docker
+sudo
+developers
+admins
+LAB — GROUPS
+sudo groupadd devops
+
+sudo useradd -m john
+
+sudo usermod -aG devops john
+
+groups john
+PHASE 5 — FILE OWNERSHIP
+EVERY FILE HAS:
+Attribute	Meaning
+owner	user
+group	group owner
+VIEW OWNERSHIP
+ls -l
+
+Example:
+
+-rw-r--r-- 1 surya devops
+
+Owner:
+
+surya
+
+Group:
+
+devops
+CHANGE OWNER
+sudo chown surya file.txt
+CHANGE GROUP
+sudo chgrp devops file.txt
+CHANGE BOTH
+sudo chown surya:devops file.txt
+RECURSIVE CHANGE
+sudo chown -R surya:devops project/
+REAL DEVOPS ISSUE
+
+Docker containers fail because:
+
+wrong ownership
+mounted volume ownership mismatch
+
+VERY common.
+
+LAB — OWNERSHIP
+touch test.txt
+
+ls -l
+
+sudo chown john test.txt
+
+ls -l
+PHASE 6 — PERMISSIONS (CRITICAL)
+WHAT ARE PERMISSIONS?
+
+Control access.
+
+Linux permissions decide:
+
+who can read
+who can write
+who can execute
+VIEW PERMISSIONS
+ls -l
+
+Example:
+
+-rwxr-xr--
+BREAKDOWN
+- rwx r-x r--
+Section	Meaning
+rwx	owner
+r-x	group
+r--	others
+PERMISSION TYPES
+Permission	Meaning
+r	read
+w	write
+x	execute
+FILE VS DIRECTORY PERMISSIONS
+
+VERY IMPORTANT.
+
+FILE PERMISSIONS
+Permission	Meaning
+r	read contents
+w	modify
+x	execute
+DIRECTORY PERMISSIONS
+Permission	Meaning
+r	list files
+w	create/delete
+x	enter directory
+OCTAL VALUES
+Permission	Value
+r	4
+w	2
+x	1
+COMMON VALUES
+Value	Meaning
+777	full access
+755	owner full
+644	normal file
+600	private
+chmod COMMAND
+SYMBOLIC MODE
+chmod u+x script.sh
+NUMERIC MODE
+chmod 755 script.sh
+RECURSIVE
+chmod -R 755 project/
+REAL DEVOPS USAGE
+
+Fix:
+
+scripts
+deployment permissions
+nginx configs
+SSH keys
+LAB — PERMISSIONS
+touch script.sh
+
+ls -l
+
+Add execute:
+
+chmod +x script.sh
+
+Numeric:
+
+chmod 755 script.sh
+PHASE 7 — SPECIAL PERMISSIONS
+SUID
+
+Runs as file owner.
+
+Example:
+
+/usr/bin/passwd
+
+Users modify password securely.
+
+SET SUID
+chmod u+s file
+
+Numeric:
+
+chmod 4755 file
+SGID
+
+Runs with group permissions.
+
+STICKY BIT
+
+Used on shared directories.
+
+Example:
+
+/tmp
+
+Prevents users deleting others’ files.
+
+SET STICKY BIT
+chmod +t dir
+CHECK SPECIAL PERMISSIONS
+ls -l
+
+Look for:
+
+s
+t
+LAB — SPECIAL PERMISSIONS
+mkdir shared
+
+chmod 1777 shared
+
+ls -ld shared
+PHASE 8 — sudo (SUPER IMPORTANT)
+WHAT IS sudo?
+superuser do
+
+Allows temporary root access.
+
+WHY sudo IMPORTANT?
+
+Security.
+
+Instead of logging in as root:
+
+users get controlled admin access
+EXAMPLE
+sudo apt update
+sudo CONFIG FILE
+/etc/sudoers
+
+Edit safely:
+
+sudo visudo
+ADD USER TO sudo
+
+Ubuntu:
+
+sudo usermod -aG sudo surya
+
+RHEL:
+
+sudo usermod -aG wheel surya
+REAL DEVOPS USAGE
+
+CI/CD pipelines:
+
+deploy apps
+restart services
+manage Docker
+
+via sudo.
+
+LAB — sudo
+sudo useradd -m testuser
+
+sudo usermod -aG sudo testuser
+
+Switch:
+
+su - testuser
+
+Test:
+
+sudo ls /root
+PHASE 9 — ACLs (ADVANCED)
+WHAT IS ACL?
+
+Access Control Lists.
+
+Normal permissions limited:
+
+owner/group/others
+
+ACL allows:
+
+specific users
+WHY ACL IMPORTANT?
+
+Fine-grained permissions.
+
+VIEW ACL
+getfacl file.txt
+SET ACL
+setfacl -m u:john:rwx file.txt
+REMOVE ACL
+setfacl -x u:john file.txt
+REAL USAGE
+
+Shared projects.
+
+LAB — ACL
+touch project.txt
+
+setfacl -m u:john:rwx project.txt
+
+getfacl project.txt
+PHASE 10 — PASSWORD POLICIES
+PASSWORD AGING
+
+Check:
+
+chage -l surya
+FORCE PASSWORD CHANGE
+sudo passwd -e surya
+SET EXPIRY
+sudo chage -M 30 surya
+REAL ENTERPRISE USAGE
+
+Security compliance.
+
+PHASE 11 — SWITCHING USERS
+su COMMAND
+
+Switch user.
+
+su - john
+DIFFERENCE
+Command	Meaning
+su john	partial env
+su - john	full login shell
+EXIT
+exit
+PHASE 12 — AUTHENTICATION FLOW
+LOGIN PROCESS
+username entered
+password checked
+/etc/shadow
+PAM modules
+shell assigned
+PAM
+Pluggable Authentication Modules
+
+Controls authentication.
+
+Location:
+
+/etc/pam.d
+REAL USAGE
+
+PAM used for:
+
+SSH
+sudo
+login policies
+MFA
+PHASE 13 — SSH PERMISSIONS (VERY IMPORTANT)
+SSH KEY SECURITY
+
+Private key MUST be:
+
+600
+EXAMPLE
+chmod 600 ~/.ssh/id_rsa
+WHY?
+
+SSH refuses insecure keys.
+
+~/.ssh PERMISSIONS
+chmod 700 ~/.ssh
+PHASE 14 — REAL PRODUCTION SCENARIOS
+SCENARIO 1 — SCRIPT FAILS
+
+Problem:
+
+Permission denied
+
+Fix:
+
+chmod +x deploy.sh
+SCENARIO 2 — DOCKER ACCESS DENIED
+
+Fix:
+
+sudo usermod -aG docker user
+
+Logout/login again.
+
+SCENARIO 3 — NGINX CANNOT READ FILE
+
+Fix ownership:
+
+chown nginx:nginx file
+SCENARIO 4 — SHARED TEAM DIRECTORY
+
+Use:
+
+group ownership
+SGID
+ACLs
+PHASE 15 — ADVANCED LABS
+LAB 1 — TEAM SHARED DIRECTORY
+
+Create:
+
+sudo groupadd projectteam
+
+Users:
+
+sudo useradd -m alice
+sudo useradd -m bob
+
+Add:
+
+sudo usermod -aG projectteam alice
+sudo usermod -aG projectteam bob
+
+Create shared dir:
+
+sudo mkdir /shared
+
+Set:
+
+sudo chown :projectteam /shared
+
+sudo chmod 2775 /shared
+LAB 2 — PERMISSION TROUBLESHOOTING
+
+Create file:
+
+touch secret.txt
+chmod 600 secret.txt
+
+Try access from another user.
+
+Fix properly.
+
+LAB 3 — ACL PROJECT
+touch report.txt
+
+setfacl -m u:john:r report.txt
+
+Verify.
+
+LAB 4 — sudo RESTRICTIONS
+
+Edit:
+
+sudo visudo
+
+Allow specific commands only.
+
+LAB 5 — STICKY BIT TEST
+
+Create:
+
+mkdir public
+
+chmod 1777 public
+
+Test multi-user deletion behavior.
+
+PHASE 16 — INTERVIEW QUESTIONS
+Q1 — Difference between chmod 777 and 755?
+Q2 — Explain SUID, SGID, sticky bit.
+Q3 — Difference between useradd and adduser?
+Q4 — Why sudo preferred over root login?
+Q5 — Difference between hard and soft permissions?
+Q6 — What is ACL?
+Q7 — Explain Linux authentication process.
+Q8 — Why SSH keys require 600 permission?
+Q9 — Explain /etc/passwd and /etc/shadow.
+Q10 — Difference between primary and secondary groups?
+FINAL REALITY
+
+Users & Permissions are:
+
+CORE Linux security
+mandatory DevOps knowledge
+critical for cloud
+essential for Docker/Kubernetes
+necessary for CI/CD pipelines
+
+Most production issues involve:
+
+permissions
+ownership
+sudo
+groups
+access control
+
+If you deeply master this topic:
+you become MUCH stronger Linux engineer.

@@ -1,0 +1,822 @@
+TROUBLESHOOTING — Complete Deep Dive (Beginner → Enterprise)
+
+Troubleshooting is one of the MOST IMPORTANT real-world skills in:
+
+DevOps
+SRE
+Kubernetes
+Cloud
+Linux
+Networking
+CI/CD
+Platform Engineering
+Production Support
+
+Companies pay senior engineers primarily for:
+
+finding and fixing production problems fast
+
+Anyone can deploy systems.
+
+But:
+
+real engineers solve failures under pressure
+
+This guide covers EVERYTHING deeply:
+
+What Troubleshooting is
+Troubleshooting Mindset
+Incident Response
+Root Cause Analysis
+Linux Troubleshooting
+Network Troubleshooting
+Kubernetes Troubleshooting
+Docker Troubleshooting
+CI/CD Troubleshooting
+Application Troubleshooting
+Database Troubleshooting
+Cloud Troubleshooting
+Performance Troubleshooting
+Memory/CPU Troubleshooting
+Security Troubleshooting
+Logging Troubleshooting
+Monitoring Troubleshooting
+DNS Troubleshooting
+Storage Troubleshooting
+Production Debugging
+Troubleshooting Methodologies
+Enterprise Workflows
+Labs (Beginner → Advanced)
+Real Production Scenarios
+Interview Questions
+Best Practices
+1. What is Troubleshooting?
+
+Troubleshooting means:
+
+Systematically identifying, analyzing, and fixing problems.
+
+Goal:
+
+restore system health quickly and safely
+2. Why Troubleshooting Matters
+
+Production systems ALWAYS fail:
+
+pod crashes
+CPU spikes
+DB overload
+memory leaks
+network failures
+DNS issues
+bad deployments
+
+Troubleshooting reduces:
+
+downtime
+business impact
+revenue loss
+3. Real Production Example
+
+Users report:
+
+website is down
+
+Engineer must determine:
+
+DNS issue?
+load balancer issue?
+Kubernetes issue?
+DB issue?
+expired TLS?
+app crash?
+
+This is troubleshooting.
+
+4. Troubleshooting Mindset
+
+MOST IMPORTANT.
+
+Never:
+
+panic
+randomly restart everything
+guess blindly
+
+Instead:
+
+Observe
+Analyze
+Narrow down
+Verify
+Fix
+Validate
+5. Troubleshooting Flow
+
+STANDARD WORKFLOW:
+
+Problem Detection
+      ↓
+Collect Information
+      ↓
+Identify Scope
+      ↓
+Analyze Logs/Metrics
+      ↓
+Find Root Cause
+      ↓
+Apply Fix
+      ↓
+Validate Recovery
+      ↓
+Postmortem
+6. Symptoms vs Root Cause
+
+VERY IMPORTANT.
+
+Symptom
+website slow
+Root Cause
+database connection pool exhausted
+
+Senior engineers focus on:
+
+root cause
+
+NOT symptoms only.
+
+7. Root Cause Analysis (RCA)
+
+RCA identifies:
+
+WHY failure happened
+Example
+
+Problem:
+
+pods crashing
+
+Why?
+
+memory leak
+
+Why?
+
+bad cache implementation
+8. Incident Severity Levels
+
+Typical enterprise levels:
+
+Severity	Meaning
+SEV1	production outage
+SEV2	major degradation
+SEV3	partial issue
+SEV4	minor issue
+9. Incident Response
+
+Production flow:
+
+Alert
+ ↓
+Investigation
+ ↓
+Mitigation
+ ↓
+Communication
+ ↓
+Recovery
+ ↓
+RCA
+10. Golden Troubleshooting Rule
+
+ALWAYS ask:
+
+What changed recently?
+
+Most outages caused by:
+
+deployments
+config changes
+certificate expiry
+scaling changes
+11. Linux Troubleshooting
+
+MOST IMPORTANT DEVOPS SKILL.
+
+Check System Health
+top
+htop
+free -m
+df -h
+uptime
+CPU Troubleshooting
+
+High CPU causes:
+
+infinite loops
+traffic spikes
+bad queries
+Commands
+top
+mpstat
+ps aux --sort=-%cpu
+12. Memory Troubleshooting
+
+Check memory:
+
+free -m
+vmstat
+OOMKilled
+
+VERY IMPORTANT KUBERNETES ISSUE.
+
+Means:
+
+container exceeded memory limit
+Check
+kubectl describe pod
+13. Disk Troubleshooting
+
+Check usage:
+
+df -h
+du -sh /*
+Common Problems
+logs filled disk
+Docker images huge
+inode exhaustion
+14. Network Troubleshooting
+
+MOST IMPORTANT.
+
+Connectivity Checks
+ping
+curl
+telnet
+nc
+DNS Troubleshooting
+dig
+nslookup
+host
+Routing Troubleshooting
+traceroute
+ip route
+Port Troubleshooting
+netstat -tulnp
+ss -tulnp
+15. DNS Troubleshooting
+
+VERY COMMON PRODUCTION ISSUE.
+
+Problems:
+
+wrong records
+propagation delay
+CoreDNS failure
+expired domains
+Example
+dig google.com
+16. TLS Troubleshooting
+
+Check certificates:
+
+openssl s_client -connect example.com:443
+Common TLS Problems
+expired cert
+wrong CN
+invalid CA
+protocol mismatch
+17. Kubernetes Troubleshooting
+
+MOST IMPORTANT MODERN SKILL.
+
+Check Pods
+kubectl get pods
+Describe Pod
+kubectl describe pod pod-name
+
+MOST IMPORTANT COMMAND.
+
+View Logs
+kubectl logs pod-name
+Previous Logs
+kubectl logs pod-name --previous
+
+Critical for crash debugging.
+
+Exec Into Pod
+kubectl exec -it pod-name -- sh
+18. Kubernetes Pod States
+State	Meaning
+Running	healthy
+Pending	scheduling issue
+CrashLoopBackOff	app crashing
+ImagePullBackOff	image issue
+19. CrashLoopBackOff Troubleshooting
+
+Common causes:
+
+app crash
+missing env vars
+DB unavailable
+port conflicts
+Investigation Flow
+kubectl describe pod
+↓
+kubectl logs
+↓
+check events
+20. ImagePullBackOff Troubleshooting
+
+Causes:
+
+wrong image
+registry auth failure
+image missing
+Check
+kubectl describe pod
+21. Pending Pod Troubleshooting
+
+Causes:
+
+insufficient CPU
+insufficient memory
+taints/tolerations
+node selectors
+Check
+kubectl describe pod
+kubectl describe node
+22. Node Troubleshooting
+
+Check nodes:
+
+kubectl get nodes
+Describe Node
+kubectl describe node node-name
+Common Node Issues
+disk pressure
+memory pressure
+kubelet failure
+23. Service Troubleshooting
+
+Check services:
+
+kubectl get svc
+Test Connectivity
+kubectl exec pod -- curl service-name
+24. Ingress Troubleshooting
+
+Check:
+
+ingress rules
+DNS
+TLS
+ingress controller logs
+Commands
+kubectl get ingress
+kubectl logs ingress-controller
+25. Docker Troubleshooting
+Container Logs
+docker logs container-id
+Running Containers
+docker ps
+Inspect Container
+docker inspect container-id
+Exec Into Container
+docker exec -it container-id sh
+26. CI/CD Troubleshooting
+
+Pipeline failures:
+
+dependency issue
+permissions
+test failures
+Docker build errors
+Debug Pipeline
+
+Check:
+
+logs
+environment variables
+secrets
+runner permissions
+27. Git Troubleshooting
+Merge Conflicts
+git status
+Wrong Commit
+git revert
+Recover Deleted Work
+git reflog
+
+VERY IMPORTANT.
+
+28. Application Troubleshooting
+
+Check:
+
+logs
+metrics
+traces
+dependencies
+Common Issues
+memory leaks
+thread exhaustion
+DB pool exhaustion
+deadlocks
+29. Database Troubleshooting
+
+MOST IMPORTANT PRODUCTION SKILL.
+
+PostgreSQL
+
+Check:
+
+slow queries
+locks
+replication lag
+MySQL
+
+Check:
+
+connections
+indexes
+query plans
+Common DB Problems
+missing indexes
+slow queries
+too many connections
+30. Slow Query Troubleshooting
+
+Check:
+
+EXPLAIN ANALYZE
+31. Monitoring Troubleshooting
+
+Check:
+
+missing metrics
+alert failures
+exporter health
+Prometheus Issues
+target down
+high cardinality
+TSDB full
+32. Logging Troubleshooting
+
+Check:
+
+missing logs
+FluentBit issues
+Elasticsearch/Loki failures
+Common Logging Issues
+disk full
+parser failure
+label explosion
+33. Performance Troubleshooting
+
+Investigate:
+
+CPU
+memory
+DB latency
+network latency
+disk IOPS
+Latency Troubleshooting
+
+Check:
+
+API response time
+DB query time
+DNS lookup time
+34. Memory Leak Troubleshooting
+
+Symptoms:
+
+memory continuously increases
+
+Tools:
+
+top
+heap dump
+pprof
+35. Thread Troubleshooting
+
+Java:
+
+jstack
+
+Linux:
+
+ps -eLf
+36. Storage Troubleshooting
+
+Check:
+
+disk full
+inode exhaustion
+EBS failures
+PVC issues
+Kubernetes PVC Troubleshooting
+kubectl get pvc
+kubectl describe pvc
+37. Cloud Troubleshooting
+
+AWS examples:
+
+IAM permission denied
+Security Group blocked
+EKS node failure
+ELB unhealthy
+38. Security Troubleshooting
+
+Investigate:
+
+failed logins
+suspicious traffic
+certificate failures
+secret leaks
+39. Observability-Based Troubleshooting
+
+MOST IMPORTANT MODERN APPROACH.
+
+Use:
+
+metrics
+logs
+traces
+
+Together.
+
+Example
+Alert → High latency
+ ↓
+Metrics → DB CPU high
+ ↓
+Logs → Slow queries
+ ↓
+Trace → specific API issue
+40. Troubleshooting Methodology
+
+Professional approach:
+
+Observe
+Hypothesize
+Test
+Validate
+Document
+41. Production Debugging Tips
+Change One Thing at a Time
+
+Avoid chaos.
+
+Reproduce Issue
+
+Critical step.
+
+Use Metrics + Logs Together
+
+Never rely on only one.
+
+Check Recent Deployments
+
+MOST COMMON cause.
+
+42. Communication During Incidents
+
+VERY IMPORTANT.
+
+During outages:
+
+communicate clearly
+share updates
+avoid assumptions
+43. Postmortem
+
+After incident:
+
+what happened
+impact
+timeline
+root cause
+action items
+44. Blameless Postmortem
+
+Focus:
+
+fix systems, not blame people
+45. Troubleshooting LAB — Linux CPU
+
+Generate CPU load:
+
+yes > /dev/null
+
+Investigate using:
+
+top
+46. LAB — Disk Full
+
+Create large file:
+
+fallocate -l 5G bigfile
+
+Investigate:
+
+df -h
+du -sh /*
+47. LAB — Kubernetes CrashLoopBackOff
+
+Deploy broken pod:
+
+command: ["false"]
+
+Investigate:
+
+kubectl describe pod
+kubectl logs
+48. LAB — DNS Failure
+
+Break CoreDNS.
+Investigate:
+
+nslookup kubernetes.default
+49. LAB — Memory Leak
+
+Run app consuming memory.
+Observe:
+
+top
+kubectl top pods
+50. LAB — Network Failure
+
+Block traffic with NetworkPolicy.
+Debug:
+
+curl
+ping
+tcpdump
+51. LAB — Slow Database
+
+Create missing index.
+Run slow query.
+Analyze:
+
+EXPLAIN ANALYZE
+52. LAB — CI/CD Failure
+
+Break Dockerfile intentionally.
+
+Debug:
+
+pipeline logs
+build steps
+53. LAB — TLS Failure
+
+Use expired certificate.
+
+Investigate:
+
+openssl s_client
+54. LAB — Kubernetes Pending Pods
+
+Request too much CPU:
+
+resources:
+  requests:
+    cpu: "100"
+
+Investigate:
+
+kubectl describe pod
+55. Common Troubleshooting Mistakes
+Restarting Everything Immediately
+
+Destroys evidence.
+
+Ignoring Logs
+
+Huge mistake.
+
+Assuming Root Cause
+
+Always verify.
+
+No Documentation
+
+Repeats future issues.
+
+Not Monitoring Baselines
+
+Cannot compare healthy vs unhealthy.
+
+56. Enterprise Troubleshooting Workflow
+
+Real enterprise flow:
+
+Alert Triggered
+      ↓
+On-call Engineer
+      ↓
+Dashboard Review
+      ↓
+Log Investigation
+      ↓
+Mitigation
+      ↓
+Root Cause Analysis
+      ↓
+Postmortem
+      ↓
+Preventive Actions
+57. Troubleshooting Interview Questions
+Difference between symptom and root cause?
+
+Symptoms are effects.
+Root cause is underlying reason.
+
+How troubleshoot CrashLoopBackOff?
+
+Describe pod → logs → events.
+
+How debug high CPU?
+
+top, ps, metrics, traces.
+
+How troubleshoot DNS issue?
+
+dig, nslookup, CoreDNS logs.
+
+What is RCA?
+
+Root Cause Analysis.
+
+What is a blameless postmortem?
+
+Improve systems, avoid blame.
+
+58. MOST IMPORTANT THINGS TO MASTER
+
+Focus heavily on:
+
+Linux troubleshooting
+Kubernetes debugging
+networking troubleshooting
+DNS debugging
+logs analysis
+metrics analysis
+pod failures
+CI/CD failures
+database troubleshooting
+TLS debugging
+observability
+RCA
+incident response
+59. Real Production Scenario
+
+Users report:
+
+checkout API slow
+
+Investigation:
+
+Grafana → latency spike
+ ↓
+Prometheus → DB CPU high
+ ↓
+Logs → slow queries
+ ↓
+Trace → payment endpoint
+ ↓
+DB analysis → missing index
+ ↓
+Fix index
+ ↓
+Latency restored
+
+This is REAL production troubleshooting.
+
+60. Final Production-Level Understanding
+
+Troubleshooting is:
+
+investigative engineering
+incident response
+production debugging
+reliability engineering
+operational problem solving
+
+The BEST engineers are not those who never see failures.
+
+The BEST engineers are:
+
+those who diagnose and recover systems efficiently under pressure
+
+Without troubleshooting skills:
+production systems become uncontrollable.
+
+With strong troubleshooting skills:
+
+outages reduce
+recovery becomes faster
+systems become reliable
+teams trust operations
+businesses stay online.

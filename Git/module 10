@@ -1,0 +1,223 @@
+🚀 MODULE 10: Git Workflows (Industry Standard 🔥🔥🔥)
+🧠 1. What is a Git Workflow?
+🔹 Interview Answer
+
+👉 “A Git workflow is a defined process that teams follow to manage code changes, collaboration, and releases.”
+
+🔍 Simple Meaning
+
+👉 Workflow = rules + branching strategy + collaboration pattern
+
+🔥 2. Why Workflows Matter?
+
+Without workflow:
+
+Code conflicts ❌
+Broken production ❌
+No structure ❌
+
+With workflow:
+
+Clean collaboration ✅
+Stable releases ✅
+Controlled deployments ✅
+🏢 3. Most Used Workflows in Companies
+🔹 1. Feature Branch Workflow (MOST COMMON 🔥)
+📌 Structure
+main
+ ├── feature/login
+ ├── feature/payment
+🔄 Flow
+Create feature branch
+Work + commit
+Push
+Create PR
+Merge to main
+🧠 Interview Answer
+
+👉 “Each feature is developed in an isolated branch and merged via pull request after review.”
+
+🏢 Used In
+
+👉 Startups, small teams
+
+🧪 LAB
+git checkout -b feature-auth
+# work
+git push origin feature-auth
+🔥 2. Git Flow (VERY IMPORTANT 🔥🔥🔥)
+📌 Structure
+main → production
+develop → integration
+
+feature/*
+release/*
+hotfix/*
+🔄 Flow
+Feature Development
+develop → feature → develop
+Release
+develop → release → main
+Hotfix
+main → hotfix → main + develop
+🧠 Interview Answer
+
+👉 “Git Flow uses multiple branches like main, develop, feature, release, and hotfix to manage development and releases.”
+
+🏢 Used In
+
+👉 Large enterprise systems
+
+🔥 3. Trunk-Based Development (MODERN 🔥)
+📌 Structure
+main (only branch)
+
+👉 Short-lived branches only
+
+🔄 Flow
+Developers commit frequently
+Merge quickly
+Use feature flags
+🧠 Interview Answer
+
+👉 “Trunk-based development focuses on a single main branch with frequent integrations.”
+
+🏢 Used In
+
+👉 Companies like:
+
+Google
+Netflix
+🔥 4. Forking Workflow (OPEN SOURCE 🔥)
+📌 Flow
+Fork repo in GitHub
+Clone fork
+Create branch
+Push
+Create PR to original repo
+🧠 Interview Answer
+
+👉 “Forking workflow allows external contributors to work independently and submit pull requests.”
+
+🔥 5. Workflow Comparison (IMPORTANT)
+Workflow	Complexity	Use Case
+Feature Branch	Simple	Small teams
+Git Flow	Complex	Enterprise
+Trunk-Based	Fast	Modern DevOps
+Forking	External	Open source
+🔥 6. Real DevOps Workflow (MOST IMPORTANT 🔥🔥🔥)
+🏢 Typical Company Flow
+Developer → Feature Branch → PR → Code Review → Merge → CI/CD → Deploy
+🔄 Step-by-step
+1. Pull latest code
+git pull origin main
+2. Create branch
+git checkout -b feature-api
+3. Work + commit
+4. Push
+git push origin feature-api
+5. Create PR in GitHub
+6. Code Review
+7. Merge
+8. CI/CD triggers 🚀
+🔥 7. Code Review Process
+
+👉 Reviewer checks:
+
+Code quality
+Logic
+Security
+Performance
+🧠 Interview Answer
+
+👉 “Code review ensures quality and prevents bugs before merging.”
+
+🔥 8. Best Practices (VERY IMPORTANT)
+✅ Do:
+Small commits
+Meaningful messages
+Pull frequently
+Use PRs
+❌ Don’t:
+Push directly to main
+Large commits
+Skip reviews
+🔥 9. Branch Naming Convention
+Examples:
+feature/login
+bugfix/payment-error
+hotfix/security-patch
+🧠 Interview Answer
+
+👉 “Branch naming should clearly describe the purpose like feature, bugfix, or hotfix.”
+
+🔥 10. Merge Strategies
+Types:
+Merge commit
+Squash merge
+Rebase merge
+🧠 Interview Answer
+
+👉 “Different merge strategies control how commit history is maintained.”
+
+🔥 11. Real Scenarios
+🔹 Scenario 1: Production bug
+
+👉 Create:
+
+hotfix/*
+🔹 Scenario 2: New feature
+
+👉 Create:
+
+feature/*
+🔹 Scenario 3: Release
+
+👉 Create:
+
+release/*
+🧠 MINI INTERVIEW ROUND
+❓ What is Git workflow?
+
+👉 “A process for managing code changes and collaboration.”
+
+❓ What is Git Flow?
+
+👉 “A branching strategy with main, develop, feature, release, and hotfix branches.”
+
+❓ What is trunk-based development?
+
+👉 “A workflow with a single main branch and frequent commits.”
+
+❓ What is feature branch workflow?
+
+👉 “Each feature is developed in its own branch.”
+
+❓ What is fork workflow?
+
+👉 “Used in open source for external contributions.”
+
+🧠 ADVANCED INTERVIEW QUESTIONS
+❓ Which workflow do you prefer?
+
+👉
+👉 “I prefer trunk-based or feature branch workflow depending on team size and release complexity.”
+
+❓ How do you avoid conflicts in team?
+
+👉
+👉 “By pulling frequently, using small commits, and proper branching strategy.”
+
+❓ Why not push directly to main?
+
+👉
+👉 “It can break production and bypass code review.”
+
+📌 Your Task
+
+Before next module:
+
+✅ Create feature workflow
+✅ Simulate PR flow
+✅ Try Git Flow structure
+✅ Practice naming conventions

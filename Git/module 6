@@ -1,0 +1,258 @@
+MODULE 6: Remote Repositories (GitHub/GitLab + Real Workflow 🔥)
+🧠 1. What is a Remote Repository?
+🔹 Interview Answer
+
+👉 “A remote repository is a version of the project hosted on a server that allows multiple developers to collaborate.”
+
+Examples
+GitHub
+GitLab
+Bitbucket
+🔥 2. Why Remote Repo?
+
+Without remote:
+
+Only local work ❌
+No collaboration ❌
+
+With remote:
+
+Team collaboration ✅
+Backup ✅
+CI/CD integration ✅
+🧠 3. Clone Repository
+🔹 What is clone?
+
+👉 Copy remote repo to local system
+
+Command
+git clone <repo-url>
+🧠 Interview Answer
+
+👉 “git clone creates a local copy of a remote repository including its history.”
+
+🧪 LAB
+git clone https://github.com/user/repo.git
+🔥 4. Remote Naming (origin)
+What is origin?
+
+👉 Default name of remote repo
+
+Check remotes
+git remote -v
+🧠 Interview Answer
+
+👉 “origin is the default name given to the remote repository.”
+
+🔥 5. Push (UPLOAD CODE 🔥)
+🔹 What is push?
+
+👉 Send local commits to remote
+
+Command
+git push origin main
+🧠 Interview Answer
+
+👉 “git push uploads local commits to the remote repository.”
+
+⚠️ Important
+
+👉 Push only after:
+
+Testing code
+Clean commits
+🔥 6. Pull (DOWNLOAD CHANGES)
+🔹 What is pull?
+
+👉 Fetch + merge
+
+Command
+git pull origin main
+🧠 Interview Answer
+
+👉 “git pull fetches changes from remote and merges them into the current branch.”
+
+🔥 7. Fetch vs Pull (INTERVIEW FAVORITE)
+🔹 Fetch
+git fetch
+
+👉 Only downloads
+👉 No merge
+
+🔹 Pull
+git pull
+
+👉 Fetch + merge
+
+🧠 Perfect Interview Answer
+
+👉 “git fetch downloads changes without merging, whereas git pull downloads and merges changes.”
+
+🔥 8. Upstream & Tracking Branch
+What is upstream?
+
+👉 Link between local & remote branch
+
+Set upstream
+git push -u origin main
+
+👉 After this:
+
+git push
+
+works directly
+
+🧠 Interview Answer
+
+👉 “Upstream branch is the default remote branch linked to a local branch.”
+
+🔥 9. Fork vs Clone (IMPORTANT)
+🔹 Clone
+
+👉 Copy repo locally
+
+🔹 Fork (in GitHub)
+
+👉 Copy repo to your account
+
+🧠 Interview Answer
+
+👉 “Fork creates a personal copy of a repository, whereas clone creates a local copy.”
+
+🔥 10. Pull Request (PR) 🔥🔥🔥
+What is PR?
+
+👉 Request to merge code into main branch
+
+Flow:
+Create feature branch
+Push to remote
+Create PR
+Code review
+Merge
+🧠 Interview Answer
+
+👉 “A pull request is a request to merge changes from one branch into another, usually reviewed by team members.”
+
+🏢 Real Company Workflow (VERY IMPORTANT)
+🔄 Standard Flow
+main → stable
+develop → integration
+feature → developer work
+Developer Steps
+Pull latest code
+Create branch
+Work + commit
+Push branch
+Create PR
+Code review
+Merge
+🧪 HANDS-ON LAB (REAL WORKFLOW)
+Step 1: Clone repo
+git clone <repo>
+cd repo
+Step 2: Create branch
+git checkout -b feature-login
+Step 3: Work & commit
+git add .
+git commit -m "added login feature"
+Step 4: Push
+git push origin feature-login
+Step 5: Create PR in GitHub
+🔥 11. Merge Conflict in Remote (REAL SCENARIO)
+Scenario:
+
+👉 Two developers changed same file
+
+Solution:
+git pull
+# resolve conflict
+git add .
+git commit
+git push
+🔥 12. Rebase in Teams (IMPORTANT)
+Clean history before PR
+git pull --rebase origin main
+
+👉 Avoid messy commits
+
+🏢 Company Rule
+
+👉 Use rebase:
+
+Before PR
+
+👉 Avoid:
+
+Rebasing shared branches
+🔥 13. Multiple Remotes
+Example:
+git remote add upstream <url>
+Use case:
+
+👉 Open source contribution
+
+🧠 Interview Answer
+
+👉 “Multiple remotes allow working with different repositories like origin and upstream.”
+
+🔥 14. Authentication (Real DevOps)
+Methods:
+HTTPS (username/password or token)
+SSH (recommended)
+SSH Setup:
+ssh-keygen -t rsa -b 4096
+🧠 Interview Answer
+
+👉 “SSH authentication is preferred for secure and password-less Git operations.”
+
+🧠 MINI INTERVIEW ROUND
+❓ What is remote repository?
+
+👉 “A repository hosted on a server for collaboration.”
+
+❓ Difference between fetch and pull?
+
+👉 “Fetch downloads changes, pull downloads and merges.”
+
+❓ What is origin?
+
+👉 “Default remote name.”
+
+❓ What is upstream?
+
+👉 “Linked remote branch for a local branch.”
+
+❓ What is PR?
+
+👉 “Request to merge code.”
+
+❓ What is fork?
+
+👉 “Personal copy of repo.”
+
+🧠 ADVANCED INTERVIEW QUESTIONS
+❓ How do teams collaborate using Git?
+
+👉
+👉 “Teams create feature branches, push to remote, raise pull requests, perform code reviews, and merge into main branch.”
+
+❓ How do you handle conflicts in team?
+
+👉
+👉 “I pull latest changes, resolve conflicts locally, test, and push updated code.”
+
+❓ Why use rebase before PR?
+
+👉
+👉 “To maintain clean and linear commit history.”
+
+📌 Your Task
+
+Before next module:
+
+✅ Clone repo
+✅ Push your code
+✅ Create PR (practice)
+✅ Simulate conflict
+✅ Use fetch vs pull.

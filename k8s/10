@@ -1,0 +1,944 @@
+Kubernetes Ingress — Complete Deep Dive
+
+Ingress is one of the MOST IMPORTANT production networking concepts in Kubernetes.
+
+Without Ingress:
+
+Applications become difficult to expose
+HTTPS management becomes painful
+Routing becomes messy
+Multiple LoadBalancers become expensive
+Production traffic management becomes hard
+
+Ingress solves external traffic routing problems in Kubernetes.
+
+What You Will Learn
+
+This is a COMPLETE deep dive into Kubernetes Ingress.
+
+You will learn:
+
+What Ingress is
+Why Ingress exists
+Problems without Ingress
+How Ingress works
+Ingress architecture
+Ingress Controller
+Layer 7 routing
+Host-based routing
+Path-based routing
+TLS/HTTPS
+SSL termination
+Rewrite rules
+Default backend
+Multiple domains
+Wildcard domains
+NGINX Ingress
+Traefik
+HAProxy
+Cloud LoadBalancer integration
+cert-manager
+Let’s Encrypt
+Production traffic flow
+Ingress security
+Rate limiting
+Authentication
+Canary deployments
+Blue-Green routing
+API gateway concepts
+Gateway API overview
+Troubleshooting
+Deep hands-on labs
+1. Why Ingress Exists
+
+MOST IMPORTANT QUESTION.
+
+Problem Before Ingress
+
+Suppose:
+
+20 microservices
+Each exposed using LoadBalancer
+
+Result:
+
+20 external IPs
+20 load balancers
+High cloud cost
+Complex routing
+Example Without Ingress
+service-a → LoadBalancer
+service-b → LoadBalancer
+service-c → LoadBalancer
+
+Expensive and inefficient.
+
+Kubernetes Solution
+Single Entry Point
+
+called:
+
+Ingress
+2. What is Ingress?
+Definition
+
+Ingress is a Kubernetes API object that manages external HTTP/HTTPS access to services inside a cluster.
+
+Simple Understanding
+
+Ingress acts like:
+
+Smart traffic router
+Traffic Flow
+Internet
+   ↓
+Ingress Controller
+   ↓
+Ingress Rules
+   ↓
+Services
+   ↓
+Pods
+VERY IMPORTANT
+
+Ingress itself:
+
+Does NOT handle traffic directly
+
+It only defines:
+
+Rules
+Routing logic
+Actual traffic handled by:
+Ingress Controller
+3. What Problems Ingress Solves
+
+VERY IMPORTANT.
+
+Problems Solved
+Problem	Solution
+Multiple LoadBalancers	Single entry point
+HTTPS complexity	Centralized TLS
+Routing complexity	Path/host rules
+Traffic management	Smart routing
+High cloud costs	Shared load balancer
+4. Ingress vs Service
+
+VERY IMPORTANT INTERVIEW QUESTION.
+
+Service	Ingress
+Internal exposure	External HTTP/HTTPS routing
+Layer 4	Layer 7
+TCP/UDP	HTTP/HTTPS
+Pod access	Traffic routing
+Simple Understanding
+Service = Connect to Pods
+Ingress = Route external web traffic
+5. Layer 4 vs Layer 7
+
+VERY IMPORTANT.
+
+Layer 4
+
+Works with:
+
+TCP
+UDP
+
+Example:
+
+ClusterIP
+NodePort
+LoadBalancer
+Layer 7
+
+Works with:
+
+HTTP
+HTTPS
+
+Can inspect:
+
+URL path
+Hostname
+Headers
+Why Important?
+
+Ingress can route based on:
+
+/api
+/login
+/admin
+6. Ingress Architecture
+
+VERY IMPORTANT.
+
+Full Architecture
+User Browser
+      ↓
+Cloud LoadBalancer
+      ↓
+Ingress Controller
+      ↓
+Ingress Rules
+      ↓
+Kubernetes Services
+      ↓
+Pods
+Components
+Component	Purpose
+Ingress	Routing rules
+Ingress Controller	Traffic processor
+Service	Pod access
+Pod	Application
+7. What is an Ingress Controller?
+
+MOST IMPORTANT CONCEPT.
+
+Definition
+
+Ingress Controller is the actual software implementing Ingress functionality.
+
+VERY IMPORTANT
+
+Without Ingress Controller:
+
+Ingress does NOTHING
+Popular Controllers
+Controller	Description
+NGINX Ingress	Most popular
+Traefik	Modern/simple
+HAProxy	High performance
+Istio Gateway	Service mesh integration
+AWS ALB Controller	AWS-native
+Most Common
+NGINX Ingress Controller
+8. Installing NGINX Ingress Controller
+
+For Minikube:
+
+minikube addons enable ingress
+Verify
+kubectl get pods -n ingress-nginx
+Observe
+
+NGINX controller Pods running.
+
+9. First Ingress Resource
+
+VERY IMPORTANT.
+
+Example Application
+
+Deploy:
+
+nginx Deployment
+nginx Service
+Service Example
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: nginx-service
+
+spec:
+  selector:
+    app: nginx
+
+  ports:
+  - port: 80
+    targetPort: 80
+Ingress Example
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: nginx-ingress
+
+spec:
+  rules:
+  - host: myapp.local
+
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+
+        backend:
+          service:
+            name: nginx-service
+
+            port:
+              number: 80
+Apply
+kubectl apply -f ingress.yaml
+10. How Ingress Routing Works
+
+VERY IMPORTANT.
+
+Flow
+
+User visits:
+
+http://myapp.local
+Ingress Controller Checks
+Host
+Path
+Then Routes To
+nginx-service
+Service Routes To
+
+Pods.
+
+11. Host-Based Routing
+
+VERY IMPORTANT.
+
+Problem
+
+Multiple websites on same cluster.
+
+Solution
+
+Route by hostname.
+
+Example
+rules:
+- host: api.company.com
+
+- host: shop.company.com
+Result
+Hostname	Service
+api.company.com	API service
+shop.company.com	Shop service
+Real Production Pattern
+
+VERY common in enterprises.
+
+12. Path-Based Routing
+
+VERY IMPORTANT.
+
+Problem
+
+One domain with multiple applications.
+
+Example
+company.com/api
+company.com/admin
+company.com/app
+Solution
+
+Path routing.
+
+Example YAML
+paths:
+- path: /api
+  backend:
+    service:
+      name: api-service
+
+- path: /admin
+  backend:
+    service:
+      name: admin-service
+Result
+Path	Service
+/api	API
+/admin	Admin
+13. pathType
+
+VERY IMPORTANT.
+
+Types
+Type	Meaning
+Prefix	Starts with path
+Exact	Exact match
+ImplementationSpecific	Controller-specific
+Example
+pathType: Prefix
+Common Choice
+Prefix
+14. TLS and HTTPS
+
+MOST IMPORTANT PRODUCTION TOPIC.
+
+Problem
+
+Traffic insecure over HTTP.
+
+Solution
+
+TLS termination at Ingress.
+
+HTTPS Flow
+Browser
+  ↓ HTTPS
+Ingress Controller
+  ↓ HTTP
+Service
+  ↓
+Pod
+Benefits
+Centralized certificates
+Easier management
+Security
+15. TLS Secret
+
+VERY IMPORTANT.
+
+Certificates stored as:
+Kubernetes Secret
+Example
+kubectl create secret tls my-tls \
+--cert=cert.crt \
+--key=cert.key
+Use in Ingress
+tls:
+- hosts:
+  - myapp.local
+
+  secretName: my-tls
+16. SSL Termination
+
+VERY IMPORTANT.
+
+What Happens?
+
+Ingress Controller decrypts HTTPS traffic.
+
+Why Useful?
+
+Backend applications:
+
+Simpler
+No TLS management needed
+17. cert-manager
+
+MOST IMPORTANT MODERN TOOL.
+
+Problem
+
+Manual certificate management painful.
+
+Solution
+
+cert-manager automates:
+
+Certificate issuance
+Renewal
+Common Integration
+Let's Encrypt
+Flow
+Ingress
+   ↓
+cert-manager
+   ↓
+Let's Encrypt
+   ↓
+TLS certificate automatically created
+18. Rewrite Rules
+
+VERY IMPORTANT.
+
+Problem
+
+Backend expects different URL structure.
+
+Example
+
+External:
+
+/api/users
+
+Backend expects:
+
+/users
+Solution
+
+Rewrite target.
+
+NGINX Annotation Example
+nginx.ingress.kubernetes.io/rewrite-target: /
+19. Default Backend
+
+VERY IMPORTANT.
+
+What Happens If No Rule Matches?
+
+Traffic sent to:
+
+Default backend
+Usually Returns
+404 Not Found
+20. Wildcard Domains
+
+ADVANCED TOPIC.
+
+Example
+*.company.com
+Use Cases
+Multi-tenant SaaS
+Dynamic subdomains
+Example
+host: "*.company.com"
+21. Ingress Annotations
+
+VERY IMPORTANT.
+
+What are Annotations?
+
+Controller-specific customizations.
+
+Examples
+Feature	Annotation
+Rewrite	rewrite-target
+Rate limit	limit-rps
+Auth	auth-url
+SSL redirect	force-ssl-redirect
+Example
+annotations:
+  nginx.ingress.kubernetes.io/ssl-redirect: "true"
+22. Rate Limiting
+
+VERY IMPORTANT SECURITY FEATURE.
+
+Problem
+
+Too many requests:
+
+DDoS
+Abuse
+Solution
+
+Limit requests.
+
+Example
+nginx.ingress.kubernetes.io/limit-rps: "10"
+Result
+
+Only:
+
+10 requests/second
+23. Authentication
+
+VERY IMPORTANT.
+
+Ingress Can Enforce
+Basic auth
+OAuth
+SSO
+External authentication
+Example Use Cases
+Admin portals
+Internal dashboards
+24. Canary Deployments
+
+ADVANCED PRODUCTION FEATURE.
+
+Problem
+
+Need safe deployments.
+
+Solution
+
+Route small traffic percentage to new version.
+
+Example
+90% → old version
+10% → new version
+Supported By
+
+NGINX annotations.
+
+25. Blue-Green Deployments
+
+VERY IMPORTANT.
+
+Concept
+
+Two environments:
+
+Blue (current)
+Green (new)
+
+Switch traffic instantly.
+
+Ingress Role
+
+Routes traffic to:
+
+Blue service
+OR
+Green service
+26. API Gateway Concepts
+
+VERY IMPORTANT ARCHITECTURAL TOPIC.
+
+Ingress Similar To
+
+Basic API Gateway.
+
+Features
+Routing
+TLS
+Auth
+Rate limiting
+But Dedicated API Gateways Add
+Analytics
+Monetization
+Advanced policies
+Examples
+Tool	Purpose
+Kong	API Gateway
+Apigee	Enterprise API
+Ambassador	Kubernetes-native gateway
+27. Gateway API
+
+VERY IMPORTANT FUTURE TOPIC.
+
+Problem
+
+Ingress limited and inconsistent.
+
+Solution
+
+Gateway API.
+
+Benefits
+More expressive
+Better extensibility
+Standardized traffic policies
+Future Direction
+
+Gateway API gradually replacing traditional Ingress.
+
+28. Ingress Security
+
+MOST IMPORTANT PRODUCTION SECTION.
+
+Security Risks
+Risk	Example
+Exposed admin routes	Unauthorized access
+No TLS	Traffic sniffing
+No rate limiting	Abuse
+Bad annotations	Misconfigurations
+Best Practices
+Practice	Why
+Use HTTPS everywhere	Encrypt traffic
+Restrict admin endpoints	Security
+Enable rate limiting	Protection
+Use WAF	Block attacks
+29. Web Application Firewall (WAF)
+
+ADVANCED SECURITY TOPIC.
+
+Purpose
+
+Protect applications from:
+
+SQL injection
+XSS
+Malicious traffic
+Common Integrations
+ModSecurity
+Cloudflare
+AWS WAF
+30. Multi-Ingress Controllers
+
+VERY IMPORTANT.
+
+Large Clusters May Have
+Internal Ingress
+External Ingress
+Example
+Internal apps → Internal controller
+Public apps → External controller
+ingressClassName
+
+Specifies controller.
+
+Example
+ingressClassName: nginx
+31. Troubleshooting Ingress
+
+MOST IMPORTANT PRACTICAL SKILL.
+
+Check Ingress
+kubectl get ingress
+Describe Ingress
+kubectl describe ingress my-ingress
+Check Controller Pods
+kubectl get pods -n ingress-nginx
+Check Logs
+kubectl logs <controller-pod> -n ingress-nginx
+Verify Service
+kubectl get svc
+Common Problems
+Problem	Cause
+404	Wrong rule
+503	Service unavailable
+TLS failure	Bad certificate
+No routing	Controller missing
+DNS failure	Hostname issue
+32. Deep Hands-On Labs
+LAB 1 — Install NGINX Ingress
+
+Minikube:
+
+minikube addons enable ingress
+LAB 2 — Create First Ingress
+
+Deploy:
+
+nginx Deployment
+Service
+Ingress
+
+Access application.
+
+LAB 3 — Host-Based Routing
+
+Create:
+
+api.local
+shop.local
+
+Route to different services.
+
+LAB 4 — Path-Based Routing
+
+Create:
+
+/api
+/admin
+
+Route separately.
+
+LAB 5 — TLS Setup
+
+Create:
+
+Self-signed certificate
+TLS Secret
+
+Enable HTTPS.
+
+LAB 6 — cert-manager
+
+Install:
+
+cert-manager
+
+Generate automatic certificates.
+
+LAB 7 — Rewrite Rules
+
+Rewrite:
+
+/api/users → /users
+LAB 8 — Rate Limiting
+
+Limit:
+
+5 requests/sec
+
+Test using curl loop.
+
+LAB 9 — Canary Deployment
+
+Route:
+
+10% traffic
+
+to new version.
+
+LAB 10 — Blue-Green Routing
+
+Switch traffic between:
+
+blue
+green
+LAB 11 — Multi-Domain Setup
+
+Use:
+
+app1.local
+app2.local
+app3.local
+LAB 12 — Ingress Debugging
+
+Break:
+
+Service name
+TLS Secret
+Path rules
+
+Practice troubleshooting.
+
+LAB 13 — Authentication
+
+Protect:
+
+/admin
+
+using basic auth.
+
+LAB 14 — Observe Controller Logs
+
+Monitor routing decisions.
+
+LAB 15 — Gateway API Exploration
+
+Install Gateway API CRDs.
+
+Compare with Ingress.
+
+33. Real Production Architecture
+
+Example:
+
+Internet
+   ↓
+Cloud Load Balancer
+   ↓
+NGINX Ingress Controller
+   ↓
+Ingress Rules
+   ↓
+Services
+   ↓
+Microservices
+34. Production Best Practices
+
+VERY IMPORTANT.
+
+1. Use HTTPS Everywhere
+
+Mandatory.
+
+2. Use cert-manager
+
+Automate certificates.
+
+3. Use Rate Limiting
+
+Prevent abuse.
+
+4. Separate Internal/External Traffic
+
+Improve security.
+
+5. Monitor Ingress
+
+Track:
+
+Errors
+Latency
+Traffic spikes
+6. Use WAF
+
+Protect applications.
+
+7. Keep Controller Highly Available
+
+Multiple replicas.
+
+8. Use Gateway API for New Designs
+
+Modern architecture direction.
+
+35. Interview Questions
+Q1. What is Ingress?
+
+Manages external HTTP/HTTPS access to services.
+
+Q2. Difference between Service and Ingress?
+
+Service exposes Pods.
+Ingress routes external web traffic.
+
+Q3. Does Ingress work without controller?
+
+No.
+
+Q4. What is Ingress Controller?
+
+Software implementing Ingress functionality.
+
+Q5. Most popular Ingress Controller?
+
+NGINX Ingress Controller.
+
+Q6. Difference between Layer 4 and Layer 7?
+
+Layer 7 understands HTTP details.
+
+Q7. What is TLS termination?
+
+Ingress decrypts HTTPS traffic.
+
+Q8. What is cert-manager?
+
+Automates certificate management.
+
+Q9. What is host-based routing?
+
+Routing based on domain names.
+
+Q10. What is path-based routing?
+
+Routing based on URL paths.
+
+MOST IMPORTANT THINGS TO REMEMBER
+1. Ingress defines routing rules
+
+Controller actually processes traffic.
+
+2. Ingress is Layer 7
+
+Can inspect HTTP requests.
+
+3. HTTPS centralized at Ingress
+
+Major production advantage.
+
+4. One Ingress can expose many services
+
+Huge cost and management benefit.
+
+5. Gateway API is future evolution of Ingress
+
+Very important modern trend.
+
+Next Recommended Topic
+
+Now you should learn:
+
+Kubernetes Networking Deep Dive
+
+Including:
+
+CNI
+Pod networking
+Service networking
+kube-proxy
+iptables
+IPVS
+CoreDNS
+Network Policies
+Cluster DNS
+Service discovery
+Overlay networking
+Calico
+Flannel
+Cilium
+eBPF
+East-West traffic
+North-South traffic
+Service mesh
+Istio
+Linkerd
+Advanced traffic engineering
+
+This is one of the deepest and most important areas in Kubernetes production architecture.

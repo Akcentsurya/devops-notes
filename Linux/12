@@ -1,0 +1,1101 @@
+
+
+
+teach me every single topic what is it, why,how,where we use it
+with DEEP AND MORE LABS for better understanding. do not skip any topic.
+
+
+
+
+
+
+15. Environment Variables
+16. Advanced Networking
+17. Storage/LVM
+
+15. Environment Variables
+15.1 What Are Environment Variables?
+Environment Variables are key-value pairs stored by the operating system or shell.
+
+Example:
+
+NAME=surya
+PORT=8080
+DB_PASSWORD=secret123
+They are used by applications and scripts to get configuration dynamically.
+
+Why We Use Environment Variables
+Without env variables:
+
+password = "mysecretpassword"
+Problems:
+
+Hardcoded secrets
+
+Not secure
+
+Cannot change per environment
+
+Difficult for CI/CD
+
+Bad DevOps practice
+
+With env variables:
+
+password = os.getenv("DB_PASSWORD")
+Now:
+
+Dev environment → different password
+
+Prod environment → different password
+
+No code changes needed
+
+Where We Use Environment Variables
+Area	Usage
+Linux	PATH, HOME
+Docker	Container config
+Kubernetes	Secrets/ConfigMaps
+CI/CD	API keys
+Applications	DB credentials
+Cloud	AWS keys
+Jenkins	Build parameters
+Terraform	Cloud credentials
+Common Environment Variables in Linux
+Variable	Meaning
+PATH	Command search paths
+HOME	User home directory
+USER	Current username
+SHELL	Current shell
+HOSTNAME	Machine hostname
+PWD	Present working directory
+View Environment Variables
+printenv
+OR
+
+env
+View specific variable:
+
+echo $HOME
+echo $PATH
+PATH Variable Deep Dive
+Example:
+
+echo $PATH
+Output:
+
+/usr/local/bin:/usr/bin:/bin
+Meaning:
+
+Linux searches commands in these directories.
+
+When you run:
+
+python
+Linux searches:
+
+/usr/local/bin
+
+/usr/bin
+
+/bin
+
+Temporary Environment Variables
+export APP_ENV=dev
+Check:
+
+echo $APP_ENV
+Temporary means:
+
+Exists only in current shell session
+
+Permanent Environment Variables
+Bash
+File:
+
+~/.bashrc
+Add:
+
+export JAVA_HOME=/usr/lib/jvm/java-17
+Apply:
+
+source ~/.bashrc
+System-Wide Variables
+File:
+
+/etc/environment
+OR
+
+/etc/profile
+Unset Environment Variable
+unset APP_ENV
+LAB 1 — Basic Environment Variables
+Step 1
+export NAME=surya
+Step 2
+echo $NAME
+Step 3
+Open another terminal:
+
+echo $NAME
+Notice:
+
+Variable not available
+
+Because it's shell-local
+
+LAB 2 — Permanent Variables
+Step 1
+nano ~/.bashrc
+Add:
+
+export COMPANY=akcent
+Step 2
+source ~/.bashrc
+Step 3
+echo $COMPANY
+Environment Variables in Applications
+Python Example
+import os
+
+db = os.getenv("DB_HOST")
+print(db)
+Run:
+
+export DB_HOST=localhost
+python app.py
+Node.js Example
+console.log(process.env.PORT)
+Java Example
+System.getenv("JAVA_HOME");
+.env Files
+Used heavily in:
+
+Docker
+
+Node.js
+
+Python
+
+Kubernetes
+
+Example:
+
+DB_HOST=localhost
+DB_USER=root
+DB_PASS=secret
+Why .env Files Exist
+Benefits:
+
+Centralized config
+
+Easy environment switching
+
+Secure secret separation
+
+CI/CD friendly
+
+Security Risks
+Never:
+
+Commit .env to GitHub
+
+Bad:
+
+git add .env
+Good:
+
+.gitignore
+
+.env
+Environment Variables in Docker
+Run:
+
+docker run -e APP_ENV=prod nginx
+Inside container:
+
+echo $APP_ENV
+Docker Compose Example
+environment:
+  - DB_HOST=mysql
+  - PORT=8080
+Kubernetes Environment Variables
+env:
+  - name: APP_ENV
+    value: production
+Kubernetes ConfigMap
+Used for:
+
+Non-secret configs
+
+Example:
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+data:
+  APP_ENV: production
+Kubernetes Secrets
+Used for:
+
+Passwords
+
+Tokens
+
+API Keys
+
+CI/CD Environment Variables
+Used in:
+
+Jenkins
+
+GitHub Actions
+
+GitLab CI
+
+Example:
+
+env:
+  AWS_REGION: ap-south-1
+GitHub Actions Secrets
+Repository:
+
+Settings → Secrets
+
+Example:
+
+${{ secrets.AWS_SECRET }}
+AWS Environment Variables
+Example:
+
+export AWS_ACCESS_KEY_ID=xxxx
+export AWS_SECRET_ACCESS_KEY=yyyy
+LAB 3 — Build Real Config-Based App
+Step 1 Create App
+import os
+
+env = os.getenv("APP_ENV")
+
+if env == "prod":
+    print("Production DB")
+else:
+    print("Dev DB")
+Step 2 Run
+export APP_ENV=prod
+python app.py
+Output:
+
+Production DB
+Real Production Architecture
+Developer
+   ↓
+GitHub
+   ↓
+CI/CD
+   ↓
+Kubernetes Secret
+   ↓
+Container ENV
+   ↓
+Application Reads ENV
+Advanced Topics
+Variable Scope
+Scope	Meaning
+Local	Current shell only
+Exported	Child processes inherit
+System	Entire OS
+Process Environment
+Every process gets its own environment.
+
+View process env:
+
+cat /proc/<PID>/environ
+Child Process Example
+export TEST=hello
+bash
+echo $TEST
+Child shell inherits.
+
+Common Production Mistakes
+Mistake	Problem
+Hardcoding secrets	Security risk
+Committing .env	Credential leak
+Using same env everywhere	Wrong deployment
+Large configs in env	Hard to manage
+Interview Questions
+What is PATH?
+Linux command search path variable.
+
+Difference Between Local and Exported Variable?
+Local	Exported
+Current shell only	Available to child processes
+Why Use Environment Variables?
+Dynamic configuration
+
+Security
+
+Multi-environment support
+
+CI/CD integration
+
+Mini Project — Multi-Environment Deployment
+Goal:
+
+Same app
+
+Different environments
+
+Dev
+export DB_HOST=dev-db
+QA
+export DB_HOST=qa-db
+Prod
+export DB_HOST=prod-db
+Same code.
+Different behavior.
+
+16. Advanced Networking
+What Is Networking?
+Networking means:
+
+Communication between systems.
+
+Example:
+
+Browser ↔ Server
+
+Pod ↔ Pod
+
+Container ↔ Database
+
+Why Networking Matters in DevOps
+Everything depends on networking:
+
+SSH
+
+Docker
+
+Kubernetes
+
+CI/CD
+
+APIs
+
+Cloud
+
+Monitoring
+
+Without networking:
+
+Systems cannot communicate.
+
+Networking Layers (Simplified)
+Layer	Example
+Application	HTTP
+Transport	TCP/UDP
+Network	IP
+Data Link	MAC
+Physical	Cable
+IP Address
+Unique identifier of machine.
+
+Example:
+
+192.168.1.10
+Public vs Private IP
+Type	Example
+Public	8.8.8.8
+Private	192.168.x.x
+Check IP Address
+ip addr
+OR
+
+ifconfig
+CIDR Notation
+Example:
+
+192.168.1.0/24
+Meaning:
+
+24 bits network
+
+256 addresses
+
+Subnetting
+Splitting network into smaller networks.
+
+Why?
+
+Security
+
+Isolation
+
+Better management
+
+Gateway
+Router IP that sends traffic outside network.
+
+View:
+
+ip route
+DNS (Domain Name System)
+Converts:
+
+google.com → IP
+Without DNS:
+
+Internet unusable for humans.
+
+DNS Lookup
+nslookup google.com
+OR
+
+dig google.com
+TCP vs UDP
+TCP	UDP
+Reliable	Faster
+Ordered	No guarantee
+SSH	Video streaming
+Ports
+Used to identify services.
+
+Port	Service
+22	SSH
+80	HTTP
+443	HTTPS
+3306	MySQL
+5432	PostgreSQL
+Check Listening Ports
+ss -tulnp
+TCP Handshake
+3-way handshake:
+
+SYN
+SYN-ACK
+ACK
+Connection established.
+
+LAB 1 — Explore Networking
+ip addr
+ip route
+ss -tulnp
+hostname -I
+Understand:
+
+IP
+
+Gateway
+
+Open ports
+
+Ping
+Tests connectivity.
+
+ping google.com
+Traceroute
+Shows path packets travel.
+
+traceroute google.com
+Curl
+Used for APIs and websites.
+
+curl google.com
+Netstat
+Old networking utility.
+
+netstat -tulnp
+ARP
+Maps:
+
+IP ↔ MAC
+
+Check:
+
+arp -a
+NAT (Network Address Translation)
+Private IPs access internet using public IP.
+
+Home router does this.
+
+Firewall
+Controls network traffic.
+
+Linux firewall:
+
+iptables
+
+firewalld
+
+ufw
+
+UFW Example
+Enable:
+
+sudo ufw enable
+Allow SSH:
+
+sudo ufw allow 22
+Status:
+
+sudo ufw status
+LAB 2 — Configure Firewall
+Allow HTTP
+sudo ufw allow 80
+Block Port
+sudo ufw deny 3306
+SSH Deep Dive
+Secure remote access.
+
+Connect:
+
+ssh user@server-ip
+SSH Key Authentication
+Generate:
+
+ssh-keygen
+Copy:
+
+ssh-copy-id user@server
+LAB 3 — Passwordless SSH
+Machine A
+ssh-keygen
+Copy Key
+ssh-copy-id user@server
+Login
+ssh user@server
+Load Balancer
+Distributes traffic across servers.
+
+Why?
+
+High availability
+
+Scalability
+
+Reverse Proxy
+Client → Proxy → Backend
+
+Examples:
+
+Nginx
+
+HAProxy
+
+Nginx Reverse Proxy Example
+server {
+    listen 80;
+
+    location / {
+        proxy_pass http://localhost:3000;
+    }
+}
+VLAN
+Logical network separation.
+
+Used in:
+
+Data centers
+
+Enterprise networking
+
+VPN
+Secure private tunnel.
+
+Used for:
+
+Remote access
+
+Secure communication
+
+Docker Networking
+Bridge Network
+Default Docker network.
+
+Containers communicate internally.
+
+Check:
+
+docker network ls
+Host Network
+Container shares host network.
+
+Overlay Network
+Used in:
+
+Docker Swarm
+
+Kubernetes
+
+Kubernetes Networking
+Every pod gets unique IP.
+
+Pod-to-pod communication possible.
+
+Kubernetes Service Types
+Type	Usage
+ClusterIP	Internal
+NodePort	External
+LoadBalancer	Cloud LB
+LAB 4 — Docker Networking
+Create Network
+docker network create mynet
+Run Containers
+docker run -dit --name c1 --network mynet ubuntu
+docker run -dit --name c2 --network mynet ubuntu
+Test
+docker exec -it c1 bash
+ping c2
+LAB 5 — Simple Client Server
+Server
+python3 -m http.server 8000
+Client
+curl localhost:8000
+Network Troubleshooting
+Essential Commands
+Command	Purpose
+ping	Connectivity
+traceroute	Route
+curl	HTTP
+dig	DNS
+ss	Ports
+tcpdump	Packet capture
+tcpdump Example
+sudo tcpdump -i any port 80
+Captures HTTP traffic.
+
+Wireshark
+GUI packet analyzer.
+
+Used for:
+
+Deep debugging
+
+Packet inspection
+
+Real Production Networking Flow
+User
+ ↓
+DNS
+ ↓
+Load Balancer
+ ↓
+Reverse Proxy
+ ↓
+Application
+ ↓
+Database
+Interview Questions
+Difference Between TCP and UDP?
+TCP:
+
+Reliable
+
+UDP:
+
+Faster
+
+What Happens When You Open Google?
+Flow:
+
+DNS lookup
+
+TCP connection
+
+TLS handshake
+
+HTTP request
+
+Response
+
+What Is Load Balancing?
+Traffic distribution across servers.
+
+Mini Project — Reverse Proxy Setup
+Install Nginx:
+
+sudo apt install nginx
+Run backend:
+
+python3 -m http.server 3000
+Configure proxy.
+
+Access:
+
+Nginx forwards traffic.
+
+17. Storage/LVM
+What Is Storage?
+Storage means:
+
+Data persistence.
+
+Examples:
+
+Hard disks
+
+SSDs
+
+Cloud storage
+
+SAN/NAS
+
+Why Storage Matters
+Everything depends on storage:
+
+OS
+
+Databases
+
+Logs
+
+Docker images
+
+Kubernetes volumes
+
+Linux Storage Hierarchy
+Disk
+ ↓
+Partition
+ ↓
+Filesystem
+ ↓
+Mount Point
+Disk
+Physical device.
+
+Examples:
+
+/dev/sda
+/dev/nvme0n1
+View Disks
+lsblk
+OR
+
+fdisk -l
+Partition
+Logical division of disk.
+
+Example:
+
+/dev/sda1
+/dev/sda2
+Filesystem
+Organizes data.
+
+Examples:
+
+ext4
+
+xfs
+
+btrfs
+
+Create Filesystem
+mkfs.ext4 /dev/sdb1
+Mounting
+Attach filesystem to directory.
+
+Example:
+
+mount /dev/sdb1 /data
+Check Mounted Filesystems
+df -h
+Persistent Mount
+File:
+
+/etc/fstab
+Example:
+
+/dev/sdb1 /data ext4 defaults 0 0
+LAB 1 — Mount New Disk
+Step 1 View Disks
+lsblk
+Step 2 Partition Disk
+fdisk /dev/sdb
+Step 3 Create FS
+mkfs.ext4 /dev/sdb1
+Step 4 Mount
+mkdir /data
+mount /dev/sdb1 /data
+What Is LVM?
+LVM = Logical Volume Manager
+
+Allows:
+
+Flexible storage management
+
+Why LVM Exists
+Traditional partitions:
+
+Fixed size
+
+Hard to resize
+
+LVM solves:
+
+Dynamic resizing
+
+Easy management
+
+Snapshots
+
+LVM Architecture
+Physical Disk
+   ↓
+Physical Volume (PV)
+   ↓
+Volume Group (VG)
+   ↓
+Logical Volume (LV)
+   ↓
+Filesystem
+Physical Volume (PV)
+Real disk or partition used by LVM.
+
+Create:
+
+pvcreate /dev/sdb1
+Volume Group (VG)
+Storage pool made from PVs.
+
+Create:
+
+vgcreate myvg /dev/sdb1
+Logical Volume (LV)
+Virtual partition from VG.
+
+Create:
+
+lvcreate -L 5G -n mylv myvg
+Create Filesystem on LV
+mkfs.ext4 /dev/myvg/mylv
+Mount LV
+mount /dev/myvg/mylv /data
+LAB 2 — Complete LVM Setup
+Step 1 Create PV
+pvcreate /dev/sdb1
+Step 2 Create VG
+vgcreate devvg /dev/sdb1
+Step 3 Create LV
+lvcreate -L 2G -n applv devvg
+Step 4 Format
+mkfs.ext4 /dev/devvg/applv
+Step 5 Mount
+mount /dev/devvg/applv /app
+View LVM Information
+PV Info
+pvs
+pvdisplay
+VG Info
+vgs
+vgdisplay
+LV Info
+lvs
+lvdisplay
+Extend Logical Volume
+Step 1 Increase LV
+lvextend -L +2G /dev/devvg/applv
+Step 2 Resize Filesystem
+For ext4:
+
+resize2fs /dev/devvg/applv
+LAB 3 — Extend Disk Online
+Create data:
+
+dd if=/dev/zero of=/app/test.img bs=1M count=500
+Extend volume.
+
+Verify:
+
+df -h
+Reduce Logical Volume
+DANGEROUS operation.
+
+Steps:
+
+Backup
+
+Reduce FS
+
+Reduce LV
+
+LVM Snapshots
+Point-in-time copy.
+
+Used for:
+
+Backups
+
+Recovery
+
+Create:
+
+lvcreate -L 1G -s -n snap1 /dev/devvg/applv
+RAID Basics
+What Is RAID?
+Multiple disks combined for:
+
+Redundancy
+
+Performance
+
+RAID Levels
+RAID	Purpose
+RAID0	Speed
+RAID1	Mirroring
+RAID5	Balance
+RAID10	High performance + redundancy
+NFS (Network File System)
+Shared storage across servers.
+
+Mount remote share:
+
+mount server:/data /mnt
+SAN vs NAS
+SAN	NAS
+Block storage	File storage
+Faster	Easier
+Expensive	Cheaper
+Cloud Storage
+AWS EBS
+Block storage for EC2.
+
+AWS S3
+Object storage.
+
+Kubernetes Persistent Volumes
+Used for:
+
+Persistent container data
+
+Objects:
+
+PV
+
+PVC
+
+StorageClass
+
+LAB 4 — Disk Usage Investigation
+Find large files:
+
+du -sh /*
+Find top usage:
+
+du -ah / | sort -rh | head
+Storage Troubleshooting
+Disk Full
+Check:
+
+df -h
+Inode Full
+Check:
+
+df -i
+Open Deleted Files
+lsof | grep deleted
+Real Production Example
+Application Logs Growing
+        ↓
+Disk Full
+        ↓
+Application Crash
+        ↓
+Monitoring Alert
+        ↓
+Cleanup/Extend LVM
+Interview Questions
+Difference Between Partition and LVM?
+Partition:
+
+Fixed
+
+LVM:
+
+Flexible
+
+What Is Mounting?
+Attaching filesystem to directory.
+
+Why Use LVM?
+Resize disks dynamically
+
+Better management
+
+Snapshots
+
+Final Mega Lab (Very Important)
+Goal
+Create:
+
+New disk
+
+LVM
+
+Mount point
+
+Persistent mount
+
+Extend volume
+
+Steps
+1 Create Partition
+fdisk /dev/sdb
+2 Create PV
+pvcreate /dev/sdb1
+3 Create VG
+vgcreate prodvg /dev/sdb1
+4 Create LV
+lvcreate -L 5G -n applv prodvg
+5 Format
+mkfs.ext4 /dev/prodvg/applv
+6 Mount
+mkdir /proddata
+mount /dev/prodvg/applv /proddata
+7 Persist
+Add to:
+
+/etc/fstab
+8 Extend Later
+lvextend -L +5G /dev/prodvg/applv
+resize2fs /dev/prodvg/applv
+Master These For DevOps
+Environment Variables
+export
+
+PATH
+
+.env
+
+Secrets
+
+CI/CD integration
+
+Networking
+TCP/IP
+
+DNS
+
+Ports
+
+SSH
+
+Load balancing
+
+Docker/K8s networking
+
+Storage/LVM
+Mounting
+
+Filesystems
+
+LVM
+
+RAID
+
+Persistent storage
+
+Troubleshooting
+
+

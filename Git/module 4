@@ -1,0 +1,1016 @@
+MODULE 4: Undoing Changes (Reset, Revert, Restore 🔥)
+🧠 1. Why Undo is Important?
+
+In real projects:
+
+Wrong commit ❌
+Sensitive data committed ❌
+Buggy code pushed ❌
+
+👉 You must fix safely without damaging history
+
+🔥 2. Types of Undo in Git (VERY IMPORTANT)
+🧩 3 Main Commands
+Command	Use
+git restore	Undo file changes
+git reset	Undo commits (history change)
+git revert	Undo commit safely
+
+👉 Remember this line (INTERVIEW GOLD):
+
+👉 “Restore affects working directory, reset changes history, revert creates a new commit to undo changes.”
+
+🧠 3. git restore (File Level Undo)
+🔹 Use Case
+
+👉 Undo uncommitted changes
+
+Command
+git restore file.txt
+What it does?
+Discards changes
+Restores last committed version
+🧠 Interview Answer
+
+👉 “git restore is used to discard changes in the working directory.”
+
+🧪 LAB
+echo "wrong change" >> file.txt
+git restore file.txt
+🔥 4. git reset (DANGEROUS + POWERFUL 🔥)
+🔹 What is reset?
+
+👉 Moves branch pointer (changes history)
+
+🧠 Interview Answer
+
+👉 “git reset is used to undo commits by moving the branch pointer to a previous commit.”
+
+⚙️ Types of Reset
+🧩 1. Soft Reset
+git reset --soft HEAD~1
+
+👉 Result:
+
+Commit removed ❌
+Changes kept in staging ✅
+🧩 2. Mixed Reset (DEFAULT)
+git reset HEAD~1
+
+👉 Result:
+
+Commit removed ❌
+Changes in working directory ✅
+Not staged ❌
+🧩 3. Hard Reset (DANGEROUS 💀)
+git reset --hard HEAD~1
+
+👉 Result:
+
+Commit removed ❌
+Changes deleted ❌
+No recovery (mostly) ❌
+🧠 Interview Table
+Type	Staging	Working Dir
+Soft	✅	✅
+Mixed	❌	✅
+Hard	❌	❌
+🧪 HANDS-ON LAB
+Step 1:
+echo "line1" >> file.txt
+git commit -am "commit1"
+
+echo "line2" >> file.txt
+git commit -am "commit2"
+Step 2:
+git reset --soft HEAD~1
+
+👉 Check:
+
+git status
+🧪 PRO LAB (REAL SCENARIO)
+Scenario:
+
+👉 You committed wrong message
+
+git reset --soft HEAD~1
+git commit -m "correct message"
+⚠️ WARNING (IMPORTANT)
+
+👉 NEVER use reset on:
+
+shared branches ❌
+pushed commits ❌
+🏢 Real Company Rule
+
+👉 “Reset is used only for local cleanup.”
+
+🔥 5. git revert (SAFE METHOD 🔥)
+🔹 What is revert?
+
+👉 Undo commit by creating new commit
+
+Command
+git revert <commit-id>
+What happens?
+Old commit stays ✅
+New commit reverses changes ✅
+🧠 Interview Answer
+
+👉 “git revert creates a new commit that reverses the changes of a previous commit.”
+
+🧪 LAB
+git log
+git revert HEAD
+
+👉 You’ll see new commit:
+
+Revert "previous commit"
+🔥 Reset vs Revert (INTERVIEW FAVORITE)
+Reset	Revert
+Deletes history	Preserves history
+Dangerous	Safe
+Local use	Shared repos
+🧠 Perfect Interview Answer
+
+👉 “Reset rewrites history, whereas revert preserves history by creating a new commit.”
+
+🔥 6. git restore vs checkout (Modern vs Old)
+
+Old way:
+
+git checkout file.txt
+
+New way:
+
+git restore file.txt
+
+👉 Cleaner & safer
+
+🔥 7. git clean (Bonus 🔥)
+Remove untracked files
+git clean -f
+Remove directories
+git clean -fd
+🧠 Interview Answer
+
+👉 “git clean removes untracked files from the working directory.”
+
+💥 8. Real DevOps Scenarios
+🔹 Scenario 1: Wrong commit pushed
+
+👉 Use:
+
+git revert <commit>
+🔹 Scenario 2: Local mistake
+
+👉 Use:
+
+git reset
+🔹 Scenario 3: File messed up
+
+👉 Use:
+
+git restore
+🧠 MINI INTERVIEW ROUND
+❓ What is git reset?
+
+👉 “git reset moves branch pointer and rewrites history.”
+
+❓ Types of reset?
+
+👉 “Soft, mixed, and hard reset.”
+
+❓ Difference between reset and revert?
+
+👉 “Reset deletes history, revert preserves it.”
+
+❓ What is git restore?
+
+👉 “Used to discard working directory changes.”
+
+❓ When to use revert?
+
+👉 “When working with shared repositories.”
+
+❓ What is hard reset?
+
+👉 “It removes commits and deletes all changes permanently.”
+
+🧠 ADVANCED INTERVIEW QUESTION
+❓ You pushed wrong commit to main. What will you do?
+
+👉 Best Answer:
+
+👉 “I will use git revert to safely undo the commit without rewriting history, since main is a shared branch.”
+
+📌 Your Task
+
+Before next module:
+
+✅ Try all reset types
+✅ Break repo intentionally
+✅ Recover using revert
+✅ Practice difference clearly
+
+
+Undoing Changes (Reset, Revert, Restore 🔥) explain me everything about thise childlevel along with clear labs
+
+Good—this is one of the most important (and most confusing) parts of Git. If you truly understand reset, revert, and restore, you’ll handle 90% of real company mistakes confidently.
+
+I’ll teach you child-level → real-world → hands-on labs.
+
+🔥 Big Picture (Before we go deep)
+
+Think Git like this:
+
+Working Directory → your files (what you edit)
+Staging Area (Index) → ready to commit
+Repository (History) → committed snapshots
+
+Now:
+
+Command	What it changes	Safe for team?
+git restore	Files only	✅ Yes
+git reset	History + staging	⚠️ Careful
+git revert	Creates undo commit	✅ Safe
+🧠 1. git restore (Safest, beginner-friendly)
+
+👉 Used to undo changes in files (not history)
+
+🧸 Child-level idea:
+
+You wrote something wrong in a notebook → erase it and go back to last saved version.
+
+🔹 Cases
+Case 1: Undo unstaged changes
+git restore file.txt
+
+👉 Removes changes from working directory
+
+Case 2: Unstage a file
+git restore --staged file.txt
+
+👉 Moves file from staging → back to working
+
+🧪 LAB 1 (Try this)
+mkdir undo-lab
+cd undo-lab
+git init
+
+echo "Hello" > file.txt
+git add .
+git commit -m "initial commit"
+
+# Make change
+echo "Wrong change" >> file.txt
+
+git status
+
+Now undo:
+
+git restore file.txt
+
+👉 Check:
+
+cat file.txt
+
+✅ "Wrong change" is gone
+
+🧠 2. git reset (Powerful + Dangerous)
+
+👉 Used to move HEAD (history)
+
+🧸 Child-level idea:
+
+You wrote pages in notebook → then go back to previous page and tear off newer pages 😅
+
+🔥 Types of Reset
+1. Soft Reset
+git reset --soft HEAD~1
+
+👉 Undo commit
+👉 Keep changes staged
+
+2. Mixed Reset (default)
+git reset HEAD~1
+
+👉 Undo commit
+👉 Changes go to working directory (unstaged)
+
+3. Hard Reset 💀
+git reset --hard HEAD~1
+
+👉 Everything deleted (commit + changes)
+
+🧪 LAB 2 (Understand deeply)
+echo "Line1" > app.txt
+git add .
+git commit -m "commit1"
+
+echo "Line2" >> app.txt
+git add .
+git commit -m "commit2"
+
+git log --oneline
+🔹 Try Soft Reset
+git reset --soft HEAD~1
+git status
+
+👉 commit removed, but changes still staged
+
+🔹 Try Mixed Reset
+git reset HEAD~1
+git status
+
+👉 changes unstaged
+
+🔹 Try Hard Reset
+git reset --hard HEAD~1
+git log --oneline
+
+👉 commit gone + file reverted
+
+🚨 Real Company Rule
+❌ Never use --hard on shared branch
+❌ Never reset pushed commits
+✅ Use only in local/dev branches
+🧠 3. git revert (Safest for teams)
+
+👉 Creates a new commit that undoes previous commit
+
+🧸 Child-level idea:
+
+You made a mistake → instead of deleting history, you write a new page saying:
+
+"Ignore previous page"
+
+🔹 Usage
+git revert <commit-id>
+🧪 LAB 3
+echo "Feature A" > feature.txt
+git add .
+git commit -m "feature A"
+
+echo "Bug code" >> feature.txt
+git add .
+git commit -m "bug added"
+
+git log --oneline
+
+Now undo safely:
+
+git revert HEAD
+
+👉 Git creates new commit
+
+Check:
+
+git log --oneline
+
+✅ You’ll see:
+
+bug commit
+revert commit
+🔥 Difference (SUPER IMPORTANT)
+Feature	Reset	Revert	Restore
+Affects history	✅ Yes	❌ No	❌ No
+Safe for team	❌ No	✅ Yes	✅ Yes
+Undo commits	✅ Yes	✅ Yes	❌ No
+Undo file changes	❌	❌	✅
+🧠 Real Company Scenarios
+🟢 Scenario 1: Wrong file edited (not committed)
+
+👉 Use:
+
+git restore file.txt
+🟢 Scenario 2: Added wrong file to staging
+git restore --staged file.txt
+🟡 Scenario 3: Wrong commit (not pushed)
+git reset HEAD~1
+🔴 Scenario 4: Wrong commit already pushed
+git revert <commit-id>
+💀 Scenario 5: Want to completely wipe local mess
+git reset --hard HEAD
+🧠 Bonus: Visual Flow
+Working Dir → Staging → Commit
+
+restore → affects Working
+reset   → affects staging + commit
+revert  → adds new commit
+🧪 Final Challenge (Company-style)
+
+Try this:
+
+# Setup
+echo "v1" > app.txt
+git add .
+git commit -m "v1"
+
+echo "v2" >> app.txt
+git add .
+git commit -m "v2"
+
+echo "v3" >> app.txt
+git add .
+git commit -m "v3"
+🎯 Tasks
+Remove last commit but keep changes staged
+Remove last commit and discard changes
+Undo middle commit safely
+Restore file to v1 version
+
+If you want next level 🔥
+I can teach you:
+
+git reflog (recover deleted commits 😎)
+Undo merge conflicts
+Recover after hard reset (real rescue)
+
+Just say: “next level undo mastery”
+
+Undoing Changes (Reset, Revert, Restore 🔥) explain me everything about thise childlevel along with clear labs
+telugu lo explain chey confuse avuthuna
+
+
+
+సరే 👍 ఇప్పుడు Reset, Revert, Restore ని Telugu + child-level + clear labs తో explain చేస్తా. Confusion పూర్తిగా పోతుంది.
+
+🧠 ముందుగా ఒక చిన్న story
+
+Git ని ఇలా imagine చెయ్యి:
+
+📂 Working Directory → నువ్వు files edit చేస్తున్నావు
+📦 Staging Area → commit కి ready చేస్తున్నావు
+📚 Repository (History) → saved commits (history)
+🔥 1. git restore (simple & safe)
+
+👉 Files changes undo చేయడానికి
+
+🧸 Easy meaning:
+
+Notebook లో తప్పు రాస్తే → erase చేసి last saved version కి వెళ్తావు
+
+✅ Use cases
+🔹 Case 1: File changes undo (commit చేయలేదు)
+git restore file.txt
+
+👉 file లో చేసిన changes delete అవుతాయి
+
+🔹 Case 2: staging నుండి remove
+git restore --staged file.txt
+
+👉 git add చేసినది undo అవుతుంది
+
+🧪 LAB (Try this)
+mkdir lab
+cd lab
+git init
+
+echo "Hello" > file.txt
+git add .
+git commit -m "first commit"
+
+# change
+echo "Wrong line" >> file.txt
+
+git status
+
+👉 ఇప్పుడు undo:
+
+git restore file.txt
+
+👉 check:
+
+cat file.txt
+
+✅ Wrong line పోయింది
+
+🔥 2. git reset (powerful + dangerous)
+
+👉 History మార్చుతుంది (commits remove చేస్తుంది)
+
+🧸 Easy meaning:
+
+Notebook లో pages రాసావు → back కి వెళ్లి pages tear చేసేస్తావు 😅
+
+🔴 3 Types
+🔹 1. Soft Reset
+git reset --soft HEAD~1
+
+👉 commit remove
+👉 changes staging లో ఉంటాయి
+
+🔹 2. Mixed Reset (default)
+git reset HEAD~1
+
+👉 commit remove
+👉 changes unstaged అవుతాయి
+
+🔹 3. Hard Reset 💀
+git reset --hard HEAD~1
+
+👉 commit delete
+👉 changes delete
+👉 file కూడా old state కి వెళ్తుంది
+
+🧪 LAB
+echo "v1" > app.txt
+git add .
+git commit -m "v1"
+
+echo "v2" >> app.txt
+git add .
+git commit -m "v2"
+
+git log --oneline
+🔹 Soft try చెయ్యి
+git reset --soft HEAD~1
+git status
+
+👉 changes staged లో ఉన్నాయి
+
+🔹 Mixed try చెయ్యి
+git reset HEAD~1
+git status
+
+👉 changes unstaged
+
+🔹 Hard try చెయ్యి ⚠️
+git reset --hard HEAD~1
+
+👉 commit + changes both delete
+
+🚨 Important (company rule)
+❌ pushed commits కి reset use చెయ్యొద్దు
+❌ shared branch లో hard reset చేయొద్దు
+✅ local testing లో ok
+🔥 3. git revert (team safe)
+
+👉 New commit create చేసి mistake undo చేస్తుంది
+
+🧸 Easy meaning:
+
+Notebook లో mistake చేశావు → erase చేయకుండా
+👉 కొత్త page లో “previous wrong” అని రాస్తావు
+
+🔹 command
+git revert <commit-id>
+🧪 LAB
+echo "feature" > test.txt
+git add .
+git commit -m "feature"
+
+echo "bug" >> test.txt
+git add .
+git commit -m "bug added"
+
+git log --oneline
+
+👉 undo:
+
+git revert HEAD
+
+👉 result:
+
+git log --oneline
+
+✅ new revert commit వస్తుంది
+
+🔥 FINAL DIFFERENCE (very important)
+Command	ఏమి చేస్తుంది	Safe?
+restore	file changes undo	✅
+reset	commits remove	❌
+revert	new commit తో undo	✅
+🧠 Real company examples
+🟢 Case 1: file mistake (commit చేయలేదు)
+git restore file.txt
+🟢 Case 2: wrong add
+git restore --staged file.txt
+🟡 Case 3: wrong commit (push చేయలేదు)
+git reset HEAD~1
+🔴 Case 4: wrong commit (already pushed)
+git revert <commit-id>
+💀 Case 5: full clean
+git reset --hard HEAD
+🧪 FINAL PRACTICE (must do)
+echo "v1" > demo.txt
+git add .
+git commit -m "v1"
+
+echo "v2" >> demo.txt
+git add .
+git commit -m "v2"
+
+echo "v3" >> demo.txt
+git add .
+git commit -m "v3"
+🎯 Tasks
+last commit remove కానీ changes keep చేయి
+last commit + changes delete చేయి
+middle commit safe గా undo చేయి
+file ని v1 కి తీసుకురా
+🔥 Simple గుర్తుపెట్టుకో
+
+👉 restore = file undo
+👉 reset = history change
+👉 revert = safe undo (team)
+
+ఇంకా deep గా నేర్చుకోవాలంటే next level:
+
+🔥 git reflog (deleted commits recover)
+🔥 reset చేసిన తర్వాత recovery
+🔥 merge mistakes undo
+
+అంటే చెప్పు 👉 "next level undo telugu"
+
+"next level undo telugu"
+
+బాగుంది 🔥 ఇప్పుడు Next Level Undo (Advanced Git Recovery) ని Telugu లో deep గా నేర్చుకుందాం. ఇది real కంపెనీల్లో చాలా ఉపయోగపడుతుంది.
+
+🧠 LEVEL 2: “Delete అయిపోయింది… కానీ recover చేయాలి!” 😎
+
+ఇక్కడ మన hero 👉 git reflog
+
+🔥 1. git reflog అంటే ఏమిటి?
+🧸 Child-level:
+
+నువ్వు notebook లో pages delete చేసినా…
+👉 ఒక secret history book లో అన్నీ save అవుతాయి 😎
+
+👉 అదే reflog
+
+🔹 Command
+git reflog
+
+👉 ఇది చూపిస్తుంది:
+
+HEAD ఎక్కడ ఎక్కడ ఉన్నది
+అన్ని movements (reset, commit, checkout)
+🧪 LAB 1 (Super Important)
+mkdir reflog-lab
+cd reflog-lab
+git init
+
+echo "v1" > file.txt
+git add .
+git commit -m "v1"
+
+echo "v2" >> file.txt
+git add .
+git commit -m "v2"
+
+echo "v3" >> file.txt
+git add .
+git commit -m "v3"
+🔴 ఇప్పుడు mistake:
+git reset --hard HEAD~2
+
+👉 😱 v2, v3 పోయాయి
+
+🔥 Recover చెయ్యి:
+git reflog
+
+👉 output ఇలా ఉంటుంది:
+
+abc123 HEAD@{0}: reset: moving to HEAD~2
+def456 HEAD@{1}: commit: v3
+ghi789 HEAD@{2}: commit: v2
+🔹 Restore:
+git reset --hard def456
+
+👉 💥 v3 back వచ్చేసింది
+
+🧠 Important concept
+
+👉 Git delete చేయదు immediately
+👉 Just reference remove చేస్తుంది
+👉 అందుకే reflog తో recover చేయగలం
+
+🔥 2. Detached HEAD (Confusing topic 💀)
+🧸 Easy meaning:
+
+Normally:
+
+HEAD → main → commit
+
+Detached:
+
+HEAD → commit (branch కి attach కాదు)
+🧪 LAB 2
+git log --oneline
+
+👉 ఒక commit ID తీసుకో
+
+git checkout <commit-id>
+
+👉 message:
+
+You are in 'detached HEAD' state
+🔴 Problem:
+
+ఇక్కడ commit చేస్తే:
+
+echo "new work" > new.txt
+git add .
+git commit -m "detached work"
+
+👉 branch లేదు → commit lost అవుతుంది
+
+🔥 Solution:
+git switch -c new-branch
+
+👉 commit safe అవుతుంది
+
+🔥 3. Undo merge mistake 😵
+🧪 LAB 3
+git checkout -b feature
+
+echo "feature work" > f.txt
+git add .
+git commit -m "feature"
+
+git checkout main
+git merge feature
+🔴 mistake merge undo చేయాలి
+🔹 Option 1: (not pushed)
+git reset --hard HEAD~1
+
+👉 merge remove
+
+🔹 Option 2: (already pushed)
+git revert -m 1 <merge-commit-id>
+
+👉 safe undo
+
+🔥 4. Deleted branch recover 😱
+🧪 LAB 4
+git checkout -b temp
+
+echo "temp work" > temp.txt
+git add .
+git commit -m "temp"
+
+git checkout main
+git branch -d temp
+
+👉 😱 branch delete అయింది
+
+🔥 Recover
+git reflog
+
+👉 commit id తీసుకో
+
+git checkout -b temp-recovered <commit-id>
+
+👉 branch back 💥
+
+🔥 5. Stash (hidden undo tool)
+🧸 Easy meaning:
+
+Work half done → temporarily hide చేయడం
+
+🧪 LAB 5
+echo "new work" >> file.txt
+git status
+🔹 stash
+git stash
+
+👉 changes disappear 😄
+
+🔹 bring back
+git stash apply
+🔹 delete stash
+git stash drop
+🔥 REAL COMPANY SCENARIOS
+🟢 Scenario 1: Hard reset చేసి data పోయింది
+
+👉 use:
+
+git reflog
+git reset --hard <old-commit>
+🟢 Scenario 2: Detached HEAD లో పని చేశావు
+
+👉 fix:
+
+git switch -c save-branch
+🔴 Scenario 3: Wrong merge push చేశావు
+
+👉 fix:
+
+git revert -m 1 <merge-id>
+🟡 Scenario 4: Work delete కాకుండా switch అవ్వాలి
+git stash
+🧠 Final Mind Map
+Mistake → Solution
+
+file change → restore
+wrong commit (local) → reset
+wrong commit (pushed) → revert
+deleted data → reflog
+temp save → stash
+🔥 FINAL CHALLENGE (REAL INTERVIEW LEVEL)
+
+👉 Try this:
+
+echo "v1" > app.txt
+git add .
+git commit -m "v1"
+
+echo "v2" >> app.txt
+git add .
+git commit -m "v2"
+
+echo "v3" >> app.txt
+git add .
+git commit -m "v3"
+🎯 Tasks
+hard reset చేసి v1 కి వెళ్ళు
+reflog తో v3 recover చేయి
+commit id తో detached HEAD కి వెళ్ళు
+అక్కడ commit చేసి branch create చేయి
+stash use చేసి changes hide చేసి bring back చేయి
+💥 Golden Rule
+
+👉 reset = dangerous (local only)
+👉 revert = safe (team)
+👉 reflog = life saver 😎
+
+ఇంకా next level కావాలా? 😏
+👉 I can give:
+
+Real company “production incident simulation”
+Git mistakes debugging (step-by-step tickets)
+Advanced rebase undo
+
+Just say 👉 "give me real company git incidents"
+
+Deleted branch recover 😱
+give me childlevel with labs
+
+సరే 👍 ఇప్పుడు Deleted Branch Recover 😱 ని child-level + Telugu + hands-on labs తో clear గా నేర్పిస్తా. ఇది real company లో చాలా important.
+
+🧠 First: Branch delete అంటే ఏమిటి?
+🧸 Child-level example:
+
+నువ్వు ఒక notebook లో ఒక chapter (branch) delete చేశావు…
+
+👉 కానీ actual content ఇంకా dustbin లో ఉంటుంది 😎
+👉 Git లో అది 👉 commit history లో ఉంటుంది
+
+🔥 Important truth
+
+👉 Branch delete అంటే data delete కాదు
+👉 Branch అనేది just “pointer” (label)
+
+🧠 Visual
+
+Before delete:
+
+main → A → B → C  
+             ↑
+           feature
+
+After delete:
+
+main → A → B → C
+
+👉 C commit ఇంకా ఉంది
+👉 just “feature” పేరు పోయింది
+
+🧪 LAB 1 (Step-by-step)
+🔹 Step 1: Setup
+mkdir branch-recover
+cd branch-recover
+git init
+
+echo "base" > file.txt
+git add .
+git commit -m "base commit"
+🔹 Step 2: Create branch
+git checkout -b feature
+
+👉 new branch created
+
+🔹 Step 3: Work on branch
+echo "feature work" >> file.txt
+git add .
+git commit -m "feature commit"
+🔹 Step 4: Delete branch 😱
+git checkout main
+git branch -d feature
+
+👉 😱 feature branch delete అయింది
+
+🔥 ఇప్పుడు recover చేద్దాం
+🔹 Step 5: Find commit using reflog
+git reflog
+
+👉 output ఇలా ఉంటుంది:
+
+abc123 HEAD@{0}: checkout: moving to main
+def456 HEAD@{1}: commit: feature commit
+ghi789 HEAD@{2}: checkout: moving to feature
+
+👉 "feature commit" (def456) important
+
+🔹 Step 6: Recover branch
+git checkout -b feature-again def456
+
+👉 💥 branch back వచ్చేసింది
+
+🧠 Simple logic
+
+👉 commit id దొరికితే → branch create చేయొచ్చు
+👉 branch = just pointer
+
+🔥 LAB 2 (Without reflog 😎)
+
+👉 Sometimes reflog చూడకుండా కూడా recover చేయొచ్చు
+
+🔹 Step 1:
+git log --all
+
+👉 deleted branch commits కూడా కనిపిస్తాయి
+
+🔹 Step 2:
+git checkout -b recovered <commit-id>
+🔥 LAB 3 (Force delete case 💀)
+🔹 Step 1:
+git branch -D feature
+
+👉 force delete
+
+🔹 Step 2: Recover same way
+git reflog
+git checkout -b feature-back <commit-id>
+🚨 Important (Real company)
+❗ When recovery possible?
+
+✅ Yes → if commit exists
+❌ No → if garbage collected (very rare early)
+
+❗ Time limit
+
+👉 Git commits కొన్ని రోజులు వరకు safe (default ~30-90 days)
+
+🧠 Real scenarios
+🟢 Scenario 1: Dev deleted branch by mistake
+
+👉 Solution:
+
+git reflog
+git checkout -b branch-name <commit-id>
+🔴 Scenario 2: Team branch deleted (remote)
+
+👉 fetch first:
+
+git fetch origin
+git reflog
+🟡 Scenario 3: Not sure commit id
+
+👉 use:
+
+git log --all
+🧠 Final shortcut
+
+👉 3 steps remember:
+
+1. git reflog  
+2. find commit  
+3. git checkout -b new <commit>
+🧪 FINAL PRACTICE
+
+Try this yourself:
+
+echo "v1" > app.txt
+git add .
+git commit -m "v1"
+
+git checkout -b temp
+
+echo "v2" >> app.txt
+git add .
+git commit -m "v2"
+
+git checkout main
+git branch -D temp
+🎯 Task:
+
+👉 temp branch recover చేయి 😎
+
+💥 Golden line
+
+👉 “Branch delete అయింది అంటే panic అవ్వొద్దు…
+👉 commit ఉన్నంత వరకు everything recoverable” 😎
+
+ఇంకా next level కావాలా?
+
+👉 
+Remote branch recovery (GitHub)
+👉 
+Deleted commits recovery
+👉 
+Production mistakes simulation
+
+Just say 👉 "remote branch recovery telugu"

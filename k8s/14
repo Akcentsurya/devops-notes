@@ -1,0 +1,959 @@
+MONITORING — Complete Deep Dive (Beginner → Enterprise)
+
+Monitoring is one of the MOST IMPORTANT parts of DevOps, SRE, Cloud, Kubernetes, and Production Engineering.
+
+Without monitoring:
+
+Systems fail silently
+Downtime increases
+Performance issues go unnoticed
+Security incidents are missed
+Users suffer
+
+Monitoring is the “eyes and ears” of production systems.
+
+This guide covers EVERYTHING deeply:
+
+What Monitoring is
+Why Monitoring matters
+Observability vs Monitoring
+Metrics
+Logs
+Traces
+Alerting
+SLI/SLO/SLA
+Whitebox vs Blackbox Monitoring
+Monitoring Architecture
+Prometheus
+Grafana
+Alertmanager
+Exporters
+Node Exporter
+kube-state-metrics
+Application Monitoring
+Kubernetes Monitoring
+Distributed Tracing
+Logging Systems
+Real Production Workflows
+Enterprise Monitoring Stack
+Capacity Planning
+Incident Response
+Labs (Beginner → Advanced)
+Troubleshooting
+Interview Questions
+Production Best Practices
+1. What is Monitoring?
+
+Monitoring means:
+
+Continuously checking the health, performance, and behavior of systems.
+
+Example:
+
+CPU usage
+Memory usage
+Disk space
+API response time
+Error rates
+Pod crashes
+Database latency
+
+Monitoring answers:
+
+Is the system healthy?
+2. Why Monitoring Matters
+
+Without monitoring:
+
+Production crashes unnoticed
+Users complain before engineers know
+Revenue loss happens
+Slow systems remain undetected
+
+Monitoring helps:
+
+Detect issues early
+Improve reliability
+Reduce downtime
+Analyze performance
+Scale infrastructure
+Troubleshoot faster
+3. Real Company Example
+
+E-commerce company:
+
+If:
+
+checkout API slow
+payment service crashes
+DB CPU hits 100%
+
+Without monitoring:
+
+customers leave
+revenue lost
+
+With monitoring:
+
+alerts trigger immediately
+engineers respond quickly
+4. Monitoring vs Observability
+
+VERY IMPORTANT INTERVIEW QUESTION.
+
+Monitoring
+
+Monitoring checks:
+
+Known problems
+
+Example:
+
+CPU > 90%
+Pod restart
+Disk full
+Observability
+
+Observability helps:
+
+Understand UNKNOWN problems
+
+Uses:
+
+metrics
+logs
+traces
+5. Three Pillars of Observability
+
+MOST IMPORTANT CONCEPT.
+
+Metrics
+Logs
+Traces
+6. Metrics
+
+Metrics = numerical measurements over time.
+
+Examples:
+
+CPU usage
+memory usage
+request count
+latency
+error rate
+
+Format:
+
+timestamp + value
+7. Example Metrics
+CPU = 70%
+Memory = 2GB
+HTTP Requests = 150/sec
+8. Why Metrics Matter
+
+Metrics help:
+
+detect issues
+create alerts
+analyze trends
+scale infrastructure
+
+Metrics are FAST and lightweight.
+
+9. Logs
+
+Logs = event records.
+
+Examples:
+
+User login success
+Database connection failed
+Payment timeout
+10. Types of Logs
+Type	Example
+Application logs	app events
+System logs	OS logs
+Security logs	login attempts
+Audit logs	who changed what
+11. Structured vs Unstructured Logs
+Unstructured
+Error happened
+
+Bad.
+
+Structured
+{
+  "level":"error",
+  "service":"payment",
+  "message":"db timeout"
+}
+
+Better for searching.
+
+12. Traces
+
+Traces follow requests across services.
+
+VERY IMPORTANT for microservices.
+
+Example
+Frontend
+   ↓
+API Gateway
+   ↓
+Auth Service
+   ↓
+Payment Service
+   ↓
+Database
+
+Trace tracks full request journey.
+
+13. Why Tracing Matters
+
+Helps identify:
+
+slow service
+failing service
+bottlenecks
+latency issues
+14. Monitoring Architecture
+
+Typical architecture:
+
+Applications
+     ↓
+Exporters/Agents
+     ↓
+Metrics Collection
+     ↓
+Storage
+     ↓
+Visualization
+     ↓
+Alerting
+15. Monitoring Components
+Component	Purpose
+Collector	gathers data
+Storage	stores metrics
+Visualization	dashboards
+Alerting	notifications
+16. Prometheus
+
+MOST IMPORTANT monitoring tool in Kubernetes.
+
+Prometheus:
+
+collects metrics
+stores time-series data
+queries metrics
+creates alerts
+17. Why Prometheus is Popular
+
+Because:
+
+Kubernetes-native
+pull-based
+simple
+powerful querying
+huge ecosystem
+18. Prometheus Architecture
+Targets
+   ↓
+Prometheus Scrapes
+   ↓
+TSDB Storage
+   ↓
+PromQL Queries
+   ↓
+Grafana Dashboards
+19. Pull-Based Monitoring
+
+Prometheus pulls metrics.
+
+Example:
+
+Prometheus → application/metrics
+20. Metrics Endpoint
+
+Applications expose:
+
+/metrics
+
+Example:
+
+http_requests_total 150
+21. Prometheus Installation LAB
+Add Helm Repo
+helm repo add prometheus-community \
+https://prometheus-community.github.io/helm-charts
+Install Stack
+helm install monitoring \
+prometheus-community/kube-prometheus-stack
+
+Installs:
+
+Prometheus
+Grafana
+Alertmanager
+Exporters
+22. Prometheus Targets
+
+Targets = systems being monitored.
+
+Examples:
+
+servers
+pods
+APIs
+databases
+23. Scraping
+
+Prometheus periodically collects metrics.
+
+Example:
+
+Every 15 seconds
+24. Prometheus Configuration
+scrape_configs:
+- job_name: node
+
+Defines:
+
+targets
+intervals
+25. Time Series Database (TSDB)
+
+Prometheus stores:
+
+metric + timestamp + labels
+
+Example:
+
+cpu_usage{host="server1"} 80
+26. Labels
+
+Labels are metadata.
+
+Example:
+
+method="GET"
+status="500"
+pod="nginx"
+
+VERY IMPORTANT.
+
+27. Why Labels Matter
+
+Labels allow:
+
+filtering
+grouping
+aggregation
+28. PromQL
+
+Prometheus Query Language.
+
+Used for:
+
+graphs
+alerts
+analysis
+29. PromQL Examples
+CPU Usage
+node_cpu_seconds_total
+HTTP Requests
+http_requests_total
+Rate
+rate(http_requests_total[5m])
+30. Grafana
+
+Grafana visualizes metrics.
+
+Creates:
+
+dashboards
+charts
+alerts
+31. Grafana Dashboard LAB
+Access Grafana
+kubectl port-forward svc/monitoring-grafana 3000:80
+
+Open:
+
+http://localhost:3000
+32. Grafana Features
+Feature	Purpose
+Dashboards	visualization
+Panels	charts
+Variables	dynamic filters
+Alerts	notifications
+33. Important Dashboards
+
+MOST USED:
+
+Node metrics
+Kubernetes cluster
+Pod metrics
+API latency
+JVM metrics
+Database metrics
+34. Alerting
+
+Alerts notify engineers about problems.
+
+Examples:
+
+CPU > 90%
+pod crash
+disk full
+API down
+35. Alertmanager
+
+Prometheus sends alerts to Alertmanager.
+
+Alertmanager handles:
+
+grouping
+silencing
+routing
+notifications
+36. Alert Flow
+Prometheus
+    ↓
+Alertmanager
+    ↓
+Slack/Email/PagerDuty
+37. Alert Rule Example
+groups:
+- name: cpu-alert
+
+  rules:
+  - alert: HighCPU
+
+    expr: cpu_usage > 80
+
+    for: 5m
+
+    labels:
+      severity: critical
+38. Alert Components
+Field	Meaning
+alert	alert name
+expr	condition
+for	duration
+labels	metadata
+39. Node Exporter
+
+MOST IMPORTANT exporter.
+
+Collects:
+
+CPU
+memory
+disk
+network
+
+From Linux servers.
+
+40. Node Exporter LAB
+
+Install:
+
+helm install node-exporter \
+prometheus-community/prometheus-node-exporter
+41. Exporters
+
+Exporters convert system data into Prometheus metrics.
+
+Popular Exporters
+Exporter	Purpose
+node-exporter	Linux metrics
+mysql-exporter	MySQL metrics
+redis-exporter	Redis metrics
+blackbox-exporter	endpoint monitoring
+42. kube-state-metrics
+
+Provides Kubernetes object metrics.
+
+Examples:
+
+pod status
+deployment replicas
+node conditions
+43. cAdvisor
+
+Monitors container metrics.
+
+Collects:
+
+container CPU
+memory
+filesystem
+44. Blackbox Monitoring
+
+Monitors externally.
+
+Example:
+
+Can users access website?
+
+Checks:
+
+HTTP
+DNS
+TCP
+SSL
+45. Whitebox Monitoring
+
+Internal metrics monitoring.
+
+Example:
+
+JVM heap memory
+46. Golden Signals
+
+Google SRE concept.
+
+MOST IMPORTANT.
+
+Four Golden Signals
+Signal	Meaning
+Latency	response time
+Traffic	requests
+Errors	failures
+Saturation	resource usage
+47. RED Method
+
+For APIs/services.
+
+Metric	Meaning
+Rate	request rate
+Errors	failures
+Duration	latency
+48. USE Method
+
+For infrastructure.
+
+Metric	Meaning
+Utilization	busy percentage
+Saturation	overloaded
+Errors	failures
+49. Application Monitoring
+
+Monitor:
+
+APIs
+response time
+errors
+throughput
+DB calls
+50. Spring Boot Monitoring
+
+Spring Boot exposes:
+
+/actuator/prometheus
+51. NodeJS Monitoring
+
+Use:
+
+prom-client
+52. Python Monitoring
+
+Use:
+
+prometheus_client
+53. Kubernetes Monitoring
+
+Monitor:
+
+nodes
+pods
+deployments
+etcd
+scheduler
+API server
+54. Important Kubernetes Metrics
+Metric	Meaning
+pod restarts	unstable apps
+node memory	resource pressure
+pending pods	scheduling issue
+API latency	cluster health
+55. Logging Stack
+
+Popular stack:
+
+FluentBit
+   ↓
+Elasticsearch/Loki
+   ↓
+Kibana/Grafana
+56. FluentBit
+
+Lightweight log collector.
+
+Collects:
+
+container logs
+system logs
+57. Elasticsearch
+
+Stores logs.
+
+Supports:
+
+indexing
+searching
+analytics
+58. Kibana
+
+Visualizes Elasticsearch logs.
+
+59. Loki
+
+Grafana log storage system.
+
+Cheaper than Elasticsearch.
+
+Popular in Kubernetes.
+
+60. Distributed Tracing
+
+Tools:
+
+Jaeger
+Zipkin
+Tempo
+61. OpenTelemetry
+
+MOST IMPORTANT modern observability framework.
+
+Standardizes:
+
+metrics
+logs
+traces
+62. OpenTelemetry Architecture
+Application
+    ↓
+OTel SDK
+    ↓
+Collector
+    ↓
+Backend
+63. Jaeger
+
+Used for distributed tracing.
+
+Visualizes:
+
+request paths
+latency
+service dependencies
+64. Service Level Concepts
+
+VERY IMPORTANT SRE TOPIC.
+
+SLI
+
+Service Level Indicator.
+
+Example:
+
+99% requests successful
+SLO
+
+Service Level Objective.
+
+Target goal.
+
+Example:
+
+99.9 uptime
+SLA
+
+Service Level Agreement.
+
+Legal/business commitment.
+
+65. Incident Monitoring
+
+Monitoring triggers:
+
+alerts
+incident response
+escalation
+66. PagerDuty
+
+Popular incident management tool.
+
+Used for:
+
+on-call
+escalation
+alert routing
+67. Capacity Planning
+
+Monitoring predicts:
+
+future CPU needs
+storage growth
+scaling requirements
+68. Autoscaling
+
+Metrics drive scaling.
+
+Example:
+
+CPU > 80%
+→ add more pods
+69. HPA Monitoring
+
+Kubernetes HPA uses:
+
+CPU
+memory
+custom metrics
+70. Monitoring Security
+
+Monitor:
+
+failed logins
+privilege escalation
+suspicious traffic
+API abuse
+71. Cost Monitoring
+
+Cloud monitoring tracks:
+
+CPU usage
+idle resources
+storage costs
+
+Tools:
+
+Kubecost
+CloudWatch
+Azure Monitor
+72. LAB — Complete Monitoring Stack
+Install Monitoring Stack
+helm install monitoring \
+prometheus-community/kube-prometheus-stack
+Verify Pods
+kubectl get pods
+Access Grafana
+kubectl port-forward svc/monitoring-grafana 3000:80
+Import Dashboard
+
+Use:
+
+Node Exporter Full
+
+Dashboard ID:
+
+1860
+73. LAB — Create CPU Alert
+Alert Rule
+- alert: HighCPUUsage
+
+  expr: node_cpu_seconds_total > 80
+
+  for: 2m
+74. LAB — Monitor Application
+Expose Metrics Endpoint
+
+NodeJS example:
+
+const client = require('prom-client');
+Add Counter
+httpRequests.inc();
+Scrape Metrics
+
+Configure Prometheus target.
+
+75. LAB — Kubernetes Pod Monitoring
+
+Check:
+
+kube_pod_status_phase
+76. LAB — Restart Monitoring
+kube_pod_container_status_restarts_total
+
+Alert if:
+
+restarts > 5
+77. Common Monitoring Mistakes
+Too Many Alerts
+
+Causes:
+
+alert fatigue
+Monitoring Everything
+
+High cost.
+
+No Retention Planning
+
+Metrics storage grows huge.
+
+No Label Standards
+
+Leads to chaos.
+
+78. Production Best Practices
+Use Centralized Monitoring
+
+Single monitoring platform.
+
+Use Structured Logging
+
+JSON logs preferred.
+
+Define SLOs
+
+Measure reliability.
+
+Alert on Symptoms
+
+Not every metric.
+
+BAD:
+
+CPU 70%
+
+GOOD:
+
+API unavailable
+Use Dashboards
+
+Visualize critical systems.
+
+79. Enterprise Monitoring Architecture
+Applications
+   ↓
+OpenTelemetry
+   ↓
+Prometheus/Loki/Tempo
+   ↓
+Grafana
+   ↓
+Alertmanager
+   ↓
+PagerDuty/Slack
+80. Troubleshooting Monitoring Issues
+Missing Metrics
+
+Check:
+
+exporter running
+scrape target
+network access
+No Alerts
+
+Check:
+
+alert rules
+Alertmanager
+routing config
+High Prometheus Memory
+
+Caused by:
+
+high cardinality labels
+
+VERY IMPORTANT.
+
+81. High Cardinality Problem
+
+BAD:
+
+user_id=123456
+
+Millions of labels.
+
+Prometheus memory explodes.
+
+82. Monitoring Interview Questions
+Difference between monitoring and observability?
+
+Monitoring checks known issues.
+Observability investigates unknown issues.
+
+What are the three pillars?
+
+Metrics, logs, traces.
+
+What is Prometheus?
+
+Time-series monitoring system.
+
+What is PromQL?
+
+Prometheus query language.
+
+Why Grafana?
+
+Visualization dashboards.
+
+What are golden signals?
+
+Latency, traffic, errors, saturation.
+
+83. Real Company Production Stack
+
+Common enterprise setup:
+
+Kubernetes
+   ↓
+Prometheus
+   ↓
+Grafana
+   ↓
+Alertmanager
+   ↓
+Slack/PagerDuty
+
+Logs:
+
+FluentBit → Loki → Grafana
+
+Tracing:
+
+OpenTelemetry → Tempo/Jaeger
+84. MOST IMPORTANT THINGS TO MASTER
+
+Focus heavily on:
+
+Prometheus
+Grafana
+PromQL
+Alerting
+Kubernetes monitoring
+Exporters
+Metrics vs logs vs traces
+SLI/SLO/SLA
+OpenTelemetry
+Incident response
+Production dashboards
+Alert debugging
+85. Final Production-Level Understanding
+
+Monitoring is:
+
+system visibility
+reliability engineering
+incident detection
+performance analysis
+business protection
+operational intelligence
+
+Without monitoring:
+Production systems become blind.
+
+With proper monitoring:
+
+outages reduce
+debugging becomes faster
+scaling becomes smarter
+systems become reliable
+enterprises gain operational control.

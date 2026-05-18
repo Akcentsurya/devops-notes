@@ -1,0 +1,967 @@
+CI/CD — Complete Deep Dive (Beginner → Enterprise)
+
+CI/CD is one of the MOST IMPORTANT concepts in modern software engineering, DevOps, cloud, Kubernetes, and platform engineering.
+
+Without CI/CD:
+
+Deployments become manual
+Releases become risky
+Bugs reach production frequently
+Teams slow down
+Rollbacks become painful
+
+CI/CD enables:
+
+automation
+reliability
+fast releases
+safer deployments
+scalable engineering
+
+This guide covers EVERYTHING deeply:
+
+What CI/CD is
+Why CI/CD exists
+SDLC before CI/CD
+Continuous Integration
+Continuous Delivery
+Continuous Deployment
+Pipelines
+CI/CD Architecture
+Git Workflows
+Build Systems
+Artifact Management
+Testing in CI/CD
+Deployment Strategies
+Kubernetes CI/CD
+GitOps
+Jenkins
+GitHub Actions
+GitLab CI
+ArgoCD
+Security in CI/CD
+Monitoring Pipelines
+Enterprise Workflows
+Labs (Beginner → Advanced)
+Troubleshooting
+Interview Questions
+Production Best Practices
+1. What is CI/CD?
+
+CI/CD means:
+
+Term	Full Form
+CI	Continuous Integration
+CD	Continuous Delivery/Deployment
+
+CI/CD automates:
+
+building
+testing
+packaging
+deploying applications
+2. Why CI/CD Exists
+
+Before CI/CD:
+
+developers manually deployed code
+integration issues frequent
+deployments took hours/days
+rollbacks difficult
+production unstable
+
+CI/CD solves:
+
+automation
+consistency
+speed
+reliability
+3. Traditional Deployment Problems
+
+Without CI/CD:
+
+Developer writes code
+    ↓
+Manual build
+    ↓
+Manual test
+    ↓
+Manual deploy
+    ↓
+Human errors
+    ↓
+Production outages
+
+Problems:
+
+inconsistent deployments
+forgotten steps
+downtime
+slow releases
+4. Continuous Integration (CI)
+
+MOST IMPORTANT FOUNDATION.
+
+CI means:
+
+Developers frequently merge code into shared repository.
+
+Every code change triggers:
+
+build
+tests
+validation
+5. Why CI Matters
+
+CI prevents:
+
+integration conflicts
+broken code
+dependency issues
+
+CI ensures:
+
+Code is always in working state.
+6. CI Workflow
+Developer Push
+      ↓
+Git Repository
+      ↓
+CI Pipeline Trigger
+      ↓
+Build
+      ↓
+Tests
+      ↓
+Artifact Creation
+7. Continuous Delivery
+
+Continuous Delivery means:
+
+Application is ALWAYS deployable.
+
+Deployment to production requires:
+
+manual approval
+8. Continuous Deployment
+
+Continuous Deployment means:
+
+Every successful change automatically reaches production.
+
+NO manual approval.
+
+9. Difference Between Delivery vs Deployment
+Feature	Delivery	Deployment
+Automated build	Yes	Yes
+Automated testing	Yes	Yes
+Manual approval	Yes	No
+Auto production release	No	Yes
+10. CI/CD Pipeline
+
+Pipeline = automated workflow.
+
+Stages:
+
+Code
+ ↓
+Build
+ ↓
+Test
+ ↓
+Package
+ ↓
+Scan
+ ↓
+Deploy
+ ↓
+Monitor
+11. Pipeline Stages Deep Dive
+Source Stage
+
+Gets code from:
+
+GitHub
+GitLab
+Bitbucket
+Build Stage
+
+Compiles application.
+
+Examples:
+
+Maven package
+npm build
+go build
+Test Stage
+
+Runs:
+
+unit tests
+integration tests
+security tests
+Package Stage
+
+Creates:
+
+Docker images
+JAR files
+binaries
+Deploy Stage
+
+Deploys to:
+
+VM
+Kubernetes
+cloud platform
+12. CI/CD Architecture
+
+Typical architecture:
+
+Developer
+   ↓
+Git Push
+   ↓
+CI Server
+   ↓
+Build/Test
+   ↓
+Artifact Repository
+   ↓
+Deployment System
+   ↓
+Production
+13. Git in CI/CD
+
+Git is the CENTER of CI/CD.
+
+Triggers:
+
+pull request
+merge
+commit
+tag
+14. Git Branching Strategies
+
+VERY IMPORTANT.
+
+Feature Branch Workflow
+
+Each feature:
+
+feature/login
+feature/payment
+
+Merged via PR.
+
+GitFlow
+
+Branches:
+
+main
+develop
+release
+hotfix
+
+Enterprise-heavy workflow.
+
+Trunk-Based Development
+
+Small frequent merges to:
+
+main
+
+Popular in modern DevOps.
+
+15. Build Systems
+
+Tools for compiling applications.
+
+Language	Build Tool
+Java	Maven/Gradle
+NodeJS	npm/yarn
+Python	pip/poetry
+Go	go build
+16. Artifact Repositories
+
+Artifacts stored centrally.
+
+Examples:
+
+Docker images
+JAR files
+Helm charts
+
+Popular tools:
+
+Nexus
+Artifactory
+Harbor
+DockerHub
+17. Docker in CI/CD
+
+MOST IMPORTANT.
+
+Pipeline builds Docker image.
+
+Example:
+
+docker build -t app:v1 .
+
+Push:
+
+docker push registry/app:v1
+18. Kubernetes in CI/CD
+
+Pipeline deploys using:
+
+kubectl
+Helm
+ArgoCD
+19. CI/CD Tools
+
+MOST POPULAR:
+
+Tool	Purpose
+Jenkins	CI/CD automation
+GitHub Actions	GitHub pipelines
+GitLab CI	GitLab pipelines
+CircleCI	SaaS CI/CD
+ArgoCD	GitOps deployment
+20. Jenkins
+
+MOST FAMOUS CI/CD tool.
+
+Features:
+
+pipelines
+plugins
+distributed builds
+integrations
+21. Jenkins Architecture
+Jenkins Master
+      ↓
+Agents/Workers
+
+Master:
+
+schedules jobs
+
+Agents:
+
+execute builds
+22. Jenkins Pipeline
+
+Pipeline defined in:
+
+Jenkinsfile
+23. Jenkinsfile Example
+pipeline {
+  agent any
+
+  stages {
+    stage('Build') {
+      steps {
+        sh 'npm install'
+      }
+    }
+
+    stage('Test') {
+      steps {
+        sh 'npm test'
+      }
+    }
+  }
+}
+24. Jenkins Pipeline Stages
+
+Common stages:
+
+Stage	Purpose
+Checkout	get code
+Build	compile
+Test	validate
+Scan	security
+Package	image creation
+Deploy	deployment
+25. GitHub Actions
+
+Modern CI/CD inside GitHub.
+
+Pipeline defined in:
+
+.github/workflows/
+26. GitHub Actions Example
+name: CI
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - run: npm install
+    - run: npm test
+27. GitLab CI
+
+Uses:
+
+.gitlab-ci.yml
+
+Integrated deeply with GitLab.
+
+28. GitLab CI Example
+stages:
+  - build
+  - test
+
+build:
+  script:
+    - npm install
+
+test:
+  script:
+    - npm test
+29. CI/CD Triggers
+
+Pipelines trigger on:
+
+push
+pull request
+merge
+tag creation
+schedules
+30. Automated Testing
+
+VERY IMPORTANT.
+
+Types:
+
+Test	Purpose
+Unit	small code parts
+Integration	service interaction
+E2E	full workflow
+Security	vulnerability detection
+31. Unit Testing
+
+Tests small components.
+
+Fast and cheap.
+
+32. Integration Testing
+
+Tests communication:
+
+DB
+APIs
+services
+33. End-to-End Testing
+
+Tests:
+
+Complete user journey
+
+Example:
+
+login
+payment
+checkout
+34. Security Scanning
+
+VERY IMPORTANT.
+
+Pipeline scans:
+
+vulnerabilities
+secrets
+dependencies
+
+Tools:
+
+Trivy
+Snyk
+SonarQube
+35. SonarQube
+
+Code quality platform.
+
+Checks:
+
+bugs
+code smells
+vulnerabilities
+36. Trivy
+
+Container vulnerability scanner.
+
+Example:
+
+trivy image app:v1
+37. Secrets in CI/CD
+
+NEVER hardcode:
+
+passwords
+tokens
+keys
+
+Use:
+
+GitHub Secrets
+Vault
+Kubernetes Secrets
+38. Environment Variables
+
+Used for:
+
+DB URLs
+API keys
+configs
+39. Deployment Strategies
+
+VERY IMPORTANT.
+
+Recreate
+
+Stop old version.
+Start new version.
+
+Downtime possible.
+
+Rolling Update
+
+Gradually replace pods.
+
+Kubernetes default.
+
+Blue-Green Deployment
+
+Two environments:
+
+blue
+green
+
+Switch traffic instantly.
+
+Canary Deployment
+
+Release to small percentage first.
+
+Example:
+
+10% users → new version
+40. Kubernetes Deployment Pipeline
+Git Push
+   ↓
+CI Build
+   ↓
+Docker Image
+   ↓
+Push Registry
+   ↓
+Helm Upgrade
+   ↓
+Kubernetes Deploy
+41. Helm in CI/CD
+
+VERY COMMON.
+
+Deploy:
+
+helm upgrade --install app .
+42. GitOps
+
+MOST IMPORTANT MODERN DEPLOYMENT MODEL.
+
+Git becomes:
+
+Single source of truth
+43. GitOps Workflow
+Git Repo
+   ↓
+ArgoCD/Flux
+   ↓
+Kubernetes Sync
+44. ArgoCD
+
+MOST POPULAR GitOps tool.
+
+Features:
+
+sync Git → cluster
+rollback
+drift detection
+visualization
+45. ArgoCD Architecture
+Git Repository
+      ↓
+ArgoCD Controller
+      ↓
+Kubernetes Cluster
+46. Infrastructure as Code in CI/CD
+
+Pipeline deploys:
+
+Terraform
+CloudFormation
+Ansible
+47. Multi-Environment Pipelines
+
+Environments:
+
+dev
+qa
+stage
+prod
+
+Each with:
+
+approvals
+tests
+configs
+48. Example Workflow
+Commit
+ ↓
+Dev Deploy
+ ↓
+QA Tests
+ ↓
+Stage Approval
+ ↓
+Production Deploy
+49. Manual Approval Gates
+
+Production deployments often require:
+
+manager approval
+QA approval
+security approval
+50. CI/CD for Microservices
+
+Each service:
+
+separate repo
+separate pipeline
+separate deployment
+51. Monorepo vs Polyrepo
+Monorepo
+
+Single repository.
+
+Polyrepo
+
+Multiple repositories.
+
+Common in microservices.
+
+52. CI/CD Monitoring
+
+Monitor:
+
+pipeline failures
+deployment success
+test coverage
+build duration
+53. Pipeline Optimization
+
+Improve:
+
+caching
+parallel jobs
+incremental builds
+54. Parallel Pipelines
+
+Run tests simultaneously.
+
+Reduces pipeline time.
+
+55. Caching
+
+Example:
+
+node_modules
+
+Avoid reinstalling dependencies.
+
+56. Artifact Promotion
+
+Promote SAME artifact:
+
+dev → qa → prod
+
+BEST PRACTICE.
+
+57. Rollbacks
+
+Rollback bad deployment quickly.
+
+Examples:
+
+Helm rollback
+ArgoCD rollback
+Kubernetes rollout undo
+58. CI/CD Security
+
+VERY IMPORTANT.
+
+Protect:
+
+secrets
+pipelines
+runners
+registries
+59. Supply Chain Security
+
+Modern attacks target:
+
+CI/CD pipelines
+dependencies
+60. SBOM
+
+Software Bill of Materials.
+
+Lists dependencies used.
+
+61. Pipeline as Code
+
+Pipelines stored in Git.
+
+Benefits:
+
+versioning
+reviews
+reproducibility
+62. Self-Hosted vs SaaS Runners
+Self-Hosted
+
+Your infrastructure.
+
+SaaS
+
+Managed by provider.
+
+Example:
+
+GitHub-hosted runners
+63. CI/CD for Kubernetes
+
+Common tools:
+
+Jenkins
+GitHub Actions
+ArgoCD
+Helm
+64. LAB — Jenkins Pipeline
+
+Install Jenkins:
+
+helm install jenkins jenkins/jenkins
+Create Pipeline
+pipeline {
+  agent any
+
+  stages {
+    stage('Build') {
+      steps {
+        sh 'docker build -t app:v1 .'
+      }
+    }
+  }
+}
+65. LAB — GitHub Actions
+
+Create:
+
+.github/workflows/ci.yml
+Example
+name: CI
+
+on:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - run: docker build -t app .
+66. LAB — Docker Pipeline
+docker build -t app:v1 .
+docker push registry/app:v1
+67. LAB — Kubernetes Deployment
+kubectl apply -f deployment.yaml
+68. LAB — Helm Deployment
+helm upgrade --install app ./chart
+69. LAB — ArgoCD
+
+Install:
+
+kubectl create namespace argocd
+kubectl apply -n argocd \
+-f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+70. LAB — Security Scan
+trivy image app:v1
+71. Common CI/CD Problems
+Long Pipelines
+
+Causes:
+
+slow tests
+no caching
+Flaky Tests
+
+Random failures.
+
+Very dangerous.
+
+Hardcoded Secrets
+
+Major security issue.
+
+No Rollback Plan
+
+Production risk.
+
+72. Production Best Practices
+Everything as Code
+
+Store:
+
+infra
+configs
+pipelines
+
+in Git.
+
+Use Small Deployments
+
+Reduce risk.
+
+Automate Testing
+
+Never skip tests.
+
+Secure Secrets
+
+Use Vault/KMS.
+
+Use GitOps
+
+Modern Kubernetes best practice.
+
+Implement Rollbacks
+
+Always prepare rollback strategy.
+
+73. Enterprise CI/CD Architecture
+
+Real enterprise setup:
+
+Developer
+   ↓
+GitHub/GitLab
+   ↓
+CI Pipeline
+   ↓
+Docker Registry
+   ↓
+Security Scan
+   ↓
+Helm Package
+   ↓
+ArgoCD
+   ↓
+Kubernetes
+74. CI/CD Interview Questions
+What is CI?
+
+Frequent code integration with automated validation.
+
+Difference between delivery and deployment?
+
+Delivery requires approval.
+Deployment fully automatic.
+
+What is GitOps?
+
+Git-driven deployment model.
+
+Why pipelines?
+
+Automate software lifecycle.
+
+Why artifact repositories?
+
+Store versioned build outputs.
+
+What is rollback?
+
+Reverting to previous stable version.
+
+75. MOST IMPORTANT THINGS TO MASTER
+
+Focus heavily on:
+
+Git workflows
+Jenkins
+GitHub Actions
+Docker pipelines
+Helm deployments
+Kubernetes deployments
+ArgoCD
+GitOps
+security scanning
+rollback strategies
+deployment strategies
+testing automation
+76. Real Company Scenario
+
+Developer pushes code:
+
+Git Push
+ ↓
+CI Trigger
+ ↓
+Unit Tests
+ ↓
+Docker Build
+ ↓
+Security Scan
+ ↓
+Push Registry
+ ↓
+Helm Update
+ ↓
+ArgoCD Sync
+ ↓
+Production Deployment
+ ↓
+Monitoring & Alerts
+
+This is REAL enterprise DevOps workflow.
+
+77. Final Production-Level Understanding
+
+CI/CD is:
+
+software automation system
+release engineering framework
+deployment automation platform
+quality control mechanism
+DevOps backbone
+
+Without CI/CD:
+Modern software delivery becomes slow and risky.
+
+With proper CI/CD:
+
+deployments become reliable
+releases become faster
+failures reduce
+teams scale efficiently
+enterprises deliver continuously.

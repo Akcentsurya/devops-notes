@@ -1,0 +1,306 @@
+1. What is Virtualization?
+
+Virtualization means:
+
+"Creating multiple virtual machines out of one physical server 
+using hypervisor.
+
+Instead of buying 10 physical servers:
+
+You can run:
+
+10 virtual machines inside 1 physical server.
+Real World Example 🏠
+
+Imagine:
+
+You have:
+
+One big apartment building (Physical Server)
+
+Inside it:
+
+Multiple flats (VMs)
+
+Each flat:
+
+Has own kitchen
+Own electricity
+Own rules
+Own OS
+
+That is virtualization.
+
+Why Virtualization?
+
+Before virtualization:
+
+One server = One application
+
+Problems:
+
+Waste of hardware
+Huge electricity cost
+Huge maintenance
+Low utilization
+
+Example:
+
+Server has:
+
+64 GB RAM
+App uses only 4 GB
+
+Remaining 60 GB wasted ❌
+
+After Virtualization
+
+One physical server can host:
+
+Database VM
+Jenkins VM
+Web VM
+Monitoring VM
+Testing VM
+
+Huge savings ✅
+
+2. Physical Servers
+Definition
+
+A real machine with: CPU,RAM,Disk and Network.
+
+Examples:
+
+Dell PowerEdge
+HP ProLiant
+Lenovo Servers
+
+Architecture: 
++-------------------+
+| Applications      |
++-------------------+
+| Operating System  |
++-------------------+
+| Hardware          |
++-------------------+
+Problems with Physical Servers
+1. Costly
+
+it Need: Hardware, Cooling and Rack space.
+
+
+2. Low Utilization
+
+Server resources wasted.
+
+3. Scaling Difficulty
+
+To scale new hardware needed every time.
+
+4. Maintenance
+
+Hardware failures: Disk crash, RAM issue.
+
+
+3. Hypervisor
+
+A software layer that creates and manages VMs and also 
+Allocates CPU, RAM ,MEMORY AND NETWORK to each VM.
+
+Hypervisor sits between Hardware and Virtual machine.
+
+Architecture
++----------------------+
+| VM1   VM2   VM3      |
++----------------------+
+| Hypervisor           |
++----------------------+
+| Physical Hardware    |
++----------------------+
+The Job of Hypervisor is to Allocates CPU, RAM, 
+Storage and network to each VM.
+
+
+Examples
+
+Desktop
+VirtualBox
+VMware Workstation
+
+4. Virtual Machines (VMs)
+Definition
+
+A VM is a complete computer running inside another computer. 
+VM contains Full OS, Kernel, libraries and Applications.
+
+
+Example
+
+Inside laptop:
+
+You can run:
+
+Ubuntu VM
+Windows VM
+Kali Linux VM
+
+Simultaneously.
+
+VM Architecture
++----------------------+
+| App                  |
++----------------------+
+| Guest OS             |
++----------------------+
+| Hypervisor           |
++----------------------+
+| Host OS / Hardware   |
++----------------------+
+
+Why Companies Use VMs
+
+Isolation: If one VM crashes Other VMs unaffected.
+
+Security: Separate environments.
+
+Testing: Run multiple OSs.
+
+Problems with VMs
+
+Heavyweight:
+
+Each VM has full OS and Kernel. so it consumes more CPU,RAM,DISK AND Slow Startup.
+
+VM booting time is 1–5 minutes.
+
+
+VM has Large Size images like GBs.
+
+5. Containers
+----------------
+Containers are lightweight isolated environments they DO NOT carry full OS they are sharing the host OS kernel. 
+
+
+Container Architecture:
++----------------------+
+| App                  |
++----------------------+
+| Container Runtime    |
+| (Docker)             |
++----------------------+
+| Host OS Kernel       |
++----------------------+
+| Hardware             |
++----------------------+
+Why Containers Fast?
+
+Becauseof No full OS, no boot process and shared kernel.
+
+Examples: Docker, Podman and containerd.
+
+6. VMs vs Containers
+Feature	           VM	  Container
+OS Included	       Yes	    No
+Kernel	           Separate	Shared
+Size	           GBs	    MBs
+Startup	           Minutes	Seconds
+Performance	       Slower	Faster
+Isolation	       Strong	Medium
+Resource Usage	   High	    Low
+
+7. Type 1 vs Type 2 Hypervisors
+Type 1 Hypervisor
+Definition
+
+Runs directly on hardware.
+
+Architecture
++----------------+
+| Virtual Machines|
++----------------+
+| Hypervisor     |
++----------------+
+| Hardware       |
++----------------+
+Examples: Hyper-v
+
+Advantages are faster, better performance and more secure.
+Used In Data center, Cloud providers and production server.
+
+Type 2 Hypervisor
+Definition
+
+Runs on top of host OS.
+
+Architecture
++----------------+
+| Virtual Machines|
++----------------+
+| Hypervisor     |
++----------------+
+| Host OS        |
++----------------+
+| Hardware       |
++----------------+
+Examples: VirtualBox,VMware Workstation
+Advantages are Easy to use.
+
+
+8. Why Containers Became Popular
+Problem with VMs are cost and slow booting and large image sizes.
+
+Developers Problem
+
+Developer says:   "Works on my machine."
+
+Production says:  "Not working here."
+
+Reason:
+
+Different environments.
+Containers Solved This
+
+Containers package:
+
+App
+Dependencies
+Runtime
+
+Together.
+
+So:
+
+Same everywhere.
+advantages are fast startup in sec
+
+Lightweight MBs not GBs.
+
+Portable:  Runs anywhere like cloud,k8s and laptop. 
+
+Scalable:  Easy horizontal scaling.
+
+
+Real Company Scenario
+Old Style
+1 App = 1 VM
+
+Expensive.
+
+Modern Style
+1 Server = Many Containers
+
+Efficient.
+
+Where We Use What?
+Use Case	Technology
+Strong isolation	VM
+Multiple OS support	VM
+Cloud-native apps	Containers
+Kubernetes	Containers
+Legacy applications	VM
+Fast CI/CD	Containers
+
+
+
+

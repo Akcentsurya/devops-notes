@@ -1,0 +1,641 @@
+MODULE 3: Branching (Core of Git + Interview Killer 🔥)
+🧠 1. What is a Branch?
+🔹 Simple Interview Answer
+
+👉 “A branch in Git is a lightweight pointer to a specific commit.”
+
+❗ Reality (Important)
+
+Branch is NOT:
+
+Copy of code ❌
+Separate folder ❌
+
+👉 It’s just a pointer (reference)
+
+🔍 Example
+main → A → B → C
+
+If you create a branch:
+
+feature → C
+
+👉 Both point to same commit
+
+🧠 Interview Explanation
+
+👉 “A branch is just a movable pointer that refers to a commit in Git history.”
+
+🔥 2. Why Branching?
+
+Without branches:
+
+Team works on same code ❌
+Break production ❌
+
+With branches:
+
+Isolated development ✅
+Safe experimentation ✅
+Parallel work ✅
+🏢 Real Company Usage
+
+Typical workflow:
+
+main → production code
+develop → integration branch
+feature/* → new features
+hotfix/* → urgent fixes
+
+👉 Every developer works on their own branch
+
+⚙️ 3. Create & Use Branch
+🔹 Create branch
+git branch feature1
+🔹 Switch branch
+git checkout feature1
+
+OR modern way:
+
+git switch feature1
+🔹 Create + switch
+git checkout -b feature1
+🧪 HANDS-ON LAB (Beginner)
+Step 1:
+git init branch-demo
+cd branch-demo
+echo "v1" > app.txt
+git add .
+git commit -m "initial commit"
+Step 2: Create branch
+git checkout -b feature1
+Step 3:
+echo "feature work" >> app.txt
+git commit -am "feature commit"
+Step 4: Switch back
+git checkout main
+
+👉 You will NOT see feature changes
+
+🎯 Lesson:
+👉 Branch = isolated work
+
+🔥 4. How Branch Works Internally
+Inside .git/refs/heads/
+
+You’ll see:
+
+main
+feature1
+
+Each file contains:
+👉 commit hash
+
+Example
+main → a1b2c3
+feature1 → d4e5f6
+🧠 Interview Answer
+
+👉 “Branches are stored as references in .git/refs/heads and point to commit hashes.”
+
+🔗 5. HEAD + Branch Relation
+HEAD → main → commit
+
+When switching:
+
+HEAD → feature1
+🧠 Interview Answer
+
+👉 “HEAD points to the currently active branch, and the branch points to a commit.”
+
+🔥 6. Merge (CRITICAL)
+What is Merge?
+
+👉 Combining changes from one branch into another
+
+Example
+git checkout main
+git merge feature1
+Result
+      feature1
+         ↓
+A → B → C → D
+         ↑
+       main
+🧠 Interview Answer
+
+👉 “Merge combines histories of two branches by creating a new commit.”
+
+🔥 7. Types of Merge
+1. Fast Forward Merge
+Condition:
+
+No new commits in main
+
+main → A → B
+feature → B → C
+
+After merge:
+
+main → A → B → C
+
+👉 No merge commit
+
+2. 3-Way Merge
+Condition:
+
+Both branches have changes
+
+      C (feature)
+     /
+A → B
+     \
+      D (main)
+
+👉 Creates merge commit
+
+🧠 Interview Answer
+
+👉 “Fast-forward merge moves the branch pointer, while 3-way merge creates a new merge commit.”
+
+💥 8. Merge Conflicts (VERY IMPORTANT)
+When happens?
+
+👉 Same file, same line modified in both branches
+
+Example conflict:
+<<<<<<< HEAD
+Main code
+=======
+Feature code
+>>>>>>> feature1
+Resolve:
+Edit file
+Remove conflict markers
+Commit
+🧪 HANDS-ON LAB (Conflict)
+Step 1:
+git checkout -b feature1
+echo "feature line" > file.txt
+git commit -am "feature change"
+Step 2:
+git checkout main
+echo "main line" > file.txt
+git commit -am "main change"
+Step 3:
+git merge feature1
+
+👉 Conflict appears
+
+🧠 Interview Answer
+
+👉 “Merge conflict occurs when Git cannot automatically resolve changes in the same part of a file.”
+
+🔥 
+🧠 Interview Answer
+
+👉 “Rebase rewrites commit history by placing commits on top of another base branch.”
+
+⚠️ Merge vs Rebase
+Merge	Rebase
+Keeps history	Rewrites history
+Safe	Risky
+Used in shared branches	Used in feature branches
+🧠 Best Interview AnswerWhat is Rebase? (Child Level)
+
+Imagine you and your friend are writing notes in two different notebooks.
+
+Main notebook = main
+Your notebook = feature
+
+Meanwhile, your friend added new notes in the main notebook.
+
+Now you want your notes to look like they were written after the latest main notes, 
+in a clean straight line.
+
+That is exactly what rebase does.
+
+It takes your branch commits and replays them on top of another branch.
+
+Simple Meaning
+
+Merge = joins history
+Rebase = rewrites history cleanly
+
+Visual Example
+
+Suppose this is your git history:
+
+A---B---C  main
+     \
+      D---E  feature
+A B C = commits in main
+D E = commits in feature
+
+Now main got new changes:
+
+A---B---C---F---G main
+     \
+      D---E feature
+
+Now feature is old.
+
+If you run rebase:
+
+git checkout feature
+git rebase main
+
+Git moves D E on top of G
+
+Result:
+
+A---B---C---F---G---D'---E' feature
+
+Notice:
+
+D' E' are new rewritten commits
+
+This is very important.
+
+Rebase creates new commit IDs
+
+Why companies use rebase?
+
+Very important interview answer 👇
+
+Companies use rebase for:
+
+clean history
+linear commit flow
+easy PR review
+avoid unnecessary merge commits
+easier debugging
+
+Example:
+
+Instead of messy graph:
+
+--- merge merge merge ---
+
+They want clean line:
+
+A-B-C-D-E-F
+
+Much easier.
+
+Golden Rule
+Rebase rewrites history
+
+Because commit IDs change.
+
+So:
+
+✅ Safe on your local branch
+❌ Dangerous on shared public branch
+
+Never rebase commits already pushed and used by team unless you know exactly what you're doing.
+
+LAB 1 — Learn Rebase Step by Step
+
+Do this hands-on.
+
+Step 1 Create repo
+mkdir rebase-lab
+cd rebase-lab
+git init
+Step 2 Create main commit
+echo "Version 1" > app.txt
+git add .
+git commit -m "initial commit"
+Step 3 Create feature branch
+git checkout -b feature-login
+Step 4 Add changes
+echo "login code" >> app.txt
+git add .
+git commit -m "added login feature"
+
+Add one more commit:
+
+echo "validation code" >> app.txt
+git add .
+git commit -m "added validation"
+
+History now:
+
+main:    A
+feature: A-B-C
+Step 5 Switch back to main
+git checkout main
+
+Add another change:
+
+echo "hotfix in main" >> app.txt
+git add .
+git commit -m "hotfix added"
+
+Now:
+
+A---D main
+ \
+  B---C feature
+Step 6 Perform Rebase
+
+Go to feature:
+
+git checkout feature-login
+
+Run:
+
+git rebase main
+
+Now history becomes:
+
+A---D---B'---C'
+
+Clean straight line.
+
+Verify
+git log --oneline --graph
+
+You will see linear history.
+
+This is the beauty of rebase.
+
+What happens internally?
+
+This is company-level understanding.
+
+Git does:
+
+Step 1
+
+Temporarily removes feature commits
+
+B C
+Step 2
+
+Moves HEAD to main latest
+
+D
+Step 3
+
+Replays commits one by one
+
+B'
+C'
+
+This is why commit IDs change.
+
+Because they are recreated.
+
+LAB 2 — Rebase Conflict (MOST IMPORTANT)
+
+This is what happens in real companies daily.
+
+On main branch
+git checkout main
+
+Edit file:
+
+echo "PORT=8080" > config.txt
+git add .
+git commit -m "main config change"
+On feature branch
+git checkout feature-login
+
+Edit same line:
+
+echo "PORT=9090" > config.txt
+git add .
+git commit -m "feature config change"
+Now rebase
+git rebase main
+
+Now conflict comes.
+
+Example:
+
+CONFLICT (content): Merge conflict in config.txt
+How to solve conflict
+
+Open file:
+
+<<<<<<< HEAD
+PORT=8080
+=======
+PORT=9090
+>>>>>>> feature commit
+
+This means:
+
+upper = main
+lower = your branch
+
+Choose correct one:
+
+PORT=9090
+
+Save file.
+
+Continue rebase
+git add config.txt
+git rebase --continue
+
+Done.
+
+Important Commands
+Continue
+git rebase --continue
+
+After fixing conflict
+
+Abort
+git rebase --abort
+
+Cancel ամբողջ rebase
+
+Back to original state.
+
+Very useful.
+
+Skip
+git rebase --skip
+
+Skip problematic commit
+
+Rare usage.
+
+LAB 3 — Interactive Rebase (Company Super Important)
+
+This is used before PR.
+
+Command:
+
+git rebase -i HEAD~3
+
+This means:
+
+Take last 3 commits.
+
+Example opens:
+
+pick a1 commit 1
+pick b2 commit 2
+pick c3 commit 3
+Common options
+squash
+
+Combine commits
+
+Change:
+
+pick a1 commit 1
+squash b2 commit 2
+squash c3 commit 3
+
+Now 3 commits become 1.
+
+Companies love this before PR.
+
+reword
+
+Rename commit message
+
+reword a1 bad message
+drop
+
+Delete commit
+
+drop b2 unwanted commit
+reorder
+
+Change order
+
+Move lines up/down.
+
+Real Company Example
+
+Developer commits:
+
+fixed typo
+oops fix
+again fix
+final fix
+real final fix
+
+Very bad PR 😄
+
+Before merge:
+
+git rebase -i HEAD~5
+
+Squash into:
+
+implemented login module
+
+Professional history.
+
+Rebase vs Merge
+
+Very important interview question.
+
+Merge	Rebase
+keeps full history	rewrites history
+creates merge commit	no merge commit
+graph becomes complex	clean linear history
+safe for shared branches	risky if pushed
+When to use in company
+
+Use rebase for:
+
+update feature branch with latest main
+clean commits before PR
+squash local commits
+maintain linear history
+
+Example:
+
+git checkout feature
+git fetch origin
+git rebase origin/main
+
+This is real company workflow.
+
+Golden Interview Answer
+
+What is git rebase?
+
+Git rebase is used to move or replay commits from one branch onto another branch,
+creating a clean linear commit history by rewriting commit IDs.
+
+Practice Challenge for You 🎯
+
+Do this lab yourself:
+
+create main
+create feature-payment
+add 3 commits
+add 2 commits in main
+rebase feature on main
+create conflict
+solve with --continue
+squash 3 commits into 1
+
+This will make you strong.
+
+👉 “Merge preserves history, whereas rebase creates a linear history by rewriting commits.”
+
+🧪 PRO LAB (REAL DEVOPS)
+Scenario:
+
+👉 Clean commit history before PR
+
+git checkout feature1
+git rebase main
+
+👉 Fix conflicts if any
+👉 Push clean history
+
+🏢 Real Company Rule
+
+👉 NEVER rebase:
+
+main branch ❌
+shared branches ❌
+
+👉 Use rebase:
+
+local feature branches ✅
+🧠 MINI INTERVIEW ROUND
+❓ What is a branch?
+
+👉 “A branch is a pointer to a commit.”
+
+❓ Why branches are lightweight?
+
+👉 “Because they only store a reference to a commit, not full copy of code.”
+
+❓ Difference between merge and rebase?
+
+👉 “Merge preserves history, rebase rewrites history.”
+
+❓ What is fast-forward merge?
+
+👉 “It moves the branch pointer without creating a new commit.”
+
+❓ What is conflict?
+
+👉 “Conflict occurs when Git cannot auto-merge changes.”
+
+❓ What is HEAD?
+
+👉 “HEAD is pointer to current branch.”
+
+📌 Your Task
+
+Before moving:
+
+✅ Create multiple branches
+✅ Do merge + conflict
+✅ Try rebase manually
+✅ Break repo and fix it.

@@ -1,0 +1,785 @@
+Docker Troubleshooting — Complete Deep Dive 🚀🛠️
+
+Today we are learning the MOST IMPORTANT real-world DevOps skill:
+
+Docker Troubleshooting
+
+Because in REAL companies:
+
+Getting Docker working = beginner skill
+Fixing production outages = real DevOps skill
+REAL COMPANY REALITY 😱
+
+Most production incidents involve:
+
+❌ Containers crashing
+❌ Memory exhaustion
+❌ DNS failures
+❌ Network problems
+❌ Disk full issues
+❌ Permission denied
+❌ Restart loops
+
+Your job as DevOps/Admin/Architect:
+
+Diagnose FAST
+Fix SAFELY
+Prevent future outages
+What We Will Learn 🔥
+PART 1 — Troubleshooting Mindset
+How to debug systematically
+Observability approach
+Root cause analysis
+PART 2 — Common Docker Problems
+Container crashes
+Disk full issues
+Permission issues
+Network issues
+DNS failures
+OOMKilled
+Restart loops
+PART 3 — Debugging Tools
+docker logs
+docker inspect
+docker events
+docker stats
+nsenter
+tcpdump
+PART 4 — Real Production Labs
+
+Hands-on debugging scenarios.
+
+PART 1 — TROUBLESHOOTING MINDSET 🔥
+
+MOST IMPORTANT SECTION.
+
+Golden Rule 🔥
+
+Never randomly restart things.
+
+FIRST:
+✅ Observe
+✅ Collect evidence
+✅ Identify root cause
+
+Real Company Flow
+Problem
+   ↓
+Observe Symptoms
+   ↓
+Collect Logs
+   ↓
+Inspect Metrics
+   ↓
+Find Root Cause
+   ↓
+Fix
+   ↓
+Prevent Recurrence
+1. Container Crash Debugging 🔥
+
+MOST COMMON PROBLEM.
+
+Symptoms
+
+Container exits immediately.
+
+Example
+docker ps -a
+
+Observe:
+
+Exited (1)
+Why Containers Crash?
+
+Common reasons:
+
+❌ Application bug
+❌ Missing environment variable
+❌ Missing dependency
+❌ Port conflict
+❌ Permission denied
+❌ Invalid CMD
+
+Step 1 — Check Logs 🔥
+
+MOST IMPORTANT FIRST STEP.
+
+docker logs containerid
+Example Error
+Database connection failed
+
+Now root cause visible.
+
+Step 2 — Inspect Exit Code 🔥
+docker inspect containerid
+
+Look for:
+
+"ExitCode": 1
+Common Exit Codes
+Exit Code	Meaning
+0	Success
+1	General error
+125	Docker daemon issue
+126	Cannot execute
+127	Command not found
+137	OOMKilled
+143	Graceful stop
+Step 3 — Run Interactive Shell
+
+VERY IMPORTANT.
+
+Example
+docker run -it ubuntu bash
+
+OR
+
+docker exec -it containerid bash
+Why Important?
+
+Allows:
+
+Manual debugging inside container.
+Real Company Practice
+
+Debug interactively before changing configs.
+
+2. Disk Full Issues 🔥
+
+VERY COMMON PRODUCTION PROBLEM.
+
+Symptoms
+
+❌ Containers fail
+❌ Pulls fail
+❌ Builds fail
+❌ Node unstable
+
+Why Happens?
+
+Docker stores:
+
+✅ Images
+✅ Layers
+✅ Volumes
+✅ Logs
+✅ Build cache
+
+Over time:
+
+Disk fills up.
+Check Disk Usage 🔥
+docker system df
+Example Output
+Images: 20GB
+Containers: 5GB
+Volumes: 15GB
+Cleanup Unused Resources 🔥
+docker system prune
+Remove EVERYTHING Unused
+docker system prune -a
+Remove Volumes
+docker volume prune
+Log Growth Problem 🔥
+
+Containers may generate:
+
+Huge logs
+Check Container Logs Size
+du -sh /var/lib/docker/containers/*
+Fix with Log Rotation
+docker run \
+--log-opt max-size=10m \
+--log-opt max-file=3 \
+nginx
+Real Company Best Practice
+
+Mandatory:
+✅ Log rotation
+✅ Cleanup jobs
+✅ Monitoring disk usage
+
+3. Permission Issues 🔥
+
+VERY IMPORTANT.
+
+Common Errors
+Permission denied
+
+OR
+
+Operation not permitted
+Common Causes
+
+❌ Wrong file ownership
+❌ Non-root user restrictions
+❌ SELinux/AppArmor
+❌ Volume permissions
+
+Example Problem
+
+Container writes to mounted directory:
+
+docker run -v /host/data:/data app
+
+Application fails:
+
+No permission.
+Debug Ownership
+
+Inside container:
+
+ls -l /data
+Fix Ownership
+
+Host:
+
+chown -R 1000:1000 /host/data
+USER Instruction Issues 🔥
+
+Container runs as:
+
+appuser
+
+but files owned by:
+
+root
+
+Problem occurs.
+
+SELinux Problems 🔥
+
+On enterprise Linux:
+
+docker run -v /data:/data:z app
+Meaning
+
+Adjust SELinux labels safely.
+
+Real Company Practice
+
+Always:
+✅ Use proper UID/GID
+✅ Avoid root
+✅ Validate mounted permissions
+
+4. Network Issues 🔥
+
+MOST COMMON REAL-WORLD ISSUE.
+
+Symptoms
+
+❌ Cannot reach container
+❌ Connection timeout
+❌ Service unreachable
+
+Debug Network 🔥
+
+List networks:
+
+docker network ls
+Inspect Network
+docker network inspect bridge
+Verify Container IP
+docker inspect containerid
+
+Look for:
+
+"IPAddress"
+Test Connectivity
+
+Inside container:
+
+ping google.com
+
+OR
+
+curl http://service
+Common Causes
+
+❌ Wrong network
+❌ Firewall
+❌ Port not exposed
+❌ Service not listening
+
+Port Mapping Problem 🔥
+
+Application listening:
+
+127.0.0.1
+
+instead of:
+
+0.0.0.0
+
+Container unreachable externally.
+
+Verify Listening Ports
+
+Inside container:
+
+netstat -tulnp
+
+OR
+
+ss -tulnp
+Real Company Issue 😱
+
+Developers bind apps to:
+
+localhost
+
+instead of:
+
+0.0.0.0
+
+Very common.
+
+5. DNS Failures 🔥
+
+SUPER IMPORTANT.
+
+Symptoms
+Temporary failure in name resolution
+
+OR
+
+Could not resolve host
+Why Happens?
+
+Docker has embedded DNS.
+
+Containers resolve:
+
+Service names
+External domains
+Test DNS
+
+Inside container:
+
+nslookup google.com
+
+OR
+
+dig google.com
+Inspect DNS Config
+cat /etc/resolv.conf
+Custom DNS
+docker run --dns 8.8.8.8 ubuntu
+Real Company Causes
+
+❌ Corporate firewall
+❌ DNS server down
+❌ Kubernetes DNS failure
+❌ Network isolation
+
+6. OOMKilled 🔥
+
+CRITICAL PRODUCTION ISSUE.
+
+What is OOMKilled?
+
+Kernel kills container due to:
+
+Memory exhaustion.
+Symptoms
+
+Container exits with:
+
+Exit Code 137
+Verify
+docker inspect containerid
+
+Look for:
+
+"OOMKilled": true
+Check Memory Usage
+docker stats
+Common Causes
+
+❌ Memory leak
+❌ Too low memory limit
+❌ High traffic spikes
+
+Fixes
+
+✅ Increase memory
+✅ Optimize app
+✅ Detect leaks
+✅ Add monitoring
+
+Real Company Practice
+
+Always:
+
+Set memory alerts
+7. Restart Loops 🔥
+
+VERY IMPORTANT.
+
+Symptoms
+Restarting (1)
+
+continuously.
+
+Causes
+
+❌ Application crash
+❌ Healthcheck failure
+❌ Bad configuration
+❌ Dependency unavailable
+
+Debug Logs
+docker logs -f containerid
+Inspect Restart Policy
+docker inspect containerid
+
+Look for:
+
+"RestartPolicy"
+Common Restart Policies
+Policy	Meaning
+no	No restart
+always	Always restart
+on-failure	Restart on crash
+unless-stopped	Persistent restart
+Example
+docker run --restart unless-stopped nginx
+Real Company Problem 😱
+
+Healthcheck fails:
+
+Container restarts endlessly.
+8. docker logs 🔥
+
+MOST IMPORTANT TOOL.
+
+Usage
+docker logs containerid
+Follow Logs
+docker logs -f containerid
+Show Last 100 Lines
+docker logs --tail 100 containerid
+Show Timestamps
+docker logs -t containerid
+Real Company Usage
+
+FIRST tool during incidents.
+
+9. docker inspect 🔥
+
+MOST POWERFUL DEBUG TOOL.
+
+What is docker inspect?
+
+Detailed JSON metadata.
+
+Usage
+docker inspect containerid
+Shows
+
+✅ Network config
+✅ Mounts
+✅ Env vars
+✅ Exit codes
+✅ Resource limits
+
+Filter Specific Field
+docker inspect -f '{{.State.Status}}' containerid
+Real Company Usage
+
+Essential for:
+
+Deep debugging
+10. docker events 🔥
+
+REAL-TIME EVENT STREAM.
+
+Usage
+docker events
+Shows
+
+✅ Container start
+✅ Stop
+✅ Restart
+✅ Network events
+
+Why Useful?
+
+Detect:
+
+Unexpected behavior
+Real Company Usage
+
+Incident debugging.
+
+11. docker stats 🔥
+
+REAL-TIME RESOURCE MONITORING.
+
+Usage
+docker stats
+Shows
+
+✅ CPU
+✅ Memory
+✅ Network
+✅ I/O
+
+Why Important?
+
+Find:
+
+Resource bottlenecks
+12. nsenter 🔥
+
+ADVANCED DEBUGGING TOOL.
+
+What is nsenter?
+
+Enter container namespaces directly.
+
+Why Important?
+
+Debug low-level container internals.
+
+Example
+
+Find PID:
+
+docker inspect -f '{{.State.Pid}}' containerid
+
+Enter namespaces:
+
+nsenter -t PID -n
+Meaning
+
+Access:
+
+Container network namespace.
+Real Company Usage
+
+Kernel-level troubleshooting.
+
+13. tcpdump 🔥
+
+NETWORK PACKET ANALYSIS.
+
+What is tcpdump?
+
+Packet capture tool.
+
+Why Important?
+
+Debug:
+
+Network traffic
+DNS
+Connectivity
+Install
+apt install tcpdump
+Capture Traffic
+tcpdump -i any
+Capture Container Traffic
+tcpdump -i docker0
+Real Company Usage
+
+Advanced network debugging.
+
+TROUBLESHOOTING WORKFLOW 🔥
+
+MOST IMPORTANT ARCHITECT SKILL.
+
+Production Debug Flow
+Incident
+   ↓
+Check Container Status
+   ↓
+Check Logs
+   ↓
+Inspect Resources
+   ↓
+Inspect Networking
+   ↓
+Inspect Events
+   ↓
+Root Cause
+   ↓
+Fix
+REAL PRODUCTION SCENARIOS 🔥
+Scenario 1 — Container Exits Immediately
+
+Steps:
+
+docker ps -a
+docker logs containerid
+docker inspect containerid
+Scenario 2 — High Memory Usage
+docker stats
+docker inspect containerid
+
+Check:
+
+OOMKilled
+Scenario 3 — Service Unreachable
+docker network inspect bridge
+docker exec -it container bash
+curl service
+Scenario 4 — Disk Full
+docker system df
+docker system prune
+Scenario 5 — DNS Failure
+cat /etc/resolv.conf
+nslookup google.com
+HANDS-ON LABS 🔥
+LAB 1 — Crash Debugging
+
+Run invalid container:
+
+docker run ubuntu invalidcommand
+
+Debug:
+
+docker logs
+docker inspect
+LAB 2 — Monitor Resources
+docker stats
+LAB 3 — Inspect Container
+docker inspect nginx
+LAB 4 — Watch Events
+docker events
+
+In another terminal:
+
+docker start nginx
+docker stop nginx
+LAB 5 — Network Debugging
+docker network ls
+docker network inspect bridge
+LAB 6 — DNS Testing
+
+Inside container:
+
+nslookup google.com
+LAB 7 — Disk Cleanup
+docker system df
+docker system prune
+LAB 8 — tcpdump
+tcpdump -i docker0
+
+Generate traffic:
+
+curl google.com
+REAL COMPANY BEST PRACTICES 🔥
+1. Centralized Logging
+
+Use:
+
+ELK
+Loki
+2. Set Alerts
+
+Monitor:
+✅ Memory
+✅ Disk
+✅ Restarts
+✅ CPU spikes
+
+3. Use Healthchecks
+
+Detect bad containers early.
+
+4. Enable Monitoring
+
+Prometheus + Grafana.
+
+5. Use Resource Limits
+
+Prevent noisy neighbors.
+
+6. Rotate Logs
+
+Prevent disk exhaustion.
+
+7. Keep Debugging Tools Ready
+
+Always have:
+✅ curl
+✅ dig
+✅ tcpdump
+✅ netstat
+
+ARCHITECT-LEVEL KNOWLEDGE 🔥
+Golden Signals of Monitoring
+Latency
+Traffic
+Errors
+Saturation
+Production Observability Stack
+Containers
+   ↓
+Logs → Loki
+Metrics → Prometheus
+Traces → Jaeger
+Dashboards → Grafana
+Root Cause Analysis (RCA)
+
+After incident:
+
+Document:
+What failed
+Why failed
+Prevention steps
+INTERVIEW QUESTIONS 🔥
+First step debugging crashed container?
+
+Check:
+
+docker logs
+What is Exit Code 137?
+
+OOMKilled.
+
+Why docker inspect important?
+
+Provides detailed metadata.
+
+What causes restart loops?
+
+Crashes, healthcheck failures, bad configs.
+
+How debug DNS failures?
+
+Check:
+
+/etc/resolv.conf
+nslookup
+What is tcpdump used for?
+
+Packet analysis.
+
+Why use docker stats?
+
+Monitor live resource usage.
+
+What is nsenter?
+
+Access container namespaces directly.
+
+MINI CHALLENGE 🔥
+
+Complete ALL:
+
+Debug crashed container
+Inspect exit codes
+Trigger restart loop
+Debug DNS issue
+Monitor resources
+Analyze docker events
+Capture packets with tcpdump
+Simulate disk full cleanup
+Inspect networks
+Design troubleshooting workflow
+NEXT TOPICS 🚀
+

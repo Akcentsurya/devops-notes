@@ -1,0 +1,720 @@
+Docker Resource Management — Complete Deep Dive 🚀
+
+Today we are learning one of the MOST IMPORTANT production topics:
+
+Docker Resource Management
+
+This topic is CRITICAL because:
+
+Containers share host resources
+One bad container can crash server
+Poor limits cause outages
+Production stability depends on resource control
+REAL COMPANY PROBLEM 😱
+
+Without limits:
+
+Container A uses all RAM
+       ↓
+Host memory exhausted
+       ↓
+OOM Killer triggered
+       ↓
+Critical containers die
+       ↓
+Production outage
+What We Will Learn 🔥
+PART 1 — Resource Management Fundamentals
+Why resource limits matter
+Linux cgroups
+Resource isolation
+Fair sharing
+PART 2 — CPU Management
+CPU shares
+CPU limits
+CPU quotas
+CPU pinning
+PART 3 — Memory Management
+Memory reservation
+Hard limits
+Swap limits
+OOM killer
+PART 4 — Process & System Limits
+ulimits
+PID limits
+File descriptor limits
+PART 5 — Monitoring
+docker stats
+Container metrics
+Production monitoring
+Hands-on Labs 🔥
+CPU constraints
+Memory limits
+OOM testing
+Ulimit testing
+Monitoring containers
+1. Why Resource Constraints Matter 🔥
+
+MOST IMPORTANT UNDERSTANDING.
+
+Containers Share Host Resources
+
+All containers share:
+
+✅ CPU
+✅ RAM
+✅ Disk I/O
+✅ Network
+✅ Linux kernel
+
+Problem Without Limits
+
+One container can consume:
+
+Entire CPU
+Entire memory
+
+Result:
+❌ Other containers slow/crash
+
+Real Company Example
+
+Imagine:
+
+Container 1 → API
+Container 2 → Database
+Container 3 → Logging
+
+Logging container memory leak:
+
+Consumes all RAM.
+
+Database crashes 😱
+
+Solution
+
+Use:
+
+Resource Constraints
+2. Linux cgroups 🔥
+
+VERY IMPORTANT INTERNAL.
+
+What are cgroups?
+
+cgroups = Control Groups
+
+Linux kernel feature for:
+
+Resource management.
+Docker Uses cgroups For
+
+✅ CPU limits
+✅ Memory limits
+✅ I/O limits
+✅ Process limits
+
+Architecture
+Docker
+   ↓
+containerd
+   ↓
+runc
+   ↓
+Linux cgroups
+   ↓
+Kernel Resource Control
+Why Important?
+
+This is REAL technology behind:
+
+Container resource isolation.
+3. CPU Shares 🔥
+
+VERY IMPORTANT.
+
+What are CPU Shares?
+
+Relative CPU priority between containers.
+
+Child-Level Understanding 🧠
+
+Imagine:
+
+Pizza sharing.
+
+Container with:
+
+1024 shares
+
+gets more pizza than:
+
+512 shares
+Important Understanding
+
+CPU shares are:
+❌ NOT hard limits
+
+They are:
+✅ Relative priorities
+
+Default CPU Shares
+1024
+Example
+
+Container A:
+
+docker run -d --cpu-shares=512 nginx
+
+Container B:
+
+docker run -d --cpu-shares=2048 nginx
+Meaning
+
+Under CPU contention:
+
+B gets more CPU time.
+Real Company Usage
+
+Used when:
+
+Some workloads more important.
+
+Example:
+
+API > batch jobs
+CPU Shares Internals 🔥
+
+Kernel scheduler distributes:
+
+CPU time proportionally.
+4. CPU Limits 🔥
+
+MOST IMPORTANT PRODUCTION CONTROL.
+
+What are CPU Limits?
+
+Hard restriction on CPU usage.
+
+Example
+docker run --cpus="1.0" nginx
+Meaning
+
+Container can use:
+
+Maximum 1 CPU core.
+Why Important?
+
+Prevents:
+
+CPU starvation
+Multi-Core Example
+docker run --cpus="0.5" nginx
+
+Meaning:
+
+Half CPU core maximum.
+Real Company Usage
+
+Critical for:
+
+Multi-tenant systems
+Shared clusters
+CPU Quotas 🔥
+
+Lower-level CPU control.
+
+Example
+docker run \
+--cpu-period=100000 \
+--cpu-quota=50000 \
+nginx
+Meaning
+
+Container gets:
+
+50% CPU
+Easier Modern Syntax
+
+Prefer:
+
+docker run --cpus="0.5" nginx
+5. CPU Pinning 🔥
+
+Advanced performance topic.
+
+What is CPU Pinning?
+
+Bind container to:
+
+Specific CPU cores.
+Example
+docker run --cpuset-cpus="0,1" nginx
+Meaning
+
+Container runs only on:
+
+CPU 0 and 1.
+Why Important?
+
+Improves:
+✅ Predictability
+✅ Performance
+✅ Cache locality
+
+Real Company Usage
+
+Used for:
+
+Databases
+High-performance apps
+Low-latency systems
+6. Memory Limits 🔥
+
+MOST IMPORTANT RESOURCE TOPIC.
+
+What is Memory Limit?
+
+Maximum RAM container can use.
+
+Example
+docker run --memory="256m" nginx
+Meaning
+
+Container cannot exceed:
+
+256 MB RAM
+Why Important?
+
+Without memory limits:
+❌ Host crashes possible
+
+Real Company Usage
+
+Mandatory in:
+
+Kubernetes
+Production systems
+Memory Internals 🔥
+
+Kernel tracks:
+
+Memory pages per cgroup.
+What Happens When Limit Exceeded?
+
+OOM Killer activates.
+
+7. Memory Reservation 🔥
+
+VERY IMPORTANT.
+
+What is Memory Reservation?
+
+Soft memory guarantee.
+
+Example
+docker run \
+--memory-reservation="128m" \
+--memory="256m" \
+nginx
+Meaning
+
+Docker tries keeping:
+
+128 MB available
+
+Hard maximum:
+
+256 MB
+Difference
+Type	Meaning
+Reservation	Soft limit
+Memory	Hard limit
+Real Company Usage
+
+Ensures:
+
+Critical apps get memory preference.
+8. Swap Limits 🔥
+What is Swap?
+
+Disk used as extra memory.
+
+Problem
+
+Swap is:
+❌ Much slower than RAM
+
+Docker Swap Example
+docker run \
+--memory="256m" \
+--memory-swap="512m" \
+nginx
+Meaning
+
+Container gets:
+
+256MB RAM
+256MB swap
+Disable Swap
+docker run \
+--memory="256m" \
+--memory-swap="256m" \
+nginx
+Why Important?
+
+Improves:
+
+Predictability
+Real Company Practice
+
+Many production systems:
+
+Disable swap entirely.
+9. OOM Killer 🔥
+
+CRITICAL CONCEPT.
+
+What is OOM?
+
+Out Of Memory.
+
+Linux OOM Killer
+
+When system memory exhausted:
+
+Kernel kills processes.
+Problem
+
+Wrong process may die.
+
+Docker Example
+
+Container exceeds memory limit:
+
+Kernel kills container process
+Observe OOM Event
+
+Run:
+
+docker inspect containerid
+
+Look for:
+
+OOMKilled: true
+Prevent OOM Issues 🔥
+
+✅ Set memory limits
+✅ Monitor memory
+✅ Avoid leaks
+✅ Use reservations
+
+OOM Score Adjustment
+
+Advanced tuning.
+
+Example
+docker run --oom-score-adj=-500 nginx
+Meaning
+
+Container less likely:
+
+Killed by OOM killer.
+10. Ulimits 🔥
+
+VERY IMPORTANT.
+
+What are ulimits?
+
+Linux per-process resource limits.
+
+Controls
+
+✅ Open files
+✅ Processes
+✅ Memory locks
+✅ Stack size
+
+Why Important?
+
+Prevent:
+
+Resource exhaustion attacks
+Example — Open Files Limit
+docker run --ulimit nofile=1024:2048 nginx
+Meaning
+
+Soft limit:
+
+1024
+
+Hard limit:
+
+2048
+Verify Inside Container
+ulimit -n
+Common Ulimits
+Ulimit	Purpose
+nofile	Open files
+nproc	Processes
+memlock	Locked memory
+stack	Stack size
+Process Limits 🔥
+Example
+docker run --ulimit nproc=100 nginx
+Meaning
+
+Container can create:
+
+Maximum 100 processes.
+Why Important?
+
+Prevents:
+
+Fork bombs
+Process abuse
+11. docker stats 🔥
+
+MOST IMPORTANT MONITORING COMMAND.
+
+What is docker stats?
+
+Real-time container resource monitoring.
+
+Run
+docker stats
+Shows
+
+✅ CPU usage
+✅ Memory usage
+✅ Network I/O
+✅ Block I/O
+✅ PIDs
+
+Example Output
+CONTAINER   CPU %   MEM USAGE
+nginx       2.5%    45MiB
+Why Important?
+
+Production troubleshooting.
+
+Real Company Usage
+
+Used for:
+
+Performance debugging
+Capacity planning
+Incident analysis
+Monitor Single Container
+docker stats nginx
+12. Resource Monitoring Architecture 🔥
+Container
+    ↓
+cgroups
+    ↓
+Kernel Metrics
+    ↓
+Docker Stats
+    ↓
+Monitoring Stack
+Enterprise Monitoring Tools 🔥
+Tool	Purpose
+Prometheus	Metrics collection
+Grafana	Dashboards
+cAdvisor	Container metrics
+Datadog	Observability
+New Relic	Monitoring
+cAdvisor 🔥
+
+Container metrics exporter by:
+Google
+
+Official Website:
+
+cAdvisor
+
+Real Company Monitoring Stack
+Containers
+    ↓
+cAdvisor
+    ↓
+Prometheus
+    ↓
+Grafana Dashboards
+HANDS-ON LABS 🔥
+LAB 1 — Monitor Containers
+docker stats
+
+Observe:
+
+CPU
+Memory
+Network
+LAB 2 — CPU Limit
+docker run -d \
+--cpus="0.5" \
+--name cpu-test \
+nginx
+LAB 3 — CPU Shares
+docker run -d \
+--cpu-shares=512 \
+--name low-priority \
+nginx
+docker run -d \
+--cpu-shares=2048 \
+--name high-priority \
+nginx
+LAB 4 — CPU Pinning
+docker run -d \
+--cpuset-cpus="0" \
+nginx
+LAB 5 — Memory Limit
+docker run -d \
+--memory="256m" \
+nginx
+LAB 6 — Memory Reservation
+docker run -d \
+--memory-reservation="128m" \
+--memory="256m" \
+nginx
+LAB 7 — Disable Swap
+docker run \
+--memory="256m" \
+--memory-swap="256m" \
+nginx
+LAB 8 — Ulimit
+docker run \
+--ulimit nofile=1024:2048 \
+ubuntu
+
+Inside:
+
+ulimit -n
+LAB 9 — Process Limit
+docker run \
+--ulimit nproc=100 \
+ubuntu
+LAB 10 — Inspect OOM
+docker inspect containerid
+
+Check:
+
+OOMKilled
+REAL COMPANY BEST PRACTICES 🔥
+1. Always Set Resource Limits
+
+Mandatory in production.
+
+2. Separate Critical Workloads
+
+Databases need dedicated resources.
+
+3. Avoid Unlimited Memory
+
+Very dangerous.
+
+4. Use Monitoring
+
+Track:
+
+CPU spikes
+Memory leaks
+OOM events
+5. Use Reservations for Critical Apps
+
+Ensures stability.
+
+6. Tune Ulimits
+
+Especially:
+
+nofile
+nproc
+7. Use CPU Pinning Carefully
+
+Good for:
+
+High-performance systems
+ARCHITECT-LEVEL KNOWLEDGE 🔥
+Kubernetes Uses Same Concepts
+
+Docker concepts become:
+
+Docker	Kubernetes
+--memory	limits.memory
+--cpus	limits.cpu
+reservation	requests
+Example Kubernetes Mapping
+resources:
+  requests:
+    memory: "128Mi"
+  limits:
+    memory: "256Mi"
+Multi-Tenant Clusters 🔥
+
+Without limits:
+
+Noisy neighbor problem.
+
+One app destroys:
+
+Entire cluster performance.
+Resource Planning Strategy 🔥
+
+Production systems need:
+
+✅ Capacity planning
+✅ Resource quotas
+✅ Monitoring
+✅ Auto-scaling
+
+INTERVIEW QUESTIONS 🔥
+What are cgroups?
+
+Linux kernel resource control mechanism.
+
+Difference between CPU shares and CPU limits?
+
+Shares = relative priority.
+Limits = hard restriction.
+
+What happens when memory limit exceeded?
+
+OOM Killer terminates process.
+
+What is memory reservation?
+
+Soft memory guarantee.
+
+Why use ulimits?
+
+Prevent process/file abuse.
+
+What is OOM Killer?
+
+Kernel mechanism killing processes during memory exhaustion.
+
+What does docker stats show?
+
+Real-time resource metrics.
+
+Why CPU pinning important?
+
+Improves performance predictability.
+
+MINI CHALLENGE 🔥
+
+Complete ALL:
+
+Run container with CPU limit
+Run with CPU shares
+Pin container to CPU core
+Add memory limit
+Add memory reservation
+Disable swap
+Configure ulimits
+Check docker stats
+Trigger OOM event safely
+Design production resource strategy
+NEXT TOPICS 🚀
+

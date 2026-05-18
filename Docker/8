@@ -1,0 +1,721 @@
+Docker Compose — Complete Deep Dive 🚀
+
+Today we are learning one of the MOST IMPORTANT real-world Docker topics:
+
+Docker Compose
+
+This is where containers become:
+
+Real applications
+Real environments
+Real microservices systems
+
+Without Docker Compose:
+Managing multiple containers becomes painful ❌
+
+Compose solves that problem.
+
+What We Will Learn 🔥
+PART 1 — Docker Compose Fundamentals
+What is Docker Compose?
+Why Compose needed
+Multi-container applications
+compose.yaml structure
+Compose architecture
+PART 2 — Core Components
+Services
+Networks
+Volumes
+Environment variables
+Dependencies
+PART 3 — Commands
+docker compose up
+docker compose down
+docker compose logs
+docker compose ps
+docker compose exec
+docker compose restart
+PART 4 — Real Company Project
+
+We will build:
+
+✅ Frontend
+✅ Backend API
+✅ Database
+✅ Redis
+✅ Nginx Reverse Proxy
+
+1. What is Docker Compose? 🔥
+Definition
+
+Docker Compose is a tool for:
+
+Defining and running multi-container Docker applications.
+
+Child-Level Understanding 🧠
+
+Imagine:
+
+Your application needs:
+
+Frontend
+Backend
+Database
+Redis
+
+Starting one-by-one manually:
+
+docker run ...
+docker run ...
+docker run ...
+docker run ...
+
+Huge headache 😭
+
+Compose Solution
+
+One file:
+
+compose.yaml
+
+One command:
+
+docker compose up
+
+Everything starts automatically 🚀
+
+Why Docker Compose Important?
+
+Without Compose:
+❌ Manual container management
+❌ Hard networking
+❌ Hard dependency handling
+❌ Hard scaling
+
+With Compose:
+✅ Automation
+✅ Easy orchestration
+✅ Reproducible environments
+✅ Better developer productivity
+
+Real Company Usage 🔥
+
+Compose heavily used in:
+
+✅ Local development
+✅ Testing environments
+✅ CI/CD pipelines
+✅ Small production systems
+✅ Microservices development
+
+Real Example
+
+E-commerce app:
+
+Frontend
+   ↓
+Backend API
+   ↓
+MySQL
+   ↓
+Redis Cache
+
+Compose manages everything.
+
+2. Docker Compose Architecture 🔥
+Architecture Flow
+compose.yaml
+      ↓
+Docker Compose
+      ↓
+Creates:
+- Containers
+- Networks
+- Volumes
+      ↓
+Application Running
+Important Concept
+
+Compose is:
+
+Declarative
+
+Meaning:
+You define desired state.
+
+Compose creates it automatically.
+
+3. compose.yaml 🔥
+
+MOST IMPORTANT FILE.
+
+What is compose.yaml?
+
+Configuration file describing:
+
+Entire application stack.
+Basic Structure
+services:
+  app:
+    image: nginx
+Important Sections
+Section	Purpose
+services	Containers
+networks	Networking
+volumes	Persistent storage
+environment	Variables
+FULL BASIC EXAMPLE 🔥
+services:
+  web:
+    image: nginx
+    ports:
+      - "8080:80"
+Run
+docker compose up
+What Happens?
+
+Compose:
+
+Pulls nginx image
+Creates container
+Maps ports
+Starts application
+4. Services 🔥
+
+MOST IMPORTANT CONCEPT.
+
+What is Service?
+
+A service defines:
+
+One container/application component.
+Example
+services:
+  frontend:
+    image: nginx
+
+  backend:
+    image: node:20
+Meaning
+
+Application has:
+
+Frontend service
+Backend service
+Real Company Usage
+
+Each microservice:
+
+One service block.
+Service Components
+Component	Purpose
+image	Container image
+build	Build Dockerfile
+ports	Port mapping
+volumes	Persistent data
+environment	Config
+depends_on	Startup order
+5. Networks 🔥
+
+VERY IMPORTANT.
+
+Why Networks Needed?
+
+Containers must communicate.
+
+Compose Automatic Networking
+
+Compose automatically creates:
+
+Dedicated network.
+Example
+services:
+  backend:
+    image: node
+
+  db:
+    image: mysql
+
+Backend can reach database using:
+
+db
+
+as hostname.
+
+Why Powerful?
+
+No manual IP handling.
+
+Verify Networks
+docker network ls
+Inspect Compose Network
+docker network inspect project_default
+Custom Networks 🔥
+
+Example:
+
+networks:
+  frontend-net:
+  backend-net:
+Real Company Usage
+
+Separate:
+
+Frontend
+Backend
+Database traffic
+Example Architecture
+Frontend Network
+      ↓
+Backend Network
+      ↓
+Database Network
+6. Volumes 🔥
+
+VERY IMPORTANT.
+
+Why Volumes Needed?
+
+Containers are ephemeral.
+
+Without volumes:
+❌ Database data lost
+
+Compose Volume Example
+services:
+  mysql:
+    image: mysql
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
+Meaning
+
+Database data persists.
+
+Real Company Usage
+
+Used for:
+
+Databases
+Uploads
+Logs
+Verify Volumes
+docker volume ls
+7. Environment Variables 🔥
+
+SUPER IMPORTANT.
+
+What are Environment Variables?
+
+Dynamic runtime configuration.
+
+Example
+environment:
+  DB_HOST: mysql
+  DB_USER: admin
+Why Important?
+
+Avoid hardcoding values.
+
+Real Company Usage
+
+Used for:
+
+Database credentials
+API URLs
+Secrets
+Environment configs
+Using .env File 🔥
+
+Create:
+
+.env
+
+Example:
+
+MYSQL_PASSWORD=secret123
+
+Compose:
+
+environment:
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+Why Powerful?
+
+Environment-specific configs.
+
+8. depends_on 🔥
+
+Controls startup order.
+
+Example
+depends_on:
+  - mysql
+Why Needed?
+
+Backend should wait for:
+
+Database container.
+Important Note
+
+depends_on:
+
+Controls startup order
+BUT
+Does NOT guarantee app readiness.
+Real Company Solution
+
+Use:
+
+Health checks
+HEALTHCHECK WITH COMPOSE 🔥
+
+Example:
+
+healthcheck:
+  test: ["CMD", "curl", "-f", "http://localhost"]
+9. Docker Compose Commands 🔥
+
+VERY IMPORTANT.
+
+docker compose up
+
+Starts application.
+
+Example
+docker compose up
+Detached Mode
+docker compose up -d
+Why Detached?
+
+Runs in background.
+
+Production style.
+
+docker compose down
+
+Stops and removes:
+
+Containers
+Networks
+Example
+docker compose down
+Remove Volumes Too
+docker compose down -v
+docker compose logs
+
+View logs.
+
+Example
+docker compose logs
+Specific Service Logs
+docker compose logs backend
+Live Logs
+docker compose logs -f
+docker compose ps
+
+Shows running services.
+
+Example
+docker compose ps
+docker compose exec
+
+Execute command inside container.
+
+Example
+docker compose exec backend bash
+docker compose restart
+
+Restart services.
+
+Example
+docker compose restart
+REAL COMPANY PROJECT 🔥
+FULL MICROSERVICES STACK
+
+We will build:
+
+Frontend
+   ↓
+Backend API
+   ↓
+MySQL Database
+   ↓
+Redis Cache
+   ↓
+Nginx Reverse Proxy
+PROJECT STRUCTURE 🔥
+project/
+│
+├── frontend/
+├── backend/
+├── nginx/
+├── compose.yaml
+└── .env
+1. Frontend Service 🔥
+frontend/index.html
+<h1>Frontend Running</h1>
+frontend/Dockerfile
+FROM nginx:latest
+
+COPY index.html /usr/share/nginx/html
+2. Backend Service 🔥
+backend/app.js
+const express = require('express');
+const app = express();
+
+app.get('/', (req,res)=>{
+  res.send("Backend Running");
+});
+
+app.listen(3000);
+backend/package.json
+{
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
+backend/Dockerfile
+FROM node:20
+
+WORKDIR /app
+
+COPY package.json .
+
+RUN npm install
+
+COPY . .
+
+EXPOSE 3000
+
+CMD ["node", "app.js"]
+3. Nginx Reverse Proxy 🔥
+nginx/default.conf
+server {
+    listen 80;
+
+    location / {
+        proxy_pass http://frontend;
+    }
+
+    location /api {
+        proxy_pass http://backend:3000;
+    }
+}
+4. compose.yaml 🔥
+
+FULL PROJECT.
+
+services:
+
+  frontend:
+    build: ./frontend
+
+  backend:
+    build: ./backend
+    environment:
+      REDIS_HOST: redis
+      DB_HOST: mysql
+    depends_on:
+      - mysql
+      - redis
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  redis:
+    image: redis:latest
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  mysql_data:
+Start Entire Stack 🔥
+docker compose up -d
+Verify Containers
+docker compose ps
+Verify Logs
+docker compose logs
+Open Browser
+http://localhost:8080
+Real Company Benefits 🔥
+
+Compose gives:
+
+✅ Entire environment in one file
+✅ Easy onboarding
+✅ Fast setup
+✅ Reproducible environments
+✅ CI/CD integration
+
+REAL COMPANY WORKFLOW 🔥
+Developer Clone Repo
+       ↓
+docker compose up
+       ↓
+Entire Environment Ready
+ADVANCED COMPOSE TOPICS 🔥
+1. Scaling Services
+
+Example:
+
+docker compose up --scale backend=3
+Why Important?
+
+Simulates:
+
+Horizontal scaling.
+2. Profiles
+
+Different environments.
+
+Example:
+
+profiles:
+  - dev
+3. Secrets
+
+Avoid storing passwords directly.
+
+4. Healthchecks
+
+Production-grade monitoring.
+
+5. Resource Limits
+
+Example:
+
+deploy:
+  resources:
+    limits:
+      memory: 512M
+ARCHITECT-LEVEL KNOWLEDGE 🔥
+Compose vs Kubernetes
+Compose	Kubernetes
+Simple	Complex
+Single-host	Multi-host
+Dev/Test	Production-scale
+Where Compose Used?
+
+✅ Local development
+✅ QA environments
+✅ Small deployments
+
+Where Kubernetes Used?
+
+✅ Enterprise production
+✅ Large-scale orchestration
+
+Compose Networking Internals 🔥
+
+Compose automatically creates:
+
+Bridge network
+
+Each service gets:
+
+DNS name
+
+Example:
+
+backend → resolves automatically
+Secure Architecture Example 🔥
+Frontend Network
+     ↓
+Backend Network
+     ↓
+Database Network
+
+Segmentation improves:
+
+Security
+Isolation
+INTERVIEW QUESTIONS 🔥
+What is Docker Compose?
+
+Tool for defining/running multi-container applications.
+
+What is compose.yaml?
+
+Declarative application configuration file.
+
+Difference between Docker and Compose?
+
+Docker manages containers.
+Compose manages multi-container applications.
+
+What is depends_on?
+
+Defines startup dependency order.
+
+Why use volumes in Compose?
+
+Persistent storage.
+
+How service discovery works in Compose?
+
+Automatic DNS resolution using service names.
+
+Difference between Compose and Kubernetes?
+
+Compose = simpler single-host.
+Kubernetes = enterprise orchestration.
+
+REAL COMPANY BEST PRACTICES 🔥
+Use .env Files
+
+Avoid hardcoding values.
+
+Separate Networks
+
+Frontend/backend/database isolation.
+
+Use Named Volumes
+
+Better persistence management.
+
+Add Healthchecks
+
+Improves reliability.
+
+Use Multi-stage Dockerfiles
+
+Smaller images.
+
+Avoid latest Tags
+
+Pin versions.
+
+MINI CHALLENGE 🔥
+
+Complete ALL:
+
+Create compose.yaml
+Add frontend service
+Add backend service
+Add MySQL
+Add Redis
+Add Nginx reverse proxy
+Add volumes
+Add environment variables
+Add custom networks
+Scale backend service
+Check logs
+Restart services
+Destroy stack
+Recreate stack
+NEXT TOPICS 🚀
+

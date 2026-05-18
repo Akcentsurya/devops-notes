@@ -1,0 +1,955 @@
+SECURITY — Complete Deep Dive (Beginner → Enterprise)
+
+Security is one of the MOST IMPORTANT areas in DevOps, Cloud, Kubernetes, Networking, CI/CD, and Software Engineering.
+
+Without security:
+
+systems get hacked
+secrets leak
+ransomware spreads
+production gets compromised
+customer data stolen
+businesses lose money and trust
+
+Security is NOT:
+
+just antivirus or firewalls
+
+Security is:
+
+protecting systems, applications, infrastructure, networks, identities, and data
+
+This guide covers EVERYTHING deeply:
+
+What Security is
+Why Security matters
+CIA Triad
+Authentication vs Authorization
+IAM
+RBAC
+Least Privilege
+Secrets Management
+Encryption
+TLS/SSL
+Hashing
+Certificates
+Kubernetes Security
+Container Security
+Network Security
+Linux Security
+Cloud Security
+DevSecOps
+CI/CD Security
+Supply Chain Security
+Vulnerability Management
+Security Monitoring
+Threat Detection
+Compliance
+Zero Trust
+Incident Response
+Security Tools
+Labs (Beginner → Advanced)
+Enterprise Architectures
+Interview Questions
+1. What is Security?
+
+Security means:
+
+Protecting systems and data from unauthorized access, misuse, attacks, damage, or theft.
+
+Security protects:
+
+applications
+infrastructure
+cloud resources
+APIs
+databases
+identities
+secrets
+networks
+2. Why Security Matters
+
+Without security:
+
+attackers steal data
+production outages happen
+malware spreads
+credentials leak
+cloud bills explode
+
+Security helps:
+
+protect customer data
+ensure trust
+prevent attacks
+maintain compliance
+secure production systems
+3. Real Company Example
+
+Imagine:
+
+Banking application
+
+If security fails:
+
+account takeover
+money theft
+legal penalties
+customer trust loss
+
+Security becomes business critical.
+
+4. CIA Triad
+
+MOST IMPORTANT SECURITY FOUNDATION.
+
+Confidentiality
+
+Only authorized users access data.
+
+Example:
+
+encryption
+RBAC
+MFA
+Integrity
+
+Data must not be modified improperly.
+
+Example:
+
+hashing
+digital signatures
+Availability
+
+Systems remain accessible.
+
+Example:
+
+backups
+HA clusters
+DDoS protection
+5. Authentication vs Authorization
+
+VERY IMPORTANT.
+
+Authentication
+WHO ARE YOU?
+
+Examples:
+
+password
+token
+certificate
+OAuth
+MFA
+Authorization
+WHAT CAN YOU DO?
+
+Examples:
+
+RBAC
+IAM policies
+6. Identity and Access Management (IAM)
+
+IAM controls:
+
+users
+roles
+permissions
+policies
+
+Cloud examples:
+
+AWS IAM
+Azure AD
+Google IAM
+7. Principle of Least Privilege
+
+MOST IMPORTANT SECURITY PRINCIPLE.
+
+Give ONLY required permissions.
+
+BAD:
+
+admin access everywhere
+
+GOOD:
+
+read-only where needed
+8. RBAC (Role-Based Access Control)
+
+RBAC controls:
+
+who can do what
+
+Used in:
+
+Kubernetes
+cloud
+applications
+Example
+
+Developer:
+
+deploy apps
+cannot delete cluster
+
+Security team:
+
+read audit logs
+9. Multi-Factor Authentication (MFA)
+
+Requires:
+
+password
+PLUS
+OTP/token/biometric
+
+Very important.
+
+10. Secrets Management
+
+Secrets include:
+
+passwords
+API keys
+certificates
+tokens
+NEVER Store Secrets In
+
+BAD:
+
+Git repos
+Docker images
+code files
+Use
+Vault
+AWS Secrets Manager
+Kubernetes Secrets
+Azure Key Vault
+11. Encryption
+
+Encryption converts:
+
+plaintext → ciphertext
+
+Only authorized users decrypt.
+
+12. Types of Encryption
+Symmetric Encryption
+
+Same key:
+
+encrypt
+decrypt
+
+Examples:
+
+AES
+
+Fast.
+
+Asymmetric Encryption
+
+Uses:
+
+public key
+private key
+
+Examples:
+
+RSA
+ECC
+
+Used in:
+
+TLS
+SSH
+13. Hashing
+
+Hashing:
+
+one-way transformation
+
+Cannot reverse.
+
+Used for:
+
+passwords
+integrity verification
+
+Examples:
+
+SHA256
+bcrypt
+14. Difference Between Encryption and Hashing
+Feature	Encryption	Hashing
+Reversible	Yes	No
+Purpose	confidentiality	integrity
+Example	AES	SHA256
+15. TLS/SSL
+
+TLS secures communication.
+
+Example:
+
+HTTPS
+
+Without TLS:
+
+traffic visible
+credentials exposed
+16. TLS Handshake
+
+VERY IMPORTANT.
+
+Steps:
+
+Client Hello
+Server Hello
+Certificate Exchange
+Key Exchange
+Encrypted Communication
+17. Certificates
+
+Certificates prove identity.
+
+Used in:
+
+HTTPS
+Kubernetes
+mTLS
+18. Public Key Infrastructure (PKI)
+
+PKI manages:
+
+certificates
+trust
+certificate authorities
+19. SSH Security
+
+SSH used for:
+
+secure remote access
+
+Best practices:
+
+disable root login
+use key auth
+rotate keys
+20. Linux Security
+
+VERY IMPORTANT FOR DEVOPS.
+
+File Permissions
+chmod
+chown
+Users and Groups
+useradd
+groupadd
+Sudo
+
+Controlled privilege escalation.
+
+21. Firewall Security
+
+Controls network access.
+
+Linux:
+
+iptables
+nftables
+ufw
+
+Cloud:
+
+Security Groups
+NSGs
+22. Network Security
+
+Protects:
+
+traffic
+APIs
+services
+Key Concepts
+Concept	Purpose
+Firewall	block traffic
+IDS	detect attacks
+IPS	prevent attacks
+VPN	secure connection
+WAF	web protection
+23. Web Application Firewall (WAF)
+
+Protects web apps from:
+
+SQL injection
+XSS
+bots
+
+Examples:
+
+Cloudflare
+AWS WAF
+24. DDoS Protection
+
+Prevents:
+
+traffic flooding attacks
+
+Tools:
+
+Cloudflare
+AWS Shield
+25. API Security
+
+Protect APIs using:
+
+OAuth2
+JWT
+rate limiting
+TLS
+26. OAuth2
+
+Authorization framework.
+
+Used in:
+
+Google Login
+GitHub Login
+27. JWT (JSON Web Token)
+
+Contains:
+
+identity
+claims
+
+Used for:
+
+API authentication
+28. Kubernetes Security
+
+VERY IMPORTANT.
+
+Protect:
+
+cluster
+nodes
+pods
+secrets
+APIs
+29. Kubernetes Security Layers
+Cluster
+ ↓
+Nodes
+ ↓
+Pods
+ ↓
+Containers
+ ↓
+Applications
+30. Kubernetes RBAC
+
+Controls API permissions.
+
+Examples:
+
+developers
+CI/CD systems
+monitoring tools
+31. Network Policies
+
+Restrict pod communication.
+
+Example:
+
+frontend can talk to backend
+backend cannot talk to DB directly
+32. Pod Security
+
+Restrict dangerous containers.
+
+Examples:
+
+privileged containers
+root users
+33. Admission Controllers
+
+Validate requests before deployment.
+
+Examples:
+
+Kyverno
+OPA Gatekeeper
+34. Image Security
+
+Container images may contain:
+
+malware
+vulnerabilities
+secrets
+Scan Images
+
+Tools:
+
+Trivy
+Clair
+Grype
+35. Example Scan
+trivy image nginx:latest
+36. Container Security
+
+Secure:
+
+Docker daemon
+images
+runtime
+registries
+Best Practices
+minimal images
+non-root containers
+signed images
+37. Distroless Images
+
+Smaller images.
+Fewer attack surfaces.
+
+38. Runtime Security
+
+Detect attacks during execution.
+
+Tools:
+
+Falco
+Sysdig
+39. Falco
+
+Detects suspicious behavior.
+
+Example:
+
+container spawning shell
+40. Cloud Security
+
+Secure:
+
+IAM
+storage
+networks
+compute
+Shared Responsibility Model
+
+VERY IMPORTANT.
+
+Cloud provider secures:
+
+cloud infrastructure
+
+Customer secures:
+
+applications/data/configurations
+41. DevSecOps
+
+Integrates security into DevOps.
+
+Security becomes:
+
+continuous
+Traditional Security
+security at end
+
+BAD.
+
+DevSecOps
+security everywhere
+42. CI/CD Security
+
+Protect:
+
+pipelines
+runners
+secrets
+artifacts
+Pipeline Risks
+malicious dependencies
+credential leaks
+compromised runners
+43. Supply Chain Security
+
+VERY IMPORTANT MODERN TOPIC.
+
+Attacks target:
+
+libraries
+packages
+CI/CD systems
+44. SBOM
+
+Software Bill of Materials.
+
+Tracks dependencies.
+
+45. Dependency Scanning
+
+Find vulnerable packages.
+
+Tools:
+
+Dependabot
+Snyk
+Trivy
+46. Secret Scanning
+
+Detect leaked credentials.
+
+Tools:
+
+GitLeaks
+TruffleHog
+47. Static Application Security Testing (SAST)
+
+Scans source code.
+
+Examples:
+
+SonarQube
+Checkmarx
+48. Dynamic Application Security Testing (DAST)
+
+Scans running applications.
+
+Example:
+
+OWASP ZAP
+49. Penetration Testing
+
+Ethical hacking.
+
+Tests:
+
+vulnerabilities
+exploitability
+50. Vulnerability Management
+
+Process:
+
+Detect
+Prioritize
+Patch
+Verify
+51. CVE
+
+Common Vulnerabilities and Exposures.
+
+Example:
+
+CVE-2025-12345
+52. Security Monitoring
+
+Monitor:
+
+failed logins
+privilege escalation
+suspicious traffic
+53. SIEM
+
+Security Information and Event Management.
+
+Examples:
+
+Splunk
+QRadar
+Elastic Security
+54. Zero Trust Security
+
+MOST IMPORTANT MODERN MODEL.
+
+Principle:
+
+Never trust, always verify
+55. Zero Trust Components
+MFA
+identity verification
+least privilege
+segmentation
+56. Incident Response
+
+Steps:
+
+Detect
+Contain
+Investigate
+Recover
+Review
+57. Disaster Recovery
+
+Prepare for:
+
+ransomware
+outages
+region failures
+58. Backups
+
+VERY IMPORTANT.
+
+Backup:
+
+databases
+configs
+secrets
+
+Follow:
+
+3-2-1 rule
+59. Compliance
+
+Examples:
+
+PCI-DSS
+HIPAA
+SOC2
+GDPR
+60. Security Logging
+
+Log:
+
+auth events
+admin actions
+API access
+61. Audit Logging
+
+Track:
+
+who changed what
+62. Security in Kubernetes CI/CD
+
+Pipeline should:
+
+scan images
+scan dependencies
+validate manifests
+check secrets
+63. Policy as Code
+
+Define security rules as code.
+
+Tools:
+
+OPA
+Kyverno
+64. OPA (Open Policy Agent)
+
+Enforces policies.
+
+Example:
+
+No privileged containers allowed
+65. Kyverno
+
+Kubernetes-native policy engine.
+
+66. LAB — RBAC
+
+Create read-only role:
+
+verbs:
+- get
+- list
+67. LAB — Network Policy
+kind: NetworkPolicy
+
+Allow only frontend → backend.
+
+68. LAB — Secret Creation
+kubectl create secret generic db-pass \
+--from-literal=password=secret123
+69. LAB — TLS Certificate
+
+Generate self-signed cert:
+
+openssl req -x509 -newkey rsa:4096
+70. LAB — Trivy Scan
+trivy image app:v1
+71. LAB — Falco Runtime Detection
+
+Detect shell execution in containers.
+
+72. LAB — GitLeaks
+
+Scan repo for secrets:
+
+gitleaks detect
+73. LAB — OWASP ZAP
+
+Scan web app:
+
+zap-baseline.py
+74. Common Security Mistakes
+Hardcoded Secrets
+
+VERY COMMON.
+
+Excessive Permissions
+
+Violates least privilege.
+
+Public S3 Buckets
+
+Major cloud issue.
+
+Running Containers as Root
+
+High risk.
+
+Ignoring Vulnerabilities
+
+Dangerous.
+
+No MFA
+
+Credential compromise risk.
+
+75. Production Best Practices
+Use Least Privilege
+
+Minimum permissions only.
+
+Encrypt Everything
+
+At rest and in transit.
+
+Rotate Secrets
+
+Regularly.
+
+Scan Continuously
+
+Security is ongoing.
+
+Use MFA Everywhere
+
+Critical protection.
+
+Centralize Logs
+
+For auditing/investigation.
+
+Patch Systems
+
+Keep updated.
+
+76. Enterprise Security Architecture
+
+Real company architecture:
+
+Users
+ ↓
+SSO + MFA
+ ↓
+IAM/RBAC
+ ↓
+WAF
+ ↓
+API Gateway
+ ↓
+Kubernetes
+ ↓
+Network Policies
+ ↓
+Secrets Manager
+ ↓
+Monitoring/SIEM
+77. Security Interview Questions
+Difference between authentication and authorization?
+
+Identity vs permissions.
+
+What is RBAC?
+
+Role-based access control.
+
+Why TLS?
+
+Secure communication.
+
+Difference between hashing and encryption?
+
+Hashing irreversible.
+Encryption reversible.
+
+What is Zero Trust?
+
+Never trust automatically.
+
+What is DevSecOps?
+
+Security integrated into DevOps.
+
+What is a vulnerability scanner?
+
+Detects known weaknesses.
+
+78. MOST IMPORTANT THINGS TO MASTER
+
+Focus heavily on:
+
+IAM
+RBAC
+TLS
+secrets management
+Kubernetes security
+container security
+CI/CD security
+image scanning
+NetworkPolicies
+DevSecOps
+vulnerability management
+Zero Trust
+security monitoring
+incident response
+79. Real Production Security Workflow
+
+Production deployment:
+
+Developer Push
+    ↓
+CI Pipeline
+    ↓
+SAST Scan
+    ↓
+Dependency Scan
+    ↓
+Secret Scan
+    ↓
+Container Scan
+    ↓
+Policy Validation
+    ↓
+Deploy
+    ↓
+Runtime Monitoring
+
+This is REAL enterprise DevSecOps.
+
+80. Final Production-Level Understanding
+
+Security is:
+
+risk reduction
+trust protection
+access control
+attack prevention
+compliance enforcement
+incident detection
+operational resilience
+
+Without security:
+Modern systems become vulnerable and unsafe.
+
+With proper security:
+
+systems become resilient
+attacks become harder
+compliance becomes achievable
+production becomes trustworthy.

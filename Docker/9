@@ -1,0 +1,703 @@
+Docker Registry & Image Management — Complete Deep Dive 🚀
+
+Today we are learning one of the MOST IMPORTANT enterprise Docker topics:
+
+Docker Registry & Image Management
+
+This topic is CRITICAL because:
+
+Images must be stored somewhere
+Teams must share images
+CI/CD pipelines must pull images
+Kubernetes must deploy images
+Enterprises must secure images
+
+Without registries:
+❌ No centralized image storage
+❌ No CI/CD automation
+❌ No version control
+❌ No enterprise security
+
+What We Will Learn 🔥
+PART 1 — Registry Fundamentals
+What is Docker Registry?
+Why registries needed
+Docker image lifecycle
+Registry architecture
+PART 2 — Registry Types
+Docker Hub
+Private Registry
+Harbor
+Nexus
+Artifactory
+PART 3 — Image Management
+Image tagging
+Versioning strategy
+Push & pull flow
+Image cleanup
+PART 4 — Enterprise Security
+Image signing
+Vulnerability scanning
+Image retention
+Immutable tags
+Supply chain security
+Hands-on Labs 🔥
+Push images
+Pull images
+Run private registry
+Configure authentication
+Scan vulnerabilities
+Tag/version images
+1. What is Docker Registry? 🔥
+Definition
+
+Docker Registry is:
+
+A centralized storage system for Docker images.
+
+Child-Level Understanding 🧠
+
+Think:
+
+Docker image = Mobile app APK
+
+Registry = Play Store/App Store
+
+Without Play Store:
+
+Sharing apps difficult
+
+Without Registry:
+
+Sharing images difficult
+Why Registries Important?
+
+Applications move through environments:
+
+Developer
+   ↓
+CI/CD
+   ↓
+Registry
+   ↓
+Kubernetes
+   ↓
+Production
+
+Registry acts as:
+
+Central image warehouse.
+Real Company Usage 🔥
+
+Registries used for:
+
+✅ CI/CD pipelines
+✅ Kubernetes deployments
+✅ Version management
+✅ Security scanning
+✅ Image distribution
+
+2. Docker Image Lifecycle 🔥
+
+VERY IMPORTANT.
+
+Complete Flow
+Dockerfile
+    ↓
+docker build
+    ↓
+Docker Image
+    ↓
+docker push
+    ↓
+Registry
+    ↓
+docker pull
+    ↓
+Container Runtime
+Real Company Example
+
+Developer builds image:
+
+docker build -t company-api:v1 .
+
+Pushes:
+
+docker push registry.company.com/company-api:v1
+
+Kubernetes pulls:
+
+Same image.
+Why Important?
+
+Ensures:
+✅ Same image everywhere
+✅ Consistency
+✅ Reproducibility
+
+3. Registry Architecture 🔥
+Basic Architecture
+Developer
+    ↓
+Docker Client
+    ↓
+Registry
+    ↓
+Image Storage
+Registry Stores
+
+✅ Image layers
+✅ Metadata
+✅ Tags
+✅ Manifests
+
+Important Understanding
+
+Images stored as:
+
+Layers
+
+NOT full copies every time.
+
+Benefits
+
+✅ Storage efficiency
+✅ Faster pushes
+✅ Faster pulls
+
+4. Docker Hub 🔥
+
+MOST POPULAR REGISTRY.
+
+What is Docker Hub?
+
+Public cloud registry provided by:
+Docker
+
+Official Website
+
+Docker Hub
+
+Features
+
+✅ Public repositories
+✅ Private repositories
+✅ Official images
+✅ Automated builds
+
+Examples of Official Images
+nginx
+ubuntu
+mysql
+redis
+node
+python
+Pull from Docker Hub
+docker pull nginx
+How Docker Finds Image?
+
+Default registry:
+
+Docker Hub.
+Search Images
+docker search nginx
+Docker Hub Naming Convention 🔥
+Official Image
+nginx
+User Repository
+username/app:v1
+Example
+john/myapp:v1
+Push Image to Docker Hub 🔥
+Step 1 — Login
+docker login
+Step 2 — Tag Image
+docker tag myapp username/myapp:v1
+Step 3 — Push
+docker push username/myapp:v1
+Real Company Usage
+
+CI/CD automatically:
+
+Builds
+Tags
+Pushes images
+5. Private Registry 🔥
+
+VERY IMPORTANT FOR ENTERPRISES.
+
+Why Private Registry Needed?
+
+Companies cannot store:
+
+Internal applications publicly.
+Solution
+
+Private registry.
+
+Benefits
+
+✅ Security
+✅ Internal access only
+✅ Compliance
+✅ Better control
+
+Run Private Registry 🔥
+
+Docker provides official registry image.
+
+Start Registry
+docker run -d \
+-p 5000:5000 \
+--name registry \
+registry:2
+Verify
+
+Open:
+
+http://localhost:5000/v2/
+Tag Image for Private Registry
+docker tag nginx localhost:5000/mynginx:v1
+Push to Registry
+docker push localhost:5000/mynginx:v1
+Pull from Registry
+docker pull localhost:5000/mynginx:v1
+Real Company Architecture 🔥
+Developers
+    ↓
+Private Registry
+    ↓
+Kubernetes Cluster
+6. Harbor 🔥
+
+Enterprise-grade registry.
+
+What is Harbor?
+
+Open-source enterprise container registry.
+
+Developed originally by:
+VMware
+
+Official Website
+
+Harbor Registry
+
+Features
+
+✅ RBAC
+✅ Vulnerability scanning
+✅ Replication
+✅ Image signing
+✅ Retention policies
+✅ LDAP integration
+
+Why Harbor Popular?
+
+Excellent for:
+
+Kubernetes environments
+Enterprise security
+Real Company Usage
+
+Used in:
+
+Banks
+Enterprises
+Government environments
+Harbor Architecture 🔥
+Harbor
+ ├── Registry
+ ├── Database
+ ├── Scanner
+ ├── UI
+ └── Authentication
+7. Nexus 🔥
+What is Nexus?
+
+Repository manager by:
+Sonatype
+
+Official Website
+
+Sonatype Nexus Repository
+
+Supports
+
+✅ Docker images
+✅ Maven
+✅ npm
+✅ PyPI
+✅ Helm charts
+
+Why Important?
+
+Single platform for:
+
+All artifacts.
+Real Company Usage
+
+Used as:
+
+Central artifact repository.
+8. Artifactory 🔥
+What is Artifactory?
+
+Universal artifact repository by:
+JFrog
+
+Official Website
+
+JFrog Artifactory
+
+Features
+
+✅ Docker registry
+✅ CI/CD integration
+✅ Security scanning
+✅ Replication
+✅ High availability
+
+Real Company Usage
+
+Large enterprise DevOps platforms.
+
+9. Image Tagging Strategy 🔥
+
+VERY IMPORTANT.
+
+What is Tag?
+
+Version label for image.
+
+Example
+myapp:v1
+myapp:v2
+myapp:latest
+Why Important?
+
+Enables:
+
+Version control
+Rollbacks
+Environment management
+Best Practice 🔥
+
+Avoid:
+
+latest
+
+Prefer:
+
+v1.0.0
+v1.0.1
+Semantic Versioning 🔥
+Version	Meaning
+MAJOR	Breaking changes
+MINOR	New features
+PATCH	Bug fixes
+Example
+1.4.2
+Real Company Tagging Strategy
+myapp:1.0.0
+myapp:1.0.1
+myapp:staging
+myapp:prod
+10. Image Signing 🔥
+
+VERY IMPORTANT SECURITY TOPIC.
+
+Problem
+
+How do we know image is trusted?
+
+Could be:
+❌ Tampered
+❌ Malware injected
+
+Solution
+
+Image signing.
+
+What is Image Signing?
+
+Cryptographically verify:
+
+Image authenticity.
+Popular Tools
+Tool	Usage
+Docker Content Trust	Docker signing
+Cosign	Kubernetes/cloud-native
+Notary	Signature management
+Real Company Usage
+
+Critical for:
+
+Supply chain security
+Compliance
+Example Workflow
+Build Image
+    ↓
+Sign Image
+    ↓
+Push Registry
+    ↓
+Kubernetes Verifies Signature
+11. Vulnerability Scanning 🔥
+
+CRITICAL ENTERPRISE TOPIC.
+
+Why Needed?
+
+Images may contain:
+❌ Vulnerable packages
+❌ Malware
+❌ Old libraries
+
+Real Example
+
+Old OpenSSL vulnerability inside image.
+
+Huge security risk.
+
+Solution
+
+Scan images before deployment.
+
+Popular Scanners
+Tool	Usage
+Trivy	Popular OSS scanner
+Clair	Container scanning
+Anchore	Enterprise scanning
+Snyk	Developer-focused scanning
+Example — Trivy Scan 🔥
+
+Install:
+Trivy Scanner
+
+Run:
+
+trivy image nginx
+Scan Results
+
+Shows:
+
+CVEs
+Severity
+Affected packages
+Real Company CI/CD Flow 🔥
+Build Image
+    ↓
+Scan Vulnerabilities
+    ↓
+Pass Security Policy?
+    ↓
+Push Registry
+12. Image Retention 🔥
+
+VERY IMPORTANT FOR STORAGE MANAGEMENT.
+
+Problem
+
+Registries accumulate:
+
+Thousands of images.
+
+Storage explodes ❌
+
+Solution
+
+Retention policies.
+
+What is Retention Policy?
+
+Automatically remove:
+
+Old images.
+Example
+
+Keep:
+
+Last 10 versions only.
+
+Delete older ones.
+
+Harbor Supports 🔥
+
+✅ Retention rules
+✅ Cleanup automation
+
+Real Company Usage
+
+Reduces:
+
+Storage cost
+Registry clutter
+13. Immutable Tags 🔥
+
+Enterprise best practice.
+
+Problem
+
+Someone overwrites:
+
+myapp:v1
+
+Dangerous ❌
+
+Solution
+
+Immutable tags.
+
+Meaning
+
+Once pushed:
+
+Cannot change.
+Benefits
+
+✅ Reproducibility
+✅ Security
+✅ Auditability
+
+14. Supply Chain Security 🔥
+
+Architect-level topic.
+
+Modern Threat
+
+Attackers target:
+
+CI/CD pipelines
+Registries
+Open-source dependencies
+Enterprise Security Flow
+Source Code
+    ↓
+Build
+    ↓
+Scan
+    ↓
+Sign
+    ↓
+Push Registry
+    ↓
+Deploy
+Real Company Best Practices 🔥
+1. Use Private Registries
+
+For internal apps.
+
+2. Scan Images Automatically
+
+Mandatory in CI/CD.
+
+3. Use Signed Images
+
+Improve trust.
+
+4. Avoid latest Tag
+
+Use fixed versions.
+
+5. Enable RBAC
+
+Control registry access.
+
+6. Enable Retention Policies
+
+Prevent storage explosion.
+
+HANDS-ON LABS 🔥
+LAB 1 — Pull Image
+docker pull nginx
+LAB 2 — Tag Image
+docker tag nginx mynginx:v1
+LAB 3 — Run Private Registry
+docker run -d \
+-p 5000:5000 \
+--name registry \
+registry:2
+LAB 4 — Tag for Registry
+docker tag nginx localhost:5000/mynginx:v1
+LAB 5 — Push Image
+docker push localhost:5000/mynginx:v1
+LAB 6 — Pull Image
+docker pull localhost:5000/mynginx:v1
+LAB 7 — List Registry Catalog
+curl http://localhost:5000/v2/_catalog
+LAB 8 — Vulnerability Scanning
+
+Install Trivy.
+
+Run:
+
+trivy image nginx
+LAB 9 — Compare Tags
+docker images
+
+Observe:
+
+Multiple tags same image ID.
+REAL COMPANY ARCHITECTURE 🔥
+Developer
+    ↓
+Git Push
+    ↓
+CI/CD Pipeline
+    ↓
+Docker Build
+    ↓
+Security Scan
+    ↓
+Image Signing
+    ↓
+Private Registry
+    ↓
+Kubernetes Deployment
+INTERVIEW QUESTIONS 🔥
+What is Docker Registry?
+
+Centralized storage system for Docker images.
+
+Difference between Docker Hub and private registry?
+
+Docker Hub = public cloud registry.
+Private registry = internal enterprise registry.
+
+Why image scanning important?
+
+Detect vulnerabilities before deployment.
+
+What is image signing?
+
+Cryptographic verification of image authenticity.
+
+Why avoid latest tag?
+
+Unpredictable deployments.
+
+What is immutable tag?
+
+Tag that cannot be overwritten.
+
+Why Harbor popular in enterprises?
+
+Built-in security, RBAC, scanning, and retention.
+
+MINI CHALLENGE 🔥
+
+Complete ALL:
+
+Pull nginx image
+Tag image
+Push to Docker Hub/private registry
+Pull image back
+Run private registry
+Inspect registry catalog
+Scan image vulnerabilities
+Create semantic version tags
+Compare image IDs
+Design enterprise image flow
+NEXT TOPICS 🚀
+

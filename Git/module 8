@@ -1,0 +1,188 @@
+MODULE 8: Git Stash (Hidden Weapon 🔥)
+🧠 1. What is Git Stash?
+🔹 Interview Answer
+
+👉 “Git stash temporarily saves uncommitted changes so we can work on something else and reapply them later.”
+
+🔍 Simple Meaning
+
+👉 Like:
+
+“Pause current work”
+“Switch context safely”
+🔥 2. Why Stash?
+Problem:
+
+You are working on feature: 
+
+Not committed work present
+
+Suddenly:
+👉 Need to switch branch ❌ (Git won’t allow)
+
+Solution:
+
+👉 Use stash ✅
+
+⚙️ 3. Basic Stash Command
+git stash
+What happens?
+Saves changes
+Cleans working directory
+🧠 Interview Answer
+
+👉 “git stash saves current changes and resets working directory to clean state.”
+
+🧪 HANDS-ON LAB
+Step 1:
+echo "work in progress" >> file.txt
+Step 2:
+git stash
+Step 3:
+git status
+
+👉 Clean repo 🎯
+
+🔥 4. View Stashes
+git stash list
+Output:
+stash@{0}: WIP on main
+stash@{1}: WIP on feature
+🔥 5. Apply Stash
+Apply (keep stash)
+git stash apply
+Apply specific stash
+git stash apply stash@{0}
+🔥 6. Pop Stash
+Apply + remove
+git stash pop
+🧠 Interview Answer
+
+👉 “git stash pop applies and removes the stash, whereas apply keeps it.”
+
+🔥 7. Stash with Message (IMPORTANT)
+git stash push -m "login feature work"
+
+👉 Helps in identifying stash
+
+🔥 8. Stash Specific Files
+git stash push file.txt
+
+👉 Only stash selected file
+
+🔥 9. Include Untracked Files
+git stash -u
+
+👉 Includes new files also
+
+🔥 10. Drop Stash
+git stash drop stash@{0}
+Clear all
+git stash clear
+🧠 Interview Answer
+
+👉 “git stash drop removes a specific stash, and clear removes all stashes.”
+
+🔥 11. Stash Internals (ADVANCED)
+
+👉 Stash is stored as:
+
+Special commit objects
+
+👉 Actually creates:
+
+Commit for changes
+Stored in .git
+🧠 Interview Answer
+
+👉 “Git stash internally creates commit objects to store changes temporarily.”
+
+🔥 12. Real DevOps Scenarios
+🔹 Scenario 1: Urgent production bug
+git stash
+git checkout main
+# fix bug
+git commit
+git checkout feature
+git stash pop
+🔹 Scenario 2: Dirty working directory
+
+👉 Clean quickly using stash
+
+🔹 Scenario 3: Experiment safely
+
+👉 Stash → test → restore
+
+🧪 PRO LAB (REAL WORKFLOW)
+Scenario:
+
+👉 Working on feature + urgent fix
+
+Step 1:
+echo "feature work" >> app.txt
+git stash push -m "feature work"
+Step 2:
+git checkout main
+Step 3:
+echo "hotfix" >> app.txt
+git commit -am "hotfix"
+Step 4:
+git checkout feature
+git stash pop
+
+🔥 You resumed work safely
+
+🔥 13. Stash vs Commit (IMPORTANT)
+Stash	Commit
+Temporary	Permanent
+Local only	Stored in history
+Not shared	Shared
+🧠 Interview Answer
+
+👉 “Stash is temporary storage, whereas commit permanently saves changes.”
+
+🧠 MINI INTERVIEW ROUND
+❓ What is git stash?
+
+👉 “Temporary storage for uncommitted changes.”
+
+❓ Difference between apply and pop?
+
+👉 “Apply keeps stash, pop removes it.”
+
+❓ How to see stash list?
+
+👉 “git stash list.”
+
+❓ How to include untracked files?
+
+👉 “Using git stash -u.”
+
+❓ Where stash is stored?
+
+👉 “Inside .git as commit objects.”
+
+🧠 ADVANCED INTERVIEW QUESTIONS
+❓ When do you use stash?
+
+👉
+👉 “When I need to switch branches without committing incomplete work.”
+
+❓ Can stash be shared?
+
+👉
+👉 “No, stash is local to the repository.”
+
+❓ How to recover dropped stash?
+
+👉
+👉 “Using git reflog, since stash creates commit objects.”
+
+📌 Your Task
+
+Before next module:
+
+✅ Create multiple stashes
+✅ Apply vs pop practice
+✅ Use stash with message
+✅ Try stash -u

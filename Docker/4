@@ -1,0 +1,793 @@
+Docker Internals (VERY IMPORTANT) 🚀
+
+This phase is where beginners become strong DevOps engineers.
+
+Most people know:
+
+docker run
+docker ps
+
+But real engineers understand:
+
+HOW containers actually work internally.
+
+Today we’ll deeply learn:
+
+Linux Namespaces
+cgroups
+Union Filesystems
+OverlayFS
+Copy-on-Write
+Container Runtime
+containerd
+runc
+OCI Standards
+Full Docker Internals Flow
+
+This is the REAL foundation of:
+
+Docker
+Kubernetes
+Container platforms
+BIG PICTURE — HOW CONTAINERS ACTUALLY WORK 🔥
+
+Containers are NOT magic.
+
+Containers are simply:
+
+Linux Kernel Features
+      +
+Container Runtime
+
+Main Linux technologies:
+
+Technology	Purpose
+Namespaces	Isolation
+cgroups	Resource control
+UnionFS	Layered filesystem
+runc	Create containers
+containerd	Manage containers
+REAL CONTAINER FLOW 🔥
+Docker CLI
+    ↓
+Docker Daemon
+    ↓
+containerd
+    ↓
+runc
+    ↓
+Linux Kernel
+6. Linux Namespaces 🔥
+
+MOST IMPORTANT CONCEPT.
+
+What is a Namespace?
+
+Namespace provides isolation.
+It makes processes think that They have their own system.
+
+Child-Level Understanding 🧠
+
+Imagine:
+
+Big apartment building.
+
+Each flat thinks:
+
+It has private kitchen
+Private bathroom
+Private TV
+
+But actually:
+
+Same building shared.
+
+Similarly:
+Containers think:
+
+They have own processes
+Own network
+Own hostname
+Own filesystem
+
+But actually it is Shared kernel.
+
+Why Namespaces Important?
+
+Without namespaces:
+
+Containers could see everything in host.
+
+That means:
+❌ No isolation
+❌ No security
+❌ No containers
+
+Types of Namespaces
+Namespace	Isolation
+PID	Processes
+NET	Networking
+IPC	Inter-process communication
+UTS	Hostname/domain
+MOUNT	Filesystems
+USER	Users & IDs
+
+1. PID Namespace
+
+MOST IMPORTANT 🔥
+
+What is PID Namespace?
+
+Provides process isolation.
+
+Meaning
+
+Each container gets:
+
+Separate process tree.
+Example
+
+Inside container:
+
+ps aux
+
+You may see:
+
+PID 1
+
+Container thinks:
+
+Its process is PID 1.
+But Host Sees
+
+Host may see:
+
+PID 45892
+Why Important?
+
+Container cannot see:
+
+Host processes
+Other container processes
+Real Company Usage
+
+Critical for:
+
+Multi-tenant systems
+Kubernetes pods
+Security isolation
+HANDS-ON LAB — PID Namespace 🔥
+
+Run container:
+
+docker run -it ubuntu bash
+
+Inside container:
+
+ps aux
+
+Observe:
+
+Very few processes.
+Open Another Terminal on Host
+
+Run:
+
+docker ps
+
+Get container ID.
+
+Now:
+
+docker top containerid
+
+Observe:
+
+Different PID numbers.
+
+2. NET Namespace
+What is NET Namespace?
+
+Provides network isolation.
+
+Each Container Gets
+Own IP address
+Own network interfaces
+Own routing table
+Own ports
+Example
+
+Container has:
+
+eth0
+lo
+
+Separate from host.
+
+Verify
+
+Inside container:
+ip addr
+
+Why Important?
+
+Without NET namespace:
+
+Port conflicts
+No network isolation
+Real Company Usage
+
+Microservices communicate safely.
+
+Example
+Container A → Port 80
+Container B → Port 80
+
+Possible because:
+
+Separate NET namespace.
+HANDS-ON LAB — NET Namespace 🔥
+
+Run nginx container:
+
+docker run -d nginx
+
+Enter container:
+
+docker exec -it containerid bash
+
+Check IP:
+
+ip addr
+
+Observe:
+Container-specific network.
+
+3. IPC Namespace
+Definition
+
+IPC = Inter Process Communication.
+
+Provides isolation for:
+
+Shared memory
+Message queues
+Semaphores
+Why Important?
+
+One container’s IPC Cannot access others.
+Real Company Usage
+
+Database containers.
+Shared-memory applications.
+
+4. UTS Namespace
+Definition
+
+UTS isolates:
+
+Hostname
+Domain name
+Example
+
+Inside container:
+
+hostname
+
+Each container has:
+
+Different hostname.
+Why Important?
+
+Applications identify themselves separately.
+
+HANDS-ON LAB
+
+Run:
+
+docker run -it ubuntu bash
+
+Inside:
+
+hostname
+
+Observe:
+
+Random container hostname.
+
+5. MOUNT Namespace
+
+VERY IMPORTANT 🔥
+
+What is Mount Namespace?
+
+Provides filesystem isolation.
+
+Meaning
+
+Each container sees:
+
+Its own filesystem view.
+Example
+
+Container filesystem:
+
+/
+├── bin
+├── etc
+├── app
+
+Different from host.
+
+Why Important?
+
+Container cannot directly access:
+
+Host filesystem.
+Real Company Usage
+
+Secure application isolation.
+
+HANDS-ON LAB
+
+Inside container:
+
+ls /
+
+Observe:
+
+Container root filesystem.
+
+6. USER Namespace
+
+Advanced security topic 🔥
+
+What is USER Namespace?
+
+Maps container users to different host users.
+
+Example
+
+Inside container:
+
+root
+
+But on host:
+
+Actually unprivileged user.
+Why Important?
+
+Improves security.
+
+Real Company Usage
+
+Enterprise Kubernetes clusters.
+
+Namespace Summary 🔥
+Namespace	Isolation
+PID	Processes
+NET	Networking
+IPC	Communication
+UTS	Hostname
+MOUNT	Filesystem
+USER	User IDs
+
+7. Control Groups (cgroups) 🔥
+
+Another CORE technology.
+
+What are cgroups?
+
+cgroups = Control Groups.
+
+Used for:
+
+Resource limiting
+Resource accounting
+Resource isolation
+Why Needed?
+
+Without cgroups:
+One container could consume:
+
+All RAM
+All CPU
+
+Server crashes ❌
+
+cgroups Control
+Resource	Control
+CPU	CPU limits
+Memory	RAM limits
+Disk I/O	Disk usage
+Network	Bandwidth
+Real Company Usage
+
+Critical in:
+
+Kubernetes
+Multi-tenant platforms
+Cloud environments
+Memory Limits 🔥
+
+Run:
+
+docker run -it --memory="256m" ubuntu
+Verify
+
+Inside container:
+
+free -h
+
+Observe:
+
+Memory limited.
+CPU Limits 🔥
+
+Run:
+
+docker run -it --cpus="1.0" ubuntu
+Meaning
+
+Container can use:
+
+Only 1 CPU core.
+Real Company Usage
+
+Prevents noisy neighbor problem.
+
+Noisy Neighbor Problem
+
+One container:
+
+Uses all resources
+Other apps become slow.
+
+cgroups prevent this.
+
+HANDS-ON LAB — CPU Stress 🔥
+
+Install stress tool:
+
+apt update && apt install stress -y
+
+Run CPU stress:
+
+stress --cpu 4
+
+Observe:
+
+CPU capped.
+
+8. Union File Systems 🔥
+
+VERY IMPORTANT.
+
+This is WHY images are lightweight.
+
+What is Union Filesystem?
+
+Combines multiple filesystem layers into one view.
+
+Example
+Layer 1 → Ubuntu
+Layer 2 → Python
+Layer 3 → App
+
+Container sees:
+
+Single filesystem
+Why Important?
+
+Without UnionFS: Huge duplication.
+
+With UnionFS: Layers reused.
+Benefits
+
+✅ Smaller images
+✅ Faster pulls
+✅ Efficient storage
+
+OverlayFS
+
+MOST COMMON Docker storage driver.
+
+What is OverlayFS?
+
+Linux filesystem used by Docker.
+
+Combines:
+
+Lower layers
+Upper writable layer
+
+Architecture
+Lower Layers (read-only)
+        +
+Upper Layer (writable)
+        ↓
+Merged View
+Why Important?
+
+Enables Layer sharing
+
+Copy-on-write
+Efficient containers
+AUFS
+
+Older Union filesystem.
+
+Used before OverlayFS became standard.
+
+Copy-on-Write (CoW) 🔥
+
+VERY IMPORTANT.
+
+What is Copy-on-Write?
+
+Files copied ONLY when modified.
+
+Example
+
+100 containers use same image layer.
+
+No duplication.
+
+If one container modifies file:
+
+Only modified file copied.
+Why Powerful?
+
+Huge storage savings.
+
+Real Company Benefit
+
+Thousands of containers: Minimal storage usage.
+
+HANDS-ON LAB — Observe Layers 🔥
+
+Pull nginx:
+
+docker pull nginx
+
+Inspect history:
+
+docker history nginx
+
+Observe:
+
+Multiple layers.
+Check Docker Storage
+docker system df
+
+Shows:
+
+Shared layer usage.
+
+9. Container Runtime 🔥
+
+SUPER IMPORTANT.
+
+What is Container Runtime?
+
+Software responsible for:
+
+Creating containers
+Running containers
+Managing containers
+
+Modern Docker Architecture
+Docker
+   ↓
+containerd
+   ↓
+runc
+   ↓
+Linux Kernel
+Earlier Docker
+
+Old Docker:
+
+Did everything itself.
+
+Modern Docker:
+
+Split responsibilities.
+containerd
+What is containerd?
+
+Container management daemon.
+
+Responsibilities
+Pull images
+Manage storage
+Manage networking
+Manage container lifecycle
+Verify
+
+Run:
+
+ps aux | grep containerd
+Real Company Usage
+
+Used directly by:
+
+Kubernetes
+AWS EKS
+Google GKE
+runc
+What is runc?
+
+Low-level runtime creating containers.
+
+Responsibilities
+Create namespaces
+Configure cgroups
+Start processes
+Important
+
+runc directly talks to:
+
+Linux kernel.
+OCI Standards 🔥
+
+Architect-level topic.
+
+What is OCI?
+
+OCI = Open Container Initiative.
+
+Defines standards for:
+
+Container images
+Runtimes
+Why Important?
+
+Before OCI:
+
+Every company had own format.
+
+Chaos ❌
+
+OCI standardized:
+
+Compatibility.
+Benefits
+
+Any OCI-compatible runtime can run:
+
+OCI-compatible images.
+Real Ecosystem
+Runtime	OCI Compatible
+runc	Yes
+containerd	Yes
+CRI-O	Yes
+
+Full Internal Flow 🔥
+
+When you run:
+
+docker run nginx
+Step-by-Step
+Step 1 — Docker CLI
+
+Receives command.
+
+Step 2 — Docker Daemon
+
+Processes request.
+
+Step 3 — containerd
+
+Manages image/container lifecycle.
+
+Step 4 — runc
+
+Creates:
+
+Namespaces
+cgroups
+
+Starts container process.
+
+Step 5 — Kernel
+
+Provides isolation/resources.
+
+Final Result
+
+Container running.
+
+REAL COMPANY ARCHITECTURE 🔥
+Kubernetes Node
+Kubelet
+   ↓
+containerd
+   ↓
+runc
+   ↓
+Kernel
+Why Docker Removed from Kubernetes?
+
+Kubernetes never needed:
+
+Docker CLI
+
+It needed:
+
+container runtime only.
+Interview Questions 🔥
+What provides isolation in containers?
+
+Linux namespaces.
+
+What provides resource limits?
+
+cgroups.
+
+What is PID namespace?
+
+Process isolation mechanism.
+
+What is OverlayFS?
+
+Union filesystem used by Docker.
+
+What is Copy-on-Write?
+
+Files copied only when modified.
+
+What is containerd?
+
+Container lifecycle management daemon.
+
+What is runc?
+
+Low-level OCI runtime.
+
+What is OCI?
+
+Open standard for container runtimes/images.
+
+REAL COMPANY BEST PRACTICES 🔥
+Enable Resource Limits
+
+Always use:
+
+CPU limits
+Memory limits
+Use OCI-Compatible Runtimes
+
+Industry standard.
+
+Use OverlayFS
+
+Best production performance.
+
+Avoid Privileged Containers
+
+Security risk.
+
+Monitor cgroups
+
+Using:
+
+Prometheus
+cAdvisor
+MINI CHALLENGE 🔥
+
+Complete all:
+
+Run Ubuntu container
+Observe PID isolation
+Observe NET namespace
+Check hostname
+Limit memory
+Limit CPU
+Run stress tool
+Pull nginx
+Check layers
+Check containerd process
+Inspect docker storage
+NEXT TOPICS 🚀
+

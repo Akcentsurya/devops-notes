@@ -1,0 +1,797 @@
+Docker Security — Complete Deep Dive 🚀🔐
+
+Today we are learning one of the MOST IMPORTANT topics for:
+
+Docker Admin
+DevOps Engineer
+Platform Engineer
+Security Engineer
+Architect
+Docker Security
+
+This topic is CRITICAL because:
+
+Containers share:
+
+Linux kernel
+
+If security weak:
+❌ Host compromise
+❌ Container escape
+❌ Data breach
+❌ Supply chain attacks
+❌ Ransomware
+
+REALITY IN COMPANIES 🔥
+
+Companies now care about:
+
+Security > Features
+
+Because:
+
+One vulnerable container can destroy infrastructure.
+What We Will Learn 🔥
+PART 1 — Container Security Fundamentals
+Why container security matters
+Threat model
+Shared kernel risks
+Attack surface
+PART 2 — Core Security Features
+Rootless containers
+USER instruction
+Linux capabilities
+seccomp
+AppArmor
+SELinux
+Read-only filesystem
+Secrets management
+PART 3 — Image Security
+Vulnerability scanning
+Secure Dockerfiles
+Supply chain security
+Signed images
+PART 4 — Security Tools
+Trivy
+Docker Scout
+Falco
+PART 5 — Architect-Level Security
+Zero trust containers
+Runtime protection
+Secure supply chain
+Enterprise security strategy
+Hands-on Labs 🔥
+Run non-root containers
+Drop Linux capabilities
+Enable read-only filesystem
+Scan vulnerabilities
+Test seccomp
+Use secrets securely
+1. Why Container Security Matters 🔥
+
+MOST IMPORTANT UNDERSTANDING.
+
+Containers Share Kernel
+
+Unlike VMs:
+
+Containers share host kernel.
+VM Architecture
+App
+ ↓
+Guest OS
+ ↓
+Hypervisor
+ ↓
+Host OS
+
+Strong isolation.
+
+Container Architecture
+App
+ ↓
+Container Runtime
+ ↓
+Shared Linux Kernel
+
+Less isolation.
+
+Meaning
+
+If attacker escapes container:
+
+Host may be compromised.
+Real Company Threats 😱
+
+Examples:
+
+❌ Privileged containers
+❌ Malware inside image
+❌ Exposed Docker socket
+❌ Vulnerable libraries
+❌ Container breakout
+
+2. Rootless Containers 🔥
+
+VERY IMPORTANT.
+
+What are Rootless Containers?
+
+Containers running WITHOUT root privileges.
+
+Problem with Root Containers
+
+If container runs as:
+
+root
+
+Attacker gaining access:
+
+Gets powerful privileges.
+
+Dangerous ❌
+
+Rootless Solution
+
+Run containers as:
+
+Non-root user.
+Architecture
+Container User
+      ↓
+Mapped to Unprivileged Host User
+Benefits
+
+✅ Reduced attack surface
+✅ Better isolation
+✅ Safer multi-user systems
+
+Real Company Usage
+
+Strongly recommended in:
+
+Kubernetes
+Production environments
+Run Non-Root Container 🔥
+BAD Example ❌
+FROM ubuntu
+CMD ["bash"]
+
+Runs as root.
+
+GOOD Example ✅
+FROM ubuntu
+
+RUN useradd -m appuser
+
+USER appuser
+
+CMD ["bash"]
+Verify User
+
+Inside container:
+
+whoami
+
+Observe:
+
+appuser
+3. USER Instruction 🔥
+
+MOST IMPORTANT Dockerfile security instruction.
+
+What is USER?
+
+Defines container execution user.
+
+Example
+USER appuser
+Why Important?
+
+Prevents:
+
+Full root access
+Real Company Best Practice
+
+NEVER run apps as:
+
+root
+
+unless absolutely necessary.
+
+4. Linux Capabilities 🔥
+
+SUPER IMPORTANT.
+
+What are Linux Capabilities?
+
+Linux breaks root privileges into:
+
+Smaller permissions.
+Example Capabilities
+Capability	Purpose
+NET_ADMIN	Network config
+SYS_ADMIN	System admin
+CHOWN	Change ownership
+SETUID	Change user IDs
+Why Important?
+
+Instead of full root:
+
+Grant only required permissions.
+Principle of Least Privilege 🔥
+
+Containers should get:
+
+Minimum permissions required.
+View Container Capabilities
+
+Run:
+
+docker run --rm ubuntu capsh --print
+
+(May require package installation)
+
+Drop Capabilities 🔥
+
+Example:
+
+docker run --cap-drop ALL ubuntu
+Add Specific Capability
+docker run --cap-add NET_ADMIN ubuntu
+Real Company Usage
+
+Restrict containers heavily.
+
+Dangerous Capability 🚨
+SYS_ADMIN
+
+Very powerful.
+Almost root-equivalent.
+
+Avoid whenever possible.
+
+5. seccomp 🔥
+
+VERY IMPORTANT KERNEL SECURITY.
+
+What is seccomp?
+
+seccomp = Secure Computing Mode.
+
+Filters:
+
+Linux system calls (syscalls).
+What are Syscalls?
+
+Applications talk to kernel using:
+
+syscalls
+
+Examples:
+
+open()
+read()
+mount()
+Why seccomp Important?
+
+Blocks dangerous syscalls.
+
+Example
+
+Prevent container from:
+
+mounting filesystems
+loading kernel modules
+Docker Default seccomp
+
+Docker already blocks:
+
+Many dangerous syscalls.
+Verify seccomp
+docker info
+
+Look for:
+
+Security Options: seccomp
+Run Without seccomp ❌
+docker run --security-opt seccomp=unconfined ubuntu
+
+Dangerous.
+
+Real Company Usage
+
+Custom seccomp profiles:
+
+Restrict applications tightly.
+seccomp Architecture 🔥
+Container Process
+      ↓
+Syscall
+      ↓
+seccomp Filter
+      ↓
+Allowed or Blocked
+6. AppArmor 🔥
+
+Linux Mandatory Access Control system.
+
+What is AppArmor?
+
+Restricts:
+
+Application behavior.
+Example Restrictions
+
+Container cannot:
+❌ Access sensitive files
+❌ Load kernel modules
+❌ Access host paths
+
+Verify AppArmor
+docker info
+
+Observe:
+
+apparmor
+AppArmor Profiles
+
+Defines:
+
+Allowed operations.
+Real Company Usage
+
+Production hardening.
+
+Example
+docker run --security-opt apparmor=myprofile ubuntu
+7. SELinux 🔥
+
+VERY IMPORTANT in enterprise Linux.
+
+What is SELinux?
+
+Security-Enhanced Linux.
+
+Mandatory Access Control system.
+
+Developed By
+
+National Security Agency
+
+Purpose
+
+Controls:
+
+Which processes access which resources.
+Why Important?
+
+Even root processes can be restricted.
+
+Real Company Usage
+
+Very common in:
+
+Red Hat Enterprise Linux
+Government systems
+Banking systems
+Example
+
+Container prevented from:
+
+Accessing unauthorized files.
+Check SELinux
+sestatus
+Docker + SELinux
+
+Example:
+
+docker run -v /data:/data:z ubuntu
+Meaning
+
+SELinux labels adjusted safely.
+
+8. Read-Only Filesystem 🔥
+
+VERY IMPORTANT SECURITY HARDENING.
+
+Problem
+
+Attackers may:
+
+Modify files
+Install malware
+Drop scripts
+Solution
+
+Read-only container filesystem.
+
+Run Read-Only Container
+docker run --read-only nginx
+Benefits
+
+✅ Prevents tampering
+✅ Harder malware persistence
+✅ Better immutability
+
+Problem
+
+Some apps need writable paths.
+
+Solution
+
+Use tmpfs:
+
+docker run \
+--read-only \
+--tmpfs /tmp \
+nginx
+Real Company Usage
+
+High-security production workloads.
+
+9. Image Scanning 🔥
+
+CRITICAL ENTERPRISE PRACTICE.
+
+Why Needed?
+
+Images may contain:
+❌ Vulnerable packages
+❌ Malware
+❌ Old libraries
+
+Real Example
+
+Image includes:
+
+OpenSSL vulnerable version
+
+Huge risk.
+
+Solution
+
+Scan images before deployment.
+
+10. Trivy 🔥
+
+MOST POPULAR scanner.
+
+What is Trivy?
+
+Open-source vulnerability scanner.
+
+Official Website
+
+Trivy Security Scanner
+
+Install Guide
+
+Trivy Installation Guide
+
+Scan Image
+trivy image nginx
+Output Shows
+
+✅ CVEs
+✅ Severity
+✅ Vulnerable packages
+
+Real Company Usage
+
+Integrated into:
+
+CI/CD pipelines
+11. Docker Scout 🔥
+
+Modern Docker-native security tool.
+
+What is Docker Scout?
+
+Image analysis + vulnerability management tool by:
+Docker
+
+Official Website
+
+Docker Scout
+
+Features
+
+✅ Vulnerability scanning
+✅ Recommendations
+✅ Dependency analysis
+✅ Policy enforcement
+
+Scan Example
+docker scout quickview nginx
+12. Falco 🔥
+
+RUNTIME SECURITY TOOL.
+
+What is Falco?
+
+Cloud-native runtime threat detection tool.
+
+Originally created by:
+Sysdig
+
+Official Website
+
+Falco Runtime Security
+
+Why Important?
+
+Trivy scans BEFORE deployment.
+
+Falco monitors DURING runtime.
+
+Detects
+
+✅ Shell spawned in container
+✅ Suspicious syscalls
+✅ Crypto miners
+✅ Privilege escalation
+
+Architecture
+Container Runtime
+      ↓
+Kernel Events
+      ↓
+Falco
+      ↓
+Alerts
+Real Company Usage
+
+Production runtime monitoring.
+
+13. Secrets Management 🔥
+
+VERY IMPORTANT.
+
+Problem
+
+Never store secrets inside:
+❌ Dockerfile
+❌ Images
+❌ Git repositories
+
+BAD Example ❌
+ENV DB_PASSWORD=secret123
+Why Dangerous?
+
+Anyone pulling image:
+
+Gets password.
+Better Solutions ✅
+
+Use:
+
+Docker secrets
+Vault
+Kubernetes secrets
+Environment Variables Example
+docker run -e DB_PASSWORD=mysecret app
+Better Enterprise Solution 🔥
+
+Use:
+HashiCorp Vault
+
+Official Website:
+
+HashiCorp Vault
+
+Docker Secrets (Swarm)
+
+Example:
+
+echo "mypassword" | docker secret create db_password -
+14. Zero Trust Containers 🔥
+
+ARCHITECT-LEVEL TOPIC.
+
+What is Zero Trust?
+
+Assume:
+
+No container is trusted automatically.
+Principles
+
+✅ Least privilege
+✅ Network segmentation
+✅ Identity verification
+✅ Runtime monitoring
+✅ Immutable infrastructure
+
+Example
+
+Frontend container:
+❌ Cannot access DB directly.
+
+Architecture
+Frontend
+   ↓ allowed
+Backend
+   ↓ allowed
+Database
+
+Frontend ❌ Database
+15. Secure Supply Chain 🔥
+
+MOST IMPORTANT MODERN TOPIC.
+
+Problem
+
+Attackers target:
+
+Build pipelines
+Registries
+Dependencies
+Real Threats
+
+❌ Malicious npm packages
+❌ Compromised base images
+❌ Registry attacks
+
+Secure Supply Chain Flow
+Source Code
+    ↓
+Build
+    ↓
+Scan
+    ↓
+Sign
+    ↓
+Push Registry
+    ↓
+Deploy
+Enterprise Best Practices 🔥
+1. Use Minimal Images
+
+Prefer:
+
+Alpine
+Distroless
+2. Avoid Root User
+
+Always use:
+
+USER appuser
+3. Use Read-Only Filesystems
+
+Reduce attack surface.
+
+4. Drop Unnecessary Capabilities
+
+Least privilege principle.
+
+5. Scan Every Image
+
+Mandatory in CI/CD.
+
+6. Use Signed Images
+
+Verify trust.
+
+7. Use Runtime Monitoring
+
+Falco/eBPF monitoring.
+
+8. Segment Networks
+
+Containers should not freely communicate.
+
+HANDS-ON LABS 🔥
+LAB 1 — Non-Root Container
+
+Dockerfile:
+
+FROM ubuntu
+
+RUN useradd -m appuser
+
+USER appuser
+
+CMD ["bash"]
+
+Build:
+
+docker build -t secure-app .
+
+Run:
+
+docker run -it secure-app
+
+Verify:
+
+whoami
+LAB 2 — Drop Capabilities
+docker run --cap-drop ALL ubuntu
+LAB 3 — Read-Only Filesystem
+docker run --read-only nginx
+LAB 4 — Read-Only + tmpfs
+docker run \
+--read-only \
+--tmpfs /tmp \
+nginx
+LAB 5 — Scan Image with Trivy
+trivy image nginx
+LAB 6 — Check Security Options
+docker info
+
+Observe:
+
+seccomp
+apparmor
+LAB 7 — Run Without seccomp ❌
+docker run --security-opt seccomp=unconfined ubuntu
+
+Understand why dangerous.
+
+REAL COMPANY SECURITY PIPELINE 🔥
+Developer Commit
+      ↓
+CI/CD Build
+      ↓
+Trivy Scan
+      ↓
+Policy Validation
+      ↓
+Image Signing
+      ↓
+Registry Push
+      ↓
+Kubernetes Deployment
+      ↓
+Falco Runtime Monitoring
+INTERVIEW QUESTIONS 🔥
+Why container security important?
+
+Containers share host kernel.
+
+Why avoid running as root?
+
+Reduces attack surface.
+
+What are Linux capabilities?
+
+Granular Linux privileges.
+
+What is seccomp?
+
+Syscall filtering mechanism.
+
+Difference between AppArmor and SELinux?
+
+Both MAC systems.
+SELinux more granular/powerful.
+AppArmor easier to manage.
+
+Why use read-only filesystem?
+
+Prevent tampering and malware persistence.
+
+Difference between Trivy and Falco?
+
+Trivy = image scanning.
+Falco = runtime monitoring.
+
+What is zero trust container security?
+
+Never trust workloads automatically.
+
+MINI CHALLENGE 🔥
+
+Complete ALL:
+
+Build non-root image
+Verify USER instruction
+Drop Linux capabilities
+Enable read-only filesystem
+Add tmpfs mount
+Scan image vulnerabilities
+Check seccomp/AppArmor
+Research SELinux labels
+Design secure microservice network
+Create secure CI/CD security flow
+NEXT TOPICS 🚀
+

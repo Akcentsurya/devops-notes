@@ -1,0 +1,823 @@
+🚀 MODULE 9: Git Hooks (Automation 🔥)
+🧠 1. What are Git Hooks?
+🔹 Interview Answer
+
+👉 “Git hooks are scripts that automatically run at specific points in the Git workflow.”
+
+🔍 Simple Meaning
+
+👉 Hooks = Triggers
+
+Example:
+
+Before commit → run script
+After push → run checks
+📂 2. Where Hooks Exist?
+
+Inside:
+
+.git/hooks/
+
+👉 Default files:
+
+pre-commit.sample
+pre-push.sample
+commit-msg.sample
+🧠 Interview Answer
+
+👉 “Git hooks are stored inside the .git/hooks directory.”
+
+🔥 3. Types of Hooks (IMPORTANT)
+🧩 1. Client-side Hooks
+
+👉 Run on developer machine
+
+Hook	When it runs
+pre-commit	Before commit
+commit-msg	After writing commit message
+pre-push	Before pushing
+🧩 2. Server-side Hooks
+
+👉 Run on server (like CI/CD)
+
+Hook	When
+pre-receive	Before accepting push
+post-receive	After push
+🧠 Interview Answer
+
+👉 “Client-side hooks run locally, while server-side hooks run on the remote repository.”
+
+🔥 4. Pre-commit Hook (MOST IMPORTANT 🔥🔥🔥)
+🔹 What is it?
+
+👉 Runs before commit is created
+
+Use Cases:
+Run tests
+Check code style
+Prevent bad commits
+Example Script
+
+Go to:
+
+cd .git/hooks
+
+Create file:
+
+touch pre-commit
+chmod +x pre-commit
+Add script:
+#!/bin/sh
+echo "Running pre-commit checks..."
+
+if grep -q "password" *.txt; then
+  echo "❌ Sensitive data found!"
+  exit 1
+fi
+
+👉 Now commit will fail if “password” exists
+
+🧠 Interview Answer
+
+👉 “Pre-commit hook is used to validate code before committing changes.”
+
+🧪 HANDS-ON LAB
+Step 1:
+
+Add hook
+
+Step 2:
+echo "password=123" >> file.txt
+git add .
+git commit -m "test"
+
+👉 Commit will FAIL 🚫
+
+🔥 5. Commit-msg Hook
+🔹 What is it?
+
+👉 Validates commit message
+
+ExampleQ22` zxgh;'
+]6790/ `:
+#!/bin/sh
+msg=$(cat $1)
+
+if ! echo "$msg" | grep -q "JIRA-"; then
+  echo "❌ Commit message must contain JIRA ID"
+  exit 1
+fi
+
+👉 Enforces:
+
+JIRA-123: Added login
+🧠 Interview Answer
+
+👉 “commit-msg hook ensures commit messages follow standards.”
+
+🔥 6. Pre-push Hook
+🔹 What is it?
+
+👉 Runs before pushing code
+
+Use cases:
+Run tests
+Prevent broken code push
+Example:
+#!/bin/sh
+echo "Running tests before push..."
+npm test || exit 1
+🧠 Interview Answer
+
+👉 “pre-push hook ensures code quality before pushing changes.”
+
+🔥 7. Real DevOps Usage
+🏢 In Companies:
+
+Hooks enforce:
+
+Code formatting
+Security checks
+Test execution
+Commit standards
+
+👉 Example tools:
+
+ESLint
+Prettier
+Unit tests
+🔥 8. Hook Flow (IMPORTANT)
+Code → pre-commit → commit-msg → commit → pre-push → push
+🔥 9. Hooks Limitation (VERY IMPORTANT)
+
+👉 Hooks are:
+
+Local only ❌
+Not shared ❌
+Solution:
+
+Use tools like:
+
+Husky (Node.js)
+CI/CD pipelines
+🧠 Interview Answer
+
+👉 “Git hooks are not shared across repositories, so teams use tools or CI/CD to enforce rules globally.”
+
+🔥 10. Server-side Hooks (Advanced)
+
+👉 Used in:
+
+GitLab
+GitHub
+Example:
+Reject push if tests fail
+Enforce branch rules
+🔥 11. Real Workflow (COMPANY)
+Scenario:
+
+Developer commits:
+
+👉 pre-commit runs
+👉 commit-msg validates
+👉 push
+👉 CI pipeline runs
+
+🔥 Full automation
+
+🧠 MINI INTERVIEW ROUND
+❓ What are Git hooks?
+
+👉 “Scripts that run automatically during Git events.”
+
+❓ Where are hooks stored?
+
+👉 “Inside .git/hooks directory.”
+
+❓ What is pre-commit?
+
+👉 “Runs before commit to validate code.”
+
+❓ What is commit-msg?
+
+👉 “Validates commit message.”
+
+❓ Are hooks shared?
+
+👉 “No, they are local.”
+
+🧠 ADVANCED INTERVIEW QUESTIONS
+❓ How do companies enforce coding standards?
+
+👉
+👉 “Using Git hooks locally and CI/CD pipelines globally.”
+
+❓ Why hooks alone are not enough?
+
+👉
+👉 “Because they are not shared, so CI/CD ensures consistency across team.”
+
+❓ Difference between pre-commit and pre-push?
+
+👉
+👉 “Pre-commit runs before commit, pre-push runs before pushing changes.”
+
+📌 Your Task
+
+Before next module:
+
+✅ Create pre-commit hook
+✅ Create commit-msg hook
+✅ Break commit intentionally
+✅ Understand failure flow
+
+
+
+
+
+git hooks teach me complete in child level along with hands on labs telugu
+
+సరే 👍 Git Hooks అనేది real కంపెనీల్లో చాలా powerfull concept. నేను నీకు child level + real usage + hands-on labs స్టైల్‌లో explain చేస్తాను — Telugu లో clear ga.
+
+🧠 Git Hooks అంటే ఏమిటి?
+👉 Simple ga:
+
+Git lo certain actions jariginappudu automatic ga run అయ్యే scripts = Git Hooks
+
+👉 Example:
+
+commit cheyyadaniki mundu → check cheyyali
+
+push mundu → tests run cheyyali
+
+commit message format check cheyyali
+
+👉 Basically:
+
+“Git event jarigite → mana custom code run avvadam”
+
+📍 Hooks ekkada untayi?
+Git repo lo:
+
+.git/hooks/
+👉 akkada already sample files untayi:
+
+pre-commit.sample
+commit-msg.sample
+pre-push.sample
+👉 manam .sample remove chesi use cheyyali
+
+🧩 Hook Types (Important)
+1. Client-side hooks (developer machine lo run avutayi)
+Hook	When run avutundi
+pre-commit	commit mundu
+commit-msg	commit message check
+pre-push	push mundu
+post-commit	commit tarvata
+2. Server-side hooks (Git server lo)
+👉 Mostly advanced (later nerchukundam)
+
+🔥 Most Important Hooks (Must know)
+1. pre-commit
+👉 commit mundu run avutundi
+👉 code check cheyyadaniki use
+
+2. commit-msg
+👉 commit message validate cheyyadaniki
+
+3. pre-push
+👉 push mundu tests run cheyyadaniki
+
+🧪 HANDS-ON LAB 1: First Hook Create cheddam
+Step 1: Repo create chey
+mkdir git-hooks-lab
+cd git-hooks-lab
+git init
+Step 2: hooks folder ki vellandi
+cd .git/hooks
+Step 3: pre-commit file create chey
+touch pre-commit
+Step 4: script add chey
+#!/bin/bash
+
+echo "Pre-commit hook running..."
+Step 5: executable permission ivvu
+chmod +x pre-commit
+Step 6: test chey
+cd ../../
+touch file.txt
+git add file.txt
+git commit -m "test"
+👉 output:
+
+Pre-commit hook running...
+🔥 Congrats — nee first hook ready!
+
+🧪 HANDS-ON LAB 2: Commit Block cheddam 😎
+👉 wrong commit prevent cheyyadam
+
+pre-commit lo change chey:
+#!/bin/bash
+
+echo "Checking..."
+
+exit 1
+👉 ippudu commit try chey:
+
+git commit -m "fail test"
+👉 result:
+
+❌ commit fail avuthundi
+
+🧠 Meaning:
+exit 0 → success (allow)
+exit 1 → fail (block)
+🧪 HANDS-ON LAB 3: Commit Message Rule
+👉 rule:
+commit message lo "JIRA-" undali
+
+commit-msg hook create chey:
+touch .git/hooks/commit-msg
+chmod +x .git/hooks/commit-msg
+code:
+#!/bin/bash
+
+message=$(cat $1)
+
+if [[ "$message" != *"JIRA-"* ]]; then
+  echo "❌ Commit message must contain JIRA-"
+  exit 1
+fi
+test:
+git commit -m "fixed bug"
+❌ fail
+
+git commit -m "JIRA-123 fixed bug"
+✅ success
+
+🧪 HANDS-ON LAB 4: pre-push Hook
+👉 push mundu check cheyyali
+
+touch .git/hooks/pre-push
+chmod +x .git/hooks/pre-push
+code:
+#!/bin/bash
+
+echo "Running tests before push..."
+
+exit 1
+👉 push try chey:
+
+git push
+❌ block avutundi
+
+🏢 Real Company Usage
+👉 companies lo hooks use cases:
+
+✅ 1. Code Quality
+eslint run
+
+formatting check
+
+✅ 2. Commit Rules
+JIRA ticket mandatory
+
+✅ 3. Security
+secrets detect (passwords)
+
+✅ 4. Testing
+unit tests before push
+
+⚠️ Important Notes
+❗ Hooks repo lo share avavu
+👉 .git/hooks local only
+
+👉 solution:
+
+husky (Node.js)
+
+custom scripts
+
+🧠 Real Interview Answer (Simple)
+👉 "Git hooks are scripts that run automatically before or after Git events like commit or push. They are used to enforce rules, run tests, and improve code quality."
+
+🎯 Mini Challenge (Try Yourself)
+👉 Task:
+
+commit lo .log files allow cheyakudadhu
+
+message lo BUG- undali
+
+push mundu "All good" print cheyali
+
+🚀 Next Level (cheppava?)
+👉 next nenu teach cheyagalanu:
+
+Husky (real company standard 🔥)
+
+lint-staged
+
+advanced automation hooks
+
+DevOps integration
+
+👉 Cheppu:
+"next level hooks" → ninnu pro level ki teeskeltha 💪
+
+
+"next level hooks"
+
+బాగుంది 🔥 ఇప్పుడు Next Level Git Hooks (Real Company Style) లోకి వెళ్దాం.
+ఇది నేర్చుకుంటే నువ్వు DevOps / Architect level workflows దగ్గరకు వెళ్తావు.
+
+🚫 ముందుగా ఒక నిజం
+👉 Basic Git hooks problem:
+
+.git/hooks → repo lo share అవవు
+
+team lo andariki manual ga setup cheyyali ❌
+
+👉 Companies solution:
+
+✅ Husky
+👉 hooks ni project lo maintain cheyyadaniki
+
+🧠 Husky అంటే ఏమిటి?
+👉 Simple ga:
+
+“Git hooks ni project level lo manage chese tool”
+
+👉 Benefits:
+
+team andariki same hooks
+
+GitHub lo version control
+
+easy setup
+
+🧪 HANDS-ON LAB 1: Husky Setup (Real Project Style)
+Step 1: Node project create chey
+mkdir husky-lab
+cd husky-lab
+npm init -y
+Step 2: Husky install chey
+npm install husky --save-dev
+Step 3: enable husky
+npx husky install
+👉 .husky/ folder create avutundi
+
+Step 4: Git init (if not)
+git init
+Step 5: pre-commit hook add chey
+npx husky add .husky/pre-commit "echo 'Running pre-commit'"
+Step 6: test
+git add .
+git commit -m "test"
+👉 output:
+
+Running pre-commit
+🧠 Structure ela untundi?
+.husky/
+ ├── pre-commit
+ ├── commit-msg
+👉 idi repo lo untundi → team andariki same behavior
+
+🧪 HANDS-ON LAB 2: Lint + Format Automation 🔥
+👉 Real company lo:
+
+bad code commit avvakudadhu
+
+Step 1: ESLint install
+npm install eslint --save-dev
+npx eslint --init
+Step 2: hook update chey
+npx husky add .husky/pre-commit "npx eslint ."
+👉 ippudu:
+
+❌ code lo errors unte → commit block
+
+🧪 HANDS-ON LAB 3: lint-staged (Super Optimization 🚀)
+👉 problem:
+
+full project lint slow ❌
+
+👉 solution:
+
+✅ lint-staged
+
+👉 only staged files check chestundi
+
+install:
+npm install lint-staged --save-dev
+package.json lo add chey:
+"lint-staged": {
+  "*.js": "eslint"
+}
+husky update:
+npx husky add .husky/pre-commit "npx lint-staged"
+🔥 super fast commits now
+
+🧪 HANDS-ON LAB 4: Commit Message Standard (Company Level)
+👉 companies lo:
+
+type(scope): message
+Example:
+
+feat(login): add login API
+fix(api): resolve error
+Tool:
+✅ commitlint
+
+install:
+npm install @commitlint/config-conventional @commitlint/cli --save-dev
+config file:
+echo "module.exports = {extends: ['@commitlint/config-conventional']}" > commitlint.config.js
+husky hook:
+npx husky add .husky/commit-msg "npx --no-install commitlint --edit $1"
+👉 test:
+
+git commit -m "random msg"
+❌ fail
+
+git commit -m "feat: add login"
+✅ success
+
+🧪 HANDS-ON LAB 5: Secret Detection 🔐
+👉 biggest real-world problem:
+
+❌ accidentally passwords push chestaru
+
+Example hook:
+#!/bin/bash
+
+if git diff --cached | grep -i "password"; then
+  echo "❌ Password detected!"
+  exit 1
+fi
+👉 commit block avutundi
+
+🏢 Real Company Workflow (Full Flow)
+Developer code write chesadu →
+
+pre-commit:
+
+lint-staged
+
+format
+
+commit-msg:
+
+commitlint
+
+pre-push:
+
+tests run
+
+CI/CD:
+
+build + deploy
+
+🧠 Advanced Concepts (Important)
+1. skip hooks 😈
+git commit -m "msg" --no-verify
+👉 hooks skip avutayi
+
+👉 companies lo avoid cheyyali
+
+2. cross-team sharing
+👉 Husky + package.json
+👉 GitHub lo maintain
+
+3. monorepo hooks
+👉 multiple projects ki same rules
+
+🎯 Real Interview Answer (Pro Level)
+👉
+"Git hooks are automated scripts that run during Git lifecycle events. In real-world projects, tools like Husky and lint-staged are used to enforce code quality, validate commit messages, and prevent security issues before code reaches CI/CD pipelines."
+
+🔥 Final Challenge (Architect Level)
+👉 Build this:
+
+Only .js files commit avvali
+
+commit message format strict
+
+secrets detect cheyyali
+
+tests pass ayite matrame push allow
+
+team-wide share (Husky)
+
+🚀 Next Step (inka deep vellala?)
+👉 cheppu:
+
+"real company project hooks setup"
+👉 nenu full DevOps pipeline + GitHub + CI/CD integration tho project design chestha 💥
+
+
+Show me a real company project hooks setup
+
+సరే 🔥 ఇప్పుడే నీకు Real Company Project Hooks Setup (End-to-End DevOps Style) చూపిస్తాను. ఇది actual companies follow చేసే pattern — no shortcuts.
+
+🏢 Project Scenario (Real World)
+👉 Assume:
+
+Project: Node.js API
+
+Team: 10 developers
+
+Repo: GitHub
+
+Goal:
+
+bad code commit కాకూడదు ❌
+
+wrong commit messages వద్దు ❌
+
+tests fail అయితే push block ❌
+
+secrets leak కాకూడదు ❌
+
+👉 Solution stack:
+
+Husky
+
+lint-staged
+
+ESLint
+
+Prettier
+
+commitlint
+
+Jest
+
+📁 Final Project Structure
+project/
+ ├── src/
+ ├── tests/
+ ├── package.json
+ ├── commitlint.config.js
+ ├── .husky/
+ │    ├── pre-commit
+ │    ├── commit-msg
+ │    ├── pre-push
+🧪 STEP 1: Project Setup
+mkdir company-hooks-project
+cd company-hooks-project
+npm init -y
+git init
+🧪 STEP 2: Install Tools
+npm install husky lint-staged eslint prettier @commitlint/cli @commitlint/config-conventional jest --save-dev
+🧪 STEP 3: Enable Husky
+npx husky install
+👉 package.json lo add chey:
+
+"scripts": {
+  "prepare": "husky install",
+  "test": "jest"
+}
+🧪 STEP 4: ESLint + Prettier Config
+👉 basic config:
+
+npx eslint --init
+👉 prettier:
+
+echo '{}' > .prettierrc
+🧪 STEP 5: lint-staged Config
+👉 package.json lo:
+
+"lint-staged": {
+  "*.js": [
+    "eslint",
+    "prettier --write"
+  ]
+}
+🧪 STEP 6: commitlint Config
+echo "module.exports = {extends: ['@commitlint/config-conventional']}" > commitlint.config.js
+🔥 CORE PART — HOOKS SETUP
+🧪 Hook 1: pre-commit (Quality Gate)
+npx husky add .husky/pre-commit "npx lint-staged"
+👉 What happens:
+
+only changed files lint అవుతాయి
+
+auto format
+
+errors ఉంటే commit block ❌
+
+🧪 Hook 2: commit-msg (Message Validation)
+npx husky add .husky/commit-msg "npx --no-install commitlint --edit $1"
+👉 rule:
+
+feat: add login API
+fix: resolve bug
+❌ updated code → reject
+
+🧪 Hook 3: pre-push (Testing Gate)
+npx husky add .husky/pre-push "npm test"
+👉 tests fail అయితే:
+
+❌ push block
+
+🧪 Hook 4: Secret Detection (Custom)
+👉 .husky/pre-commit file lo add chey:
+
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+npx lint-staged
+
+if git diff --cached | grep -i "password"; then
+  echo "❌ Secret detected!"
+  exit 1
+fi
+🔄 FULL FLOW (Developer Life)
+👉 Developer code rastadu
+
+Step 1: commit try
+git commit -m "feat: add API"
+✔ pre-commit:
+
+eslint run
+
+prettier fix
+
+secret check
+
+✔ commit-msg:
+
+format validate
+
+Step 2: push try
+git push
+✔ pre-push:
+
+jest tests run
+
+❌ tests fail → push block
+
+🚨 REAL COMPANY EXTRA LAYER
+👉 Hooks alone saripovu
+
+👉 CI/CD lo same checks repeat chestaru
+
+Example: GitHub Actions
+
+🧪 Sample CI Pipeline (Bonus)
+name: CI Pipeline
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+      - run: npm install
+      - run: npm run test
+      - run: npx eslint .
+👉 reason:
+
+dev hooks bypass cheyyachu (--no-verify)
+
+CI lo strict enforcement
+
+⚠️ Common Mistakes (Real Issues)
+❌ hooks slow → developers disable
+✔ fix: lint-staged use
+
+❌ false positives in secret check
+✔ fix: better patterns
+
+❌ only local validation
+✔ fix: CI enforce
+
+🧠 Architect Thinking
+👉 hooks = first security gate
+👉 CI/CD = final gate
+
+🎯 Final Challenge (Company Simulation)
+👉 nuvvu implement cheyyali:
+
+.env file commit block chey
+
+commit message must include JIRA ID
+
+test coverage < 80% → push block
+
+console.log detect → block
+
+CI pipeline same rules enforce
+
+🚀 Next Level (inka deeper vellala?)
+👉 cheppu:
+
+"enterprise hooks + monorepo setup"
+
+"hooks + docker + kubernetes integration"
+
+👉 ninnu real DevOps Architect level ki teeskeltha 💥
+
+

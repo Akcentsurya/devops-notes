@@ -1,0 +1,867 @@
+Kubernetes Architecture — Complete Deep Dive
+
+This is the MOST IMPORTANT foundation in Kubernetes.
+
+If you deeply understand Kubernetes Architecture:
+
+Troubleshooting becomes easy
+Production design becomes easy
+DevOps interviews become easier
+Debugging cluster failures becomes logical
+You stop memorizing commands blindly
+What You Will Learn
+
+You will learn:
+
+What Kubernetes Architecture is
+Why architecture matters
+Control Plane
+Worker Nodes
+API Server
+ETCD
+Scheduler
+Controller Manager
+Kubelet
+Kube Proxy
+Container Runtime
+Pods lifecycle
+Full request lifecycle
+Cluster communication flow
+Declarative model
+Desired state reconciliation
+CRI
+CNI
+CSI
+High Availability architecture
+Real production architecture
+Internal networking
+Deep hands-on labs
+Troubleshooting labs
+1. What is Kubernetes Architecture?
+
+Kubernetes architecture is the internal design of how Kubernetes components work together to:
+
+Deploy applications
+Manage containers
+Scale workloads
+Recover failures
+Maintain desired state
+Simple Real-World Analogy
+
+Imagine:
+
+Kubernetes Cluster = Factory
+
+Control Plane = Managers
+Worker Nodes = Workers
+Pods = Products
+Scheduler = Task assigner
+Controller = Supervisor
+API Server = Reception desk
+ETCD = Database/records
+High-Level Architecture
+Kubernetes Cluster
+│
+├── Control Plane
+│   ├── kube-apiserver
+│   ├── etcd
+│   ├── kube-scheduler
+│   └── kube-controller-manager
+│
+└── Worker Nodes
+    ├── kubelet
+    ├── kube-proxy
+    ├── container runtime
+    └── Pods
+2. Cluster
+What is a Cluster?
+
+A Kubernetes cluster is a group of machines working together.
+
+Two types of nodes:
+
+Control Plane Nodes
+Worker Nodes
+Why Cluster?
+
+Single machine problems:
+
+Single point of failure
+Limited scaling
+Limited resources
+
+Cluster provides:
+
+High availability
+Scalability
+Fault tolerance
+Real Production Example
+
+Companies like:
+
+Netflix
+Amazon
+Google
+
+Run:
+
+Thousands of nodes
+Millions of containers
+
+Inside Kubernetes clusters.
+
+3. Control Plane
+What is Control Plane?
+
+Brain of Kubernetes.
+
+Makes decisions.
+
+Controls cluster state.
+
+Why Control Plane Exists
+
+Without it:
+
+No orchestration
+No scheduling
+No automation
+No scaling
+Components of Control Plane
+Component	Purpose
+kube-apiserver	Entry point
+etcd	Database
+kube-scheduler	Pod placement
+kube-controller-manager	Desired state maintenance
+cloud-controller-manager	Cloud integration
+4. kube-apiserver
+What is API Server?
+
+Main communication hub.
+
+ALL Kubernetes operations go through API server.
+
+Why API Server Exists
+
+Centralized communication.
+
+Without API server:
+
+Components talk directly
+Chaos
+Inconsistency
+API Server Responsibilities
+Authentication
+Authorization
+Validation
+REST API exposure
+Cluster state updates
+Admission control
+Communication Flow
+kubectl
+   ↓
+API Server
+   ↓
+ETCD
+Important Fact
+
+Even internal components communicate through API server.
+
+Example:
+
+Scheduler
+Controller Manager
+Kubelets
+
+All use API server.
+
+How API Server Works
+Step-by-step
+Step 1
+
+User runs:
+
+kubectl apply -f app.yaml
+Step 2
+
+Request reaches API server.
+
+Step 3
+
+Authentication happens.
+
+Checks:
+
+Who are you?
+Step 4
+
+Authorization happens.
+
+Checks:
+
+Are you allowed?
+Step 5
+
+Validation happens.
+
+Checks:
+
+YAML valid?
+API schema valid?
+Step 6
+
+Object stored in ETCD.
+
+Step 7
+
+Controllers detect desired state.
+
+Hands-On Lab — Observe API Server
+Check API server pod
+kubectl get pods -n kube-system
+
+Find:
+
+kube-apiserver-minikube
+Describe pod
+kubectl describe pod kube-apiserver-minikube -n kube-system
+View logs
+kubectl logs kube-apiserver-minikube -n kube-system
+
+Observe:
+
+Requests
+Authentication
+Startup sequence
+5. ETCD
+What is ETCD?
+
+Distributed key-value database.
+
+Stores:
+
+Entire cluster state
+Why ETCD Exists
+
+Kubernetes needs persistent storage for:
+
+Deployments
+Pods
+Services
+Secrets
+ConfigMaps
+
+Everything stored in ETCD.
+
+Critical Fact
+
+If ETCD dies permanently:
+
+Cluster state lost
+
+ETCD is extremely critical.
+
+Example Stored Data
+Pods
+Deployments
+Namespaces
+Secrets
+RBAC
+Nodes
+Services
+ETCD Characteristics
+Feature	Description
+Distributed	Multiple nodes
+Strongly consistent	Reliable state
+Highly available	Fault tolerant
+Raft consensus	Leader election
+How ETCD Works
+API Server
+   ↓
+Stores data
+   ↓
+ETCD
+Important Rule
+
+ONLY API server talks directly to ETCD.
+
+Never other components.
+
+Hands-On Lab — Explore ETCD
+Find ETCD pod
+kubectl get pods -n kube-system
+
+Find:
+
+etcd-minikube
+Describe ETCD
+kubectl describe pod etcd-minikube -n kube-system
+Observe volume mounts
+
+Notice:
+
+Persistent storage
+Certificates
+6. kube-scheduler
+What is Scheduler?
+
+Decides:
+Which node runs which pod.
+
+Why Scheduler Needed
+
+Imagine:
+
+100 nodes
+10,000 pods
+
+Manual placement impossible.
+
+Scheduler Responsibilities
+Node selection
+Resource checking
+Affinity rules
+Taints/tolerations
+Constraints evaluation
+Scheduling Process
+Pod created
+↓
+No node assigned
+↓
+Scheduler detects pod
+↓
+Chooses best node
+↓
+Updates API server
+Scheduler Decision Factors
+Factor	Example
+CPU	Enough CPU?
+Memory	Enough RAM?
+Labels	Required labels?
+Affinity	Preferred node?
+Taints	Allowed node?
+Topology	Zone constraints?
+Scheduler is NOT Running Containers
+
+Common misunderstanding.
+
+Scheduler ONLY selects node.
+
+Kubelet actually runs containers.
+
+Hands-On Lab — Observe Scheduling
+Create deployment
+kubectl create deployment nginx --image=nginx
+Watch pods
+kubectl get pods -o wide -w
+
+Observe:
+
+NODE column assigned
+
+Scheduler did that.
+
+7. Controller Manager
+What is Controller Manager?
+
+Runs controllers.
+
+Controllers continuously ensure desired state.
+
+What is Desired State?
+
+Example:
+
+replicas: 3
+
+Desired:
+
+Always 3 pods running.
+Actual State
+
+Maybe:
+
+Only 2 pods running.
+
+Controller fixes difference.
+
+Reconciliation Loop
+
+Core Kubernetes concept.
+
+Desired State
+↓
+Compare Actual State
+↓
+Difference detected
+↓
+Correct cluster state
+↓
+Repeat forever
+Types of Controllers
+Controller	Purpose
+Deployment Controller	Manage deployments
+ReplicaSet Controller	Maintain replicas
+Node Controller	Monitor nodes
+Job Controller	Batch jobs
+Endpoint Controller	Service endpoints
+Hands-On Lab — Observe Reconciliation
+Create deployment
+kubectl create deployment demo --image=nginx --replicas=3
+Verify
+kubectl get pods
+Delete one pod manually
+kubectl delete pod <pod-name>
+Observe
+
+New pod automatically created.
+
+WHY?
+
+Controller Manager detected mismatch.
+
+8. Worker Nodes
+What is Worker Node?
+
+Machine running application workloads.
+
+Components Inside Worker Node
+Component	Purpose
+kubelet	Node agent
+kube-proxy	Networking
+container runtime	Runs containers
+pods	Applications
+9. Kubelet
+What is Kubelet?
+
+Agent running on every node.
+
+Responsibilities
+Talks to API server
+Starts pods
+Monitors containers
+Reports node status
+How Kubelet Works
+API Server
+↓
+Kubelet receives instructions
+↓
+Container runtime starts containers
+↓
+Kubelet monitors health
+Kubelet is VERY Important
+
+Without kubelet:
+
+Node unusable
+Hands-On Lab — Inspect Node
+kubectl describe node minikube
+
+Observe:
+
+Conditions
+Capacity
+Allocatable resources
+10. Container Runtime
+What is Container Runtime?
+
+Software that actually runs containers.
+
+Examples
+Runtime	Description
+containerd	Most common
+CRI-O	Kubernetes focused
+Docker Engine	Older approach
+Why Runtime Needed
+
+Kubernetes itself DOES NOT create containers.
+
+Runtime does.
+
+Container Runtime Interface (CRI)
+
+Standard interface between:
+
+Kubernetes
+Container runtime
+Flow
+Kubelet
+↓
+CRI
+↓
+containerd
+↓
+Containers running
+11. kube-proxy
+What is kube-proxy?
+
+Handles networking rules.
+
+Responsibilities
+Service networking
+Load balancing
+Traffic forwarding
+Why Needed
+
+Pods are temporary.
+
+IP addresses change.
+
+Services provide stable access.
+
+kube-proxy routes traffic correctly.
+
+Example
+Frontend Service
+↓
+Traffic routed
+↓
+Backend Pods
+12. Pods
+What is Pod?
+
+Smallest deployable unit in Kubernetes.
+
+Contains:
+
+One or more containers
+Why Pods Exist
+
+Containers need:
+
+Shared networking
+Shared storage
+Shared lifecycle
+
+Pod provides that abstraction.
+
+Pod Characteristics
+Feature	Description
+Shared IP	Same network
+Shared storage	Volumes
+Shared lifecycle	Start/stop together
+Pod Networking
+
+Inside pod:
+
+Container A → localhost
+Container B → localhost
+
+Same network namespace.
+
+13. Full Kubernetes Request Lifecycle
+
+MOST IMPORTANT SECTION.
+
+Example Deployment Flow
+
+You run:
+
+kubectl apply -f deployment.yaml
+Internally What Happens?
+Step 1 — kubectl
+
+Sends REST request.
+
+Step 2 — API Server
+
+Authenticates + validates request.
+
+Step 3 — ETCD
+
+Stores deployment object.
+
+Step 4 — Deployment Controller
+
+Sees new deployment.
+
+Creates ReplicaSet.
+
+Step 5 — ReplicaSet Controller
+
+Creates pods.
+
+Step 6 — Scheduler
+
+Assigns nodes.
+
+Step 7 — Kubelet
+
+Receives instructions.
+
+Step 8 — Runtime
+
+Starts containers.
+
+Step 9 — kube-proxy
+
+Configures networking.
+
+Full Flow Diagram
+kubectl
+↓
+API Server
+↓
+ETCD
+↓
+Controllers
+↓
+Scheduler
+↓
+Kubelet
+↓
+Container Runtime
+↓
+Pods Running
+14. Declarative Architecture
+Why Declarative Model?
+
+You define:
+
+Desired state
+
+Kubernetes ensures it.
+
+Example
+replicas: 5
+
+You do NOT manually create 5 pods.
+
+Kubernetes does.
+
+Benefits
+Automation
+Recovery
+Scalability
+Consistency
+15. CNI — Container Networking Interface
+What is CNI?
+
+Plugin system for pod networking.
+
+Why Needed?
+
+Kubernetes itself does NOT implement networking.
+
+CNI plugins do.
+
+Popular CNI Plugins
+Plugin	Description
+Calico	Network policies
+Flannel	Simple overlay
+Cilium	eBPF networking
+Weave	Mesh networking
+Responsibilities
+Pod IP assignment
+Routing
+Network policies
+16. CSI — Container Storage Interface
+What is CSI?
+
+Standard storage interface.
+
+Why Needed?
+
+Different storage systems exist:
+
+AWS EBS
+Azure Disk
+NFS
+Ceph
+
+CSI standardizes integration.
+
+Responsibilities
+Volume provisioning
+Attach/detach
+Mount/unmount
+17. High Availability Architecture
+Why HA Needed?
+
+If control plane dies:
+
+Cluster unusable
+HA Setup
+3 API Servers
+3 ETCD Nodes
+Load Balancer
+Multiple Worker Nodes
+ETCD Quorum
+
+ETCD uses majority voting.
+
+Example:
+
+3 nodes → 2 needed
+5 nodes → 3 needed
+18. Real Production Architecture
+
+Production clusters usually contain:
+
+Layer	Tools
+Load Balancer	HAProxy/Nginx
+Control Plane	Kubernetes masters
+Networking	Calico/Cilium
+Ingress	NGINX Ingress
+Monitoring	Prometheus
+Logging	ELK
+GitOps	ArgoCD
+CI/CD	Jenkins
+Deep Hands-On Labs
+LAB 1 — Observe Control Plane
+kubectl get pods -n kube-system
+
+Identify:
+
+API server
+ETCD
+Scheduler
+Controller manager
+LAB 2 — Observe Cluster Events
+kubectl get events --sort-by=.metadata.creationTimestamp
+
+Learn:
+
+Scheduling events
+Pulling images
+Pod restarts
+LAB 3 — Watch Reconciliation
+Create deployment
+kubectl create deployment test --image=nginx --replicas=2
+Delete pods continuously
+kubectl get pods
+kubectl delete pod <pod-name>
+
+Observe:
+
+Controllers recreate them.
+LAB 4 — Observe Scheduling Decisions
+kubectl describe pod <pod-name>
+
+Check:
+
+Events section
+Scheduling info
+LAB 5 — Simulate Node Failure
+Stop Minikube node
+minikube stop
+
+Observe cluster failure.
+
+Restart
+minikube start
+
+Observe recovery.
+
+LAB 6 — Inspect API Resources
+kubectl api-resources
+
+Understand:
+
+Kubernetes objects
+API groups
+LAB 7 — Raw API Calls
+Proxy API server
+kubectl proxy
+Access APIs
+curl http://localhost:8001/api/
+
+This shows:
+
+Kubernetes is REST API based.
+Common Architecture Misunderstandings
+Misunderstanding 1
+
+"Kubernetes runs containers."
+
+Wrong.
+
+Container runtime runs containers.
+
+Misunderstanding 2
+
+"Scheduler creates pods."
+
+Wrong.
+
+Controllers create pods.
+
+Scheduler assigns nodes.
+
+Misunderstanding 3
+
+"Pods are permanent."
+
+Wrong.
+
+Pods are ephemeral.
+
+Misunderstanding 4
+
+"Kubernetes networking is built-in."
+
+Partially wrong.
+
+CNI plugins implement networking.
+
+Critical Production Concepts
+1. Control Plane Failure
+
+If API server unavailable:
+
+Cluster management stops
+
+Existing apps may continue temporarily.
+
+2. ETCD Backup
+
+VERY IMPORTANT.
+
+Always backup ETCD.
+
+3. Resource Requests/Limits
+
+Scheduler depends heavily on them.
+
+4. Node Pressure
+
+When:
+
+CPU exhausted
+Memory exhausted
+
+Pods evicted.
+
+Architecture Interview Questions
+Q1. What is Kubernetes architecture?
+
+Design of components managing container orchestration.
+
+Q2. Why API server is central?
+
+All communication passes through it.
+
+Q3. What stores cluster state?
+
+ETCD.
+
+Q4. Who schedules pods?
+
+kube-scheduler.
+
+Q5. Who ensures desired state?
+
+Controller Manager.
+
+Q6. What actually runs containers?
+
+Container runtime.
+
+Q7. Why kubelet important?
+
+Connects node to cluster.
+
+Q8. What is reconciliation loop?
+
+Continuous process ensuring desired state matches actual state.
+

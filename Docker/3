@@ -1,0 +1,699 @@
+3. Union Filesystem
+
+Advanced concept 🔥
+
+Definition
+
+Union filesystem combines multiple layers into one unified filesystem.
+
+Child-Level Example
+
+Imagine:
+
+Transparent sheets stacked together.
+
+Each sheet: Has partial data.
+
+Together: Looks like one image.
+
+Docker Uses
+OverlayFS
+AUFS
+Internal Working
+Layer 1
+Layer 2
+Layer 3
+---------
+Merged View
+Why Important?
+
+Containers see Single filesystem Even though 
+internally Multiple layers exist.
+
+Real Company Usage
+
+Enables:
+
+Efficient image sharing
+Fast deployments
+Layer reuse
+
+4. Image Caching
+
+VERY IMPORTANT 🔥
+
+What is Image Cache?
+
+Docker caches layers during builds.
+
+Example
+FROM ubuntu
+RUN apt update
+RUN apt install python3
+COPY . /app
+If App Changes
+
+Only:
+
+COPY . /app
+
+rebuilds.
+
+Other layers reused.
+
+Why Important?
+
+Without caching:
+
+Every build slow.
+
+With caching:
+
+CI/CD pipelines fast.
+Real Company Benefit
+
+Large apps: Build time reduces from 30 mins → 2 mins.
+
+5. Base Images
+Definition
+
+Base image = starting image.
+
+Example
+FROM ubuntu
+
+Ubuntu becomes base image.
+
+Popular Base Images
+Base Image	Usage
+ubuntu	General
+alpine	Lightweight
+node	NodeJS apps
+python	Python apps
+nginx	Web server
+Real Company Usage
+
+Base images standardize environments.
+
+6. Minimal Images
+
+
+Small lightweight images.
+
+Why Important?
+
+Smaller image means:
+
+Faster download
+Faster deployment
+Less attack surface
+
+Example
+Ubuntu Image
+
+~80–100 MB
+
+Alpine Image
+
+~5–7 MB
+
+Compare
+Feature	Ubuntu	Alpine
+Size	Large	Tiny
+Debugging	Easy	Hard
+Packages	More	Limited
+Security	Good	Better attack surface
+
+7. Alpine vs Ubuntu 🔥
+Ubuntu
+Advantages
+
+✅ Easy debugging
+✅ More tools
+✅ Beginner friendly
+
+Disadvantages
+
+❌ Large image size
+
+Alpine
+Advantages
+
+✅ Extremely small
+✅ Fast pull time
+✅ Less vulnerabilities
+
+Disadvantages
+
+❌ Hard debugging
+❌ Some packages incompatible
+
+Real Company Usage
+Ubuntu Used For
+Development
+Enterprise applications
+Alpine Used For
+Production microservices
+Lightweight deployments
+
+8. Distroless Images
+
+Architect-level topic 🔥
+
+What are Distroless Images?
+
+Images without:
+
+Package managers
+Shell
+Extra tools
+
+Only app + runtime.
+
+Example
+
+No:
+
+bash
+apt
+yum
+
+Why Important?
+Security
+
+Less packages: Less vulnerabilities
+
+Smaller Images
+
+Production optimized.
+
+Real Company Usage
+
+Used heavily in:
+
+Banking
+Fintech
+Kubernetes production
+
+Distroless vs Alpine
+Feature	Alpine	Distroless
+Shell	Yes	No
+Debugging	Easier	Hard
+Security	High	Very High
+
+9. Layer Optimization
+
+Architect-level knowledge 🔥
+
+Bad Dockerfile ❌
+RUN apt update
+RUN apt install nginx -y
+RUN apt install curl -y
+
+Creates:
+
+Multiple layers.
+Better Dockerfile ✅
+RUN apt update && \
+    apt install -y nginx curl
+Why?
+
+Less layers:
+
+Smaller images
+Faster builds
+Another Optimization
+Remove Cache Files
+RUN apt clean
+
+
+Multi-stage Builds
+
+Advanced optimization.
+
+Example
+FROM node AS build
+RUN npm install
+
+FROM nginx
+COPY --from=build /app /usr/share/nginx/html
+Why?
+
+Final image contains: Only required files.
+
+10. Enterprise Image Strategy 🔥
+Image Standardization
+
+Large companies create:
+
+Standard base images.
+Example
+
+Company creates: company-java-base:v1
+
+All teams use same base.
+
+Benefits
+
+✅ Security compliance
+✅ Same tools everywhere
+✅ Easier maintenance
+
+Golden Base Images
+Definition
+
+Approved secure company images.
+
+Includes
+Security patches
+Monitoring tools
+Compliance configs
+Real Companies Use
+Banks
+Healthcare
+Government
+
+Enterprise Image Workflow
+
+Security Team
+      ↓
+Golden Base Image
+      ↓
+Dev Teams Build Apps
+      ↓
+CI/CD Validation
+      ↓
+Registry Push
+IMPORTANT IMAGE COMMANDS 🔥
+docker pull
+
+Download image.
+
+docker pull nginx
+docker images
+
+List images.
+
+docker images
+docker inspect
+
+Detailed information.
+
+docker inspect nginx
+
+docker history
+
+Show image layers.
+
+docker history nginx
+docker rmi
+
+Remove image.
+
+docker rmi nginx
+HANDS-ON LABS — IMAGES 🔥
+LAB 1 — Pull Ubuntu Image
+docker pull ubuntu
+LAB 2 — List Images
+docker images
+
+Observe:
+
+Repository
+Tag
+Image ID
+Size
+LAB 3 — Inspect Image
+docker inspect ubuntu
+
+Observe:
+
+Layers
+Architecture
+Metadata
+LAB 4 — Check Image History
+docker history ubuntu
+
+Observe:
+
+Layers
+Commands
+Sizes
+LAB 5 — Compare Alpine vs Ubuntu
+
+Pull both:
+
+docker pull ubuntu
+docker pull alpine
+
+Check sizes:
+
+docker images
+
+Observe:
+
+Huge difference.
+
+
+
+
+##########################################
+PART 2 — DOCKER CONTAINERS 🚀
+1. What is a Container?
+Definition
+
+Container = Running instance of image.
+
+Relationship
+Image → Container
+Child-Level Example
+
+Blueprint → House
+
+Image → Container
+
+Container Features
+
+✅ Isolated
+✅ Lightweight
+✅ Portable
+✅ Fast
+
+Real Company Usage
+
+Containers run:
+
+APIs
+Databases
+Microservices
+CI/CD jobs
+2. Container Lifecycle 🔥
+
+MOST IMPORTANT.
+
+Lifecycle Stages
+Created
+  ↓
+Running
+  ↓
+Stopped
+  ↓
+Deleted
+Flow
+Create + Run
+docker run ubuntu
+Stop
+docker stop container_id
+Start Again
+docker start container_id
+Restart
+docker restart container_id
+Remove
+docker rm container_id
+
+3. PID Namespaces
+
+Advanced internals 🔥
+
+What is PID Namespace?
+
+Provides process isolation to Secure multi-container environments.
+
+Meaning
+
+Inside container:
+
+Processes appear isolated.
+Example
+
+Container sees:
+
+PID 1
+
+But host sees:
+
+PID 45892
+Why Important?
+
+Containers isolated from:
+
+Other containers
+Host processes
+Real Company Benefit
+
+
+
+4. Isolation
+
+Containers isolate:
+
+Processes
+Filesystems
+Networks
+Users
+
+Linux Technologies Used
+Namespaces
+cgroups
+Isolation Types
+Isolation	Technology
+Process	PID namespace
+Network	Network namespace
+Filesystem	Mount namespace
+Resource limits	cgroups
+
+5. Resource Sharing
+
+Containers share:
+
+Host kernel
+Host hardware
+
+Unlike VMs:
+
+No separate kernel.
+
+Why Containers Lightweight?
+
+Because:
+
+Shared kernel
+Minimal OS overhead
+IMPORTANT CONTAINER COMMANDS 🔥
+
+docker run
+
+Create + start container.
+
+docker run ubuntu
+docker start
+
+Start stopped container.
+
+docker start container_id
+docker stop
+
+Stop running container.
+
+docker stop container_id
+docker restart
+
+Restart container.
+
+docker restart container_id
+docker rm
+
+Delete container.
+
+docker rm container_id
+docker exec
+
+Enter running container.
+
+docker exec -it containerid bash
+docker logs
+
+View logs.
+
+docker logs containerid
+docker top
+
+View processes.
+
+docker top containerid
+
+6. Detached Mode
+Definition
+
+Container runs in background.
+
+Example
+docker run -d nginx
+Why Important?
+
+Production containers: Run in background.
+
+7. Interactive Mode
+Definition
+
+Interact directly with container terminal.
+
+Example
+docker run -it ubuntu bash
+Understand Flags
+Flag	Meaning
+-i	Interactive
+-t	Terminal
+Real Company Usage
+
+Used for:
+
+Debugging
+Troubleshooting
+
+8. Restart Policies
+
+VERY IMPORTANT IN PRODUCTION 🔥
+
+Why Needed?
+
+If server reboots then Containers should auto-start.
+Example
+docker run --restart always nginx
+Types
+Policy	Meaning
+no	Default
+always	Always restart
+on-failure	Restart on failure
+unless-stopped	Restart unless manually stopped
+Real Company Usage
+
+Production services use:
+
+unless-stopped
+
+or
+
+always
+
+9. Resource Limits
+
+Production-critical topic 🔥
+
+Why Needed?
+
+Prevent one container from consuming:
+
+All RAM
+All CPU
+
+Limit Memory
+docker run -m 512m nginx
+Limit CPU
+docker run --cpus="1.0" nginx
+Real Company Usage
+
+Multi-tenant servers.
+
+HANDS-ON LABS — CONTAINERS 🔥
+LAB 1 — Run Interactive Ubuntu
+docker run -it ubuntu bash
+Inside Container
+
+Run:
+
+hostname
+ps aux
+
+Observe:
+
+Isolated environment.
+Exit
+exit
+LAB 2 — Detached Nginx Container
+docker run -d nginx
+Check Running Containers
+docker ps
+LAB 3 — Enter Running Container
+docker exec -it containerid bash
+LAB 4 — View Logs
+docker logs containerid
+LAB 5 — View Processes
+docker top containerid
+LAB 6 — Resource Limits
+docker run -it -m 256m ubuntu
+Verify
+
+Inside container:
+
+free -h
+
+REAL COMPANY SCENARIO 🔥
+Developer Workflow
+Code
+ ↓
+Dockerfile
+ ↓
+Build Image
+ ↓
+Push Registry
+ ↓
+Deploy Container
+Production Workflow
+Docker Registry
+      ↓
+Kubernetes
+      ↓
+Containers
+      ↓
+Scaling + Monitoring
+ARCHITECT-LEVEL BEST PRACTICES 🔥
+Use Minimal Images
+
+Prefer:
+
+alpine
+distroless
+Use Golden Base Images
+
+Enterprise-approved images only.
+
+Avoid Root User
+
+Security best practice.
+
+Scan Images
+
+Use:
+
+Trivy
+Clair
+Snyk
+Pin Versions
+
+Avoid:
+
+latest
+
+Use:
+
+nginx:1.25.3
+
+MINI CHALLENGE 🔥
+
+Complete fully:
+
+Pull ubuntu
+Pull alpine
+Compare sizes
+Run ubuntu interactively
+Install nginx inside container
+Exit container
+Run nginx detached
+View logs
+Enter container
+Check processes
+Stop container
+Restart container
+Remove container
+Remove image

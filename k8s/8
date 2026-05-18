@@ -1,0 +1,963 @@
+Kubernetes ConfigMaps and Secrets — Complete Deep Dive
+
+ConfigMaps and Secrets are among the MOST IMPORTANT production concepts in Kubernetes.
+
+Without them:
+
+Applications become hardcoded
+Environment management becomes painful
+Passwords leak into code
+CI/CD becomes messy
+Multi-environment deployments become difficult
+
+ConfigMaps and Secrets solve configuration management problems.
+
+What You Will Learn
+
+This is a COMPLETE deep dive into:
+
+ConfigMaps
+Secrets
+
+You will learn:
+
+What ConfigMaps are
+What Secrets are
+Why they exist
+Problems they solve
+Externalized configuration
+Environment variables
+Volume mounting
+Secret management
+Base64 encoding
+Secret types
+Immutable ConfigMaps
+Immutable Secrets
+TLS Secrets
+Docker registry Secrets
+ServiceAccount Secrets
+Secret security
+Config reload patterns
+Production best practices
+RBAC integration
+Encryption at rest
+Vault integration
+External Secrets Operator
+Real-world production patterns
+Deep troubleshooting
+Deep hands-on labs
+PART 1 — CONFIGMAPS
+1. What is a ConfigMap?
+Definition
+
+A ConfigMap stores NON-CONFIDENTIAL configuration data in Kubernetes.
+
+Simple Understanding
+
+Instead of hardcoding config inside application:
+
+BAD:
+
+const DB_HOST = "mysql-prod";
+
+Store externally using ConfigMap.
+
+ConfigMap Contains
+
+Examples:
+
+App settings
+URLs
+Feature flags
+Config files
+Environment variables
+Port numbers
+VERY IMPORTANT
+
+ConfigMaps are:
+
+NOT secure
+
+Never store:
+
+Passwords
+API keys
+Tokens
+
+Use Secrets instead.
+
+2. Why ConfigMaps Exist
+
+VERY IMPORTANT.
+
+Problem Without ConfigMaps
+
+Suppose:
+
+Same app
+Different environments
+
+Need:
+
+Different DB host
+Different API URL
+Different log level
+
+Without ConfigMaps:
+
+Rebuild images repeatedly
+
+BAD practice.
+
+Better Approach
+Same Docker image
+Different ConfigMap
+Benefits
+Benefit	Description
+Decoupling	Config separate from app
+Reusability	Same image everywhere
+Flexibility	Easy environment changes
+CI/CD friendly	Easy automation
+3. ConfigMap Architecture
+
+Flow:
+
+ConfigMap
+   ↓
+Pod
+   ↓
+Container
+   ↓
+Application reads config
+Ways to Consume ConfigMaps
+
+VERY IMPORTANT.
+
+Methods
+Method	Use Case
+Environment Variables	Small configs
+Volume Mounts	Config files
+Command arguments	Startup parameters
+4. Creating ConfigMaps
+Method 1 — Imperative
+kubectl create configmap app-config \
+--from-literal=APP_ENV=production
+Verify
+kubectl get configmaps
+
+OR
+
+kubectl get cm
+Describe
+kubectl describe cm app-config
+5. ConfigMap YAML
+
+Declarative approach.
+
+Example
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: app-config
+
+data:
+  APP_ENV: production
+  LOG_LEVEL: debug
+Apply
+kubectl apply -f configmap.yaml
+6. Using ConfigMap as Environment Variables
+
+VERY IMPORTANT.
+
+Example Deployment
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: web-app
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: web
+
+  template:
+    metadata:
+      labels:
+        app: web
+
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+
+        env:
+        - name: APP_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: APP_ENV
+Verify Inside Pod
+kubectl exec -it <pod> -- env
+
+Observe:
+
+APP_ENV=production
+7. Import Entire ConfigMap
+Example
+envFrom:
+- configMapRef:
+    name: app-config
+Result
+
+ALL ConfigMap keys become environment variables.
+
+Use Cases
+
+Great for:
+
+Microservices
+Large configs
+8. ConfigMap as Volume
+
+VERY IMPORTANT.
+
+Why Needed?
+
+Applications often expect:
+
+Configuration files
+
+Examples:
+
+nginx.conf
+app.properties
+prometheus.yml
+Example ConfigMap
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: nginx-config
+
+data:
+  nginx.conf: |
+    events {}
+
+    http {
+      server {
+        listen 80;
+
+        location / {
+          return 200 'Hello';
+        }
+      }
+    }
+Mount Into Pod
+volumeMounts:
+- name: config-volume
+  mountPath: /etc/nginx
+
+volumes:
+- name: config-volume
+  configMap:
+    name: nginx-config
+What Happens?
+
+ConfigMap becomes:
+
+/etc/nginx/nginx.conf
+
+inside container.
+
+9. ConfigMap Updates
+
+VERY IMPORTANT.
+
+Environment Variables
+
+Config updates DO NOT automatically reload.
+
+Need:
+
+Pod restart
+Mounted Volumes
+
+Kubernetes updates files automatically.
+
+BUT:
+
+Application must reload config
+Production Patterns
+
+Often use:
+
+Reloader controllers
+Sidecars
+Restart automation
+10. Immutable ConfigMaps
+
+ADVANCED PRODUCTION FEATURE.
+
+Problem
+
+Frequent updates increase API server load.
+
+Solution
+
+Immutable ConfigMaps.
+
+Example
+immutable: true
+Benefits
+Better performance
+Better stability
+Prevent accidental changes
+PART 2 — SECRETS
+11. What is a Secret?
+Definition
+
+Secret stores sensitive data securely in Kubernetes.
+
+Examples
+Passwords
+Tokens
+API keys
+Certificates
+SSH keys
+VERY IMPORTANT
+
+Secrets are NOT plain text storage.
+
+Example
+apiVersion: v1
+kind: Secret
+12. Why Secrets Exist
+
+VERY IMPORTANT.
+
+Problem
+
+Hardcoding passwords:
+
+BAD:
+
+password = "admin123"
+
+Problems:
+
+Security risk
+Git exposure
+CI/CD leakage
+Better Approach
+Store securely in Kubernetes Secret
+13. Secret vs ConfigMap
+
+VERY IMPORTANT INTERVIEW QUESTION.
+
+ConfigMap	Secret
+Non-sensitive data	Sensitive data
+Plain text	Base64 encoded
+App configs	Passwords/tokens
+IMPORTANT
+
+Base64 encoding is:
+
+NOT encryption
+
+Only encoding.
+
+14. Creating Secrets
+Imperative Method
+kubectl create secret generic db-secret \
+--from-literal=username=admin \
+--from-literal=password=admin123
+Verify
+kubectl get secrets
+Describe
+kubectl describe secret db-secret
+15. Secret YAML
+
+VERY IMPORTANT.
+
+Encode Values
+echo -n 'admin123' | base64
+Example Output
+YWRtaW4xMjM=
+Secret YAML
+
+apiVersion: v1
+kind: Secret
+
+metadata:
+name: db-secret
+
+type: Opaque
+
+data:
+username: YWRtaW4=
+password: YWRtaW4xMjM=
+
+
+---
+
+# Apply
+
+```bash id="jlwms10"
+kubectl apply -f secret.yaml
+16. Secret Types
+
+VERY IMPORTANT.
+
+Common Types
+Type	Purpose
+Opaque	Generic secrets
+kubernetes.io/tls	TLS certificates
+kubernetes.io/dockerconfigjson	Docker registry auth
+kubernetes.io/basic-auth	Username/password
+kubernetes.io/ssh-auth	SSH keys
+17. TLS Secrets
+
+VERY IMPORTANT FOR HTTPS.
+
+What Stored?
+TLS certificate
+Private key
+Create TLS Secret
+kubectl create secret tls tls-secret \
+--cert=cert.crt \
+--key=cert.key
+Used By
+Ingress
+HTTPS applications
+18. Docker Registry Secrets
+
+VERY IMPORTANT.
+
+Problem
+
+Private Docker image cannot pull.
+
+Solution
+
+Registry Secret.
+
+Create Secret
+kubectl create secret docker-registry reg-secret \
+--docker-server=docker.io \
+--docker-username=user \
+--docker-password=pass
+Use in Pod
+imagePullSecrets:
+- name: reg-secret
+19. Using Secrets as Environment Variables
+Example
+env:
+- name: DB_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: db-secret
+      key: password
+Verify
+kubectl exec -it <pod> -- env
+20. Using Secrets as Volumes
+
+VERY IMPORTANT.
+
+Why Useful?
+
+Applications often expect:
+
+Certificate files
+Key files
+Credentials files
+Example
+volumes:
+- name: secret-volume
+  secret:
+    secretName: db-secret
+Mount
+volumeMounts:
+- name: secret-volume
+  mountPath: /etc/secret
+Result
+
+Files created:
+
+/etc/secret/username
+/etc/secret/password
+21. Secret Security Deep Dive
+
+MOST IMPORTANT SECTION.
+
+Important Reality
+
+Kubernetes Secrets are:
+
+NOT fully secure by default
+Why?
+
+Stored in:
+
+etcd
+
+Often only Base64 encoded.
+
+Production Security Measures
+
+VERY IMPORTANT.
+
+Best Practices
+Practice	Why
+Enable etcd encryption	Protect stored secrets
+Use RBAC	Restrict access
+Use external secret manager	Better security
+Rotate secrets	Reduce exposure
+Avoid env vars for secrets	Easier leakage
+22. Encryption at Rest
+
+VERY IMPORTANT.
+
+What is It?
+
+Encrypt secrets inside etcd.
+
+Without Encryption
+
+Attacker accessing etcd sees:
+
+Secret data
+With Encryption
+
+Secrets encrypted on disk.
+
+Production Clusters MUST Enable This
+
+Critical security requirement.
+
+23. RBAC and Secrets
+
+VERY IMPORTANT.
+
+Problem
+
+Anyone with secret access can:
+
+Read passwords
+Read tokens
+Solution
+
+Strict RBAC.
+
+Example
+
+Developer:
+
+Access ConfigMaps
+Cannot access production Secrets
+24. Secret Rotation
+
+VERY IMPORTANT IN ENTERPRISES.
+
+Why Rotate?
+
+Passwords/API keys expire or leak.
+
+Rotation Methods
+Method	Example
+Manual	kubectl update
+External manager	Vault
+Automated operator	ESO
+25. External Secret Managers
+
+ADVANCED ENTERPRISE TOPIC.
+
+Problem With Native Secrets
+Limited security
+Limited auditing
+No advanced rotation
+Popular Solutions
+Tool	Purpose
+HashiCorp Vault	Enterprise secret management
+AWS Secrets Manager	Cloud secret storage
+Azure Key Vault	Azure secrets
+Google Secret Manager	GCP secrets
+26. External Secrets Operator (ESO)
+
+VERY IMPORTANT MODERN PATTERN.
+
+What It Does
+
+Syncs secrets from:
+
+Vault
+AWS
+Azure
+GCP
+
+into Kubernetes Secrets.
+
+Flow
+Cloud Secret Manager
+        ↓
+External Secrets Operator
+        ↓
+Kubernetes Secret
+Benefits
+Centralized management
+Rotation support
+Better security
+27. Config Reload Patterns
+
+ADVANCED PRODUCTION TOPIC.
+
+Problem
+
+ConfigMap updated.
+
+Application NOT reloading automatically.
+
+Common Solutions
+Method	Description
+Restart Pods	Simplest
+Sidecar reloaders	Detect file changes
+Reloader controllers	Automated rollout
+App-level hot reload	Dynamic reload
+Popular Tool
+Stakater Reloader
+28. Immutable Secrets
+
+Supported similarly to ConfigMaps.
+
+Example
+immutable: true
+Benefits
+Performance
+Stability
+Security
+29. Common Production Patterns
+
+VERY IMPORTANT.
+
+Pattern 1 — Environment-Based Config
+Same image
+Different ConfigMap/Secret
+Pattern 2 — TLS via Secrets
+
+Ingress uses:
+
+TLS Secret
+Pattern 3 — Database Credentials
+
+Applications use:
+
+Secret env vars
+Pattern 4 — Config Files
+
+Apps mount:
+
+ConfigMap volumes
+Pattern 5 — Registry Authentication
+
+Private image pulls use:
+
+Docker registry Secret
+30. Troubleshooting ConfigMaps and Secrets
+
+MOST IMPORTANT PRACTICAL SECTION.
+
+List ConfigMaps
+kubectl get cm
+List Secrets
+kubectl get secrets
+Describe ConfigMap
+kubectl describe cm app-config
+Describe Secret
+kubectl describe secret db-secret
+Check Mounted Files
+kubectl exec -it <pod> -- ls /etc/config
+Check Env Variables
+kubectl exec -it <pod> -- env
+Decode Secret
+echo 'YWRtaW4xMjM=' | base64 -d
+31. Common Problems
+Secret Not Found
+
+Usually:
+
+Wrong namespace
+Typo
+Pod Crash
+
+Usually:
+
+Missing Secret
+Missing ConfigMap
+Config Not Updating
+
+Usually:
+
+Env vars require restart
+Permission Denied
+
+Usually:
+
+File permission issue
+Invalid Base64
+
+Usually:
+
+Encoding mistake
+32. Deep Hands-On Labs
+LAB 1 — Create ConfigMap
+kubectl create configmap app-config \
+--from-literal=APP_ENV=production
+
+Verify:
+
+kubectl describe cm app-config
+LAB 2 — Use ConfigMap as Env Variable
+
+Deploy Pod using:
+
+ConfigMap env variable
+
+Verify inside container.
+
+LAB 3 — Use envFrom
+
+Import entire ConfigMap.
+
+Verify:
+
+env
+LAB 4 — Mount ConfigMap as File
+
+Create nginx.conf ConfigMap.
+
+Mount inside container.
+
+Verify file exists.
+
+LAB 5 — Update ConfigMap
+
+Change ConfigMap.
+
+Observe:
+
+Mounted file updated
+Env variable unchanged
+LAB 6 — Create Secret
+kubectl create secret generic db-secret \
+--from-literal=password=admin123
+LAB 7 — Decode Secret
+kubectl get secret db-secret -o yaml
+
+Decode manually.
+
+LAB 8 — Use Secret as Env Variable
+
+Verify:
+
+env
+LAB 9 — Mount Secret as Files
+
+Observe:
+
+/etc/secret/password
+LAB 10 — Docker Registry Secret
+
+Create:
+
+imagePullSecret
+
+Test private image pull.
+
+LAB 11 — Immutable ConfigMap
+
+Create:
+
+immutable: true
+
+Try updating.
+
+Observe failure.
+
+LAB 12 — Namespace Isolation
+
+Create same Secret name in:
+
+dev
+prod
+
+Observe:
+
+Isolation behavior
+LAB 13 — Broken Secret Reference
+
+Delete Secret.
+
+Observe Pod failures.
+
+LAB 14 — TLS Secret
+
+Generate self-signed cert.
+
+Create TLS Secret.
+
+Use with Ingress.
+
+LAB 15 — Resource Troubleshooting
+
+Break:
+
+Key names
+Volume mounts
+Base64 encoding
+
+Practice debugging.
+
+33. Real Production Architecture
+
+Example:
+
+Application
+├── ConfigMap
+│   ├── app.properties
+│   ├── log level
+│   └── feature flags
+│
+└── Secret
+    ├── DB password
+    ├── API token
+    └── TLS certificate
+34. Production Best Practices
+
+VERY IMPORTANT.
+
+1. Never Store Secrets in Git
+
+Use:
+
+Vault
+Sealed Secrets
+ESO
+2. Use Secrets Only for Sensitive Data
+
+Not general config.
+
+3. Enable etcd Encryption
+
+Mandatory for production.
+
+4. Use RBAC Strictly
+
+Limit Secret access.
+
+5. Rotate Secrets Regularly
+
+Critical security practice.
+
+6. Use Mounted Files for Large Configs
+
+Better than env vars.
+
+7. Avoid Huge ConfigMaps
+
+Split logically.
+
+8. Use Immutable ConfigMaps When Possible
+
+Improves stability.
+
+35. Interview Questions
+Q1. What is ConfigMap?
+
+Stores non-sensitive configuration data.
+
+Q2. What is Secret?
+
+Stores sensitive data.
+
+Q3. Difference between ConfigMap and Secret?
+ConfigMap	Secret
+Non-sensitive	Sensitive
+Plain text	Base64 encoded
+Q4. Is Secret encrypted?
+
+Not necessarily. Usually Base64 encoded unless encryption enabled.
+
+Q5. Ways to consume ConfigMaps?
+Env vars
+Volumes
+Command args
+Q6. Ways to consume Secrets?
+Env vars
+Volumes
+Q7. Why mounted ConfigMaps preferred sometimes?
+
+Supports file-based configs.
+
+Q8. What is imagePullSecret?
+
+Secret for private registry authentication.
+
+Q9. What is immutable ConfigMap?
+
+Cannot be modified after creation.
+
+Q10. Why external secret managers used?
+
+Better security and rotation.
+
+MOST IMPORTANT THINGS TO REMEMBER
+1. ConfigMaps = non-sensitive config
+
+Secrets = sensitive config.
+
+2. Secrets are Base64 encoded
+
+NOT encrypted automatically.
+
+3. Mounted ConfigMaps update dynamically
+
+Env vars do not.
+
+4. RBAC critical for Secret security
+
+Never expose broadly.
+
+5. External secret managers dominate enterprise Kubernetes
+
+Vault and cloud secret managers widely used.
+
+Next Recommended Topic
+
+Now you should learn:
+
+Volumes, Persistent Volumes, and Storage in Kubernetes
+
+Including:
+
+emptyDir
+hostPath
+PersistentVolume
+PersistentVolumeClaim
+StorageClass
+Dynamic provisioning
+CSI drivers
+StatefulSets
+Access modes
+Reclaim policies
+Volume snapshots
+NFS storage
+Cloud block storage
+Distributed storage
+Ceph
+Longhorn
+Real enterprise storage architecture
+
+This is where Kubernetes becomes capable of handling real stateful production workloads.

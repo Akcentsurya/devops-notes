@@ -1,0 +1,682 @@
+What We Will Learn 🔥
+PART 1 — Storage Concepts
+Why storage matters
+Ephemeral containers
+Docker writable layer
+Bind mounts
+Volumes
+tmpfs mounts
+Persistent storage strategy
+Enterprise storage architecture
+PART 2 — Storage Drivers
+overlay2
+devicemapper
+btrfs
+zfs
+Copy-on-write
+Driver comparison
+Hands-on Labs 🔥
+docker volume create
+docker volume ls
+docker volume inspect
+Persistent database labs
+Bind mount labs
+Storage driver inspection
+
+1. Why Docker Storage Matters 🔥
+
+MOST IMPORTANT UNDERSTANDING.
+
+Default Container Behavior
+
+Containers are:
+
+Ephemeral
+
+What is Ephemeral?
+
+Temporary.
+
+If container deleted:
+
+Data lost ❌
+Example
+
+Run container:
+
+docker run -it ubuntu bash
+
+Create file:
+
+echo "hello" > file.txt
+
+Exit container.
+
+Delete container:
+
+docker rm containerid
+
+Run new container.
+
+File gone ❌
+
+Why This Happens?
+
+Container writable layer:
+
+Exists only while container exists.
+Real Company Problem 😭
+
+Imagine:
+
+MySQL database container deleted
+All customer data lost ❌
+
+Huge disaster.
+
+Solution
+
+Persistent storage.
+
+2. Docker Writable Layer
+
+VERY IMPORTANT.
+
+Container Filesystem Structure
+Read-only image layers
+        +
+Writable container layer
+Important Understanding
+
+Changes inside container:
+
+Stored in writable layer.
+Problem
+
+Writable layer disappears:
+
+When container removed.
+Why Writable Layer Not Good?
+
+❌ Temporary
+❌ Slow for heavy I/O
+❌ Hard to share data
+
+Real Company Usage
+
+Writable layer ONLY for:
+
+Temporary runtime data
+
+NOT for:
+
+Databases
+Logs
+Uploads
+Docker Storage Types 🔥
+Storage Type	Persistent	Use Case
+Bind Mount	Yes	Dev environments
+Volume	Yes	Production
+tmpfs	No	Memory-only storage
+3. Bind Mounts 🔥
+
+MOST COMMON FOR DEVELOPERS.
+
+What is Bind Mount?
+
+Maps:
+
+Host directory
+TO
+Container directory
+Architecture
+Host Folder
+     ↓
+Container Folder
+Example
+docker run -v /home/user/data:/app/data ubuntu
+Meaning
+
+Host:
+
+/home/user/data
+
+mapped to:
+
+/app/data
+
+inside container.
+
+Why Important?
+
+Changes synchronize immediately.
+
+Real Company Usage
+
+Used for:
+
+Local development
+Source code mounting
+Config files
+HANDS-ON LAB — Bind Mount 🔥
+Step 1 — Create Host Directory
+mkdir mydata
+Step 2 — Create File
+echo "hello from host" > mydata/test.txt
+Step 3 — Run Container
+docker run -it -v $(pwd)/mydata:/data ubuntu bash
+Step 4 — Inside Container
+cat /data/test.txt
+
+Observe:
+
+hello from host
+Step 5 — Create File Inside Container
+echo "inside container" > /data/container.txt
+
+Exit container.
+
+Step 6 — Check Host
+ls mydata
+
+Observe:
+
+container.txt
+Important Understanding 🔥
+
+Host and container share same files.
+
+Bind Mount Problems ❌
+1. Host Dependency
+
+Container depends on Host directory structure
+2. Security Risks
+
+Container may modify host files.
+
+3. Portability Issues
+
+Different servers may have Different paths.
+Real Company Usage
+
+Good for:
+✅ Development
+❌ Large-scale production
+
+4. Docker Volumes 🔥
+
+MOST IMPORTANT PRODUCTION STORAGE.
+
+What is Volume?
+
+Docker-managed persistent storage.
+
+Architecture
+Docker Volume
+      ↓
+Managed by Docker
+      ↓
+Used by Containers
+Why Volumes Better?
+
+Docker manages:
+
+Location
+Permissions
+Lifecycle
+Real Company Usage
+
+Used for:
+
+Databases
+Persistent apps
+Production workloads
+Advantages of Volumes
+
+✅ Persistent
+✅ Portable
+✅ Better performance
+✅ Safer
+✅ Easier backup
+
+Create Volume
+docker volume create myvolume
+List Volumes
+docker volume ls
+Inspect Volume
+docker volume inspect myvolume
+Observe Output
+
+Shows:
+
+Mountpoint
+Driver
+Metadata
+Use Volume in Container
+docker run -it -v myvolume:/data ubuntu bash
+Create File
+
+Inside container:
+
+echo "persistent data" > /data/file.txt
+
+Exit container.
+
+Remove Container
+docker rm containerid
+Start New Container
+docker run -it -v myvolume:/data ubuntu bash
+Verify
+cat /data/file.txt
+
+Observe:
+
+persistent data
+IMPORTANT UNDERSTANDING 🔥
+
+Container removed.
+Data still exists.
+
+Because:
+
+Volume independent of container.
+Real Company Database Example 🔥
+
+MySQL container:
+
+docker run -d \
+-v mysql_data:/var/lib/mysql \
+mysql
+Why?
+
+Database data survives even Restarts,Upgrades,Container recreation
+
+Volume Lifecycle
+Volume Created
+     ↓
+Attached to Containers
+     ↓
+Containers Removed
+     ↓
+Volume Still Exists
+Remove Volume
+docker volume rm myvolume
+Remove Unused Volumes
+docker volume prune
+Named vs Anonymous Volumes
+Named Volume
+-v myvolume:/data
+
+Reusable.
+
+Anonymous Volume
+-v /data
+
+Docker auto-generates name.
+
+Harder to manage.
+
+Best Practice
+
+Production:
+✅ Named volumes
+
+5. tmpfs Mounts 🔥
+
+Advanced storage topic.
+
+What is tmpfs?
+
+Memory-only filesystem.
+
+Data stored in RAM NOT on disk.
+
+Example
+docker run --tmpfs /app/temp ubuntu
+Why Important?
+
+Fast temporary storage.
+
+Characteristics
+Feature	tmpfs
+Persistent	No
+Speed	Very Fast
+Location	RAM
+Security	Better
+Real Company Usage
+
+Used for:
+
+Secrets
+Temporary cache
+Sensitive data
+Why More Secure?
+
+Data disappears When container stops.
+
+tmpfs Example
+docker run -it --tmpfs /cache ubuntu bash
+
+Inside:
+
+mount | grep tmpfs
+6. Persistent Storage Strategy 🔥
+
+Architect-level knowledge.
+
+Production Storage Strategy
+
+Different apps need:
+
+Different storage solutions.
+Example Architecture
+Application	Storage Type
+Database	Volumes
+Temp cache	tmpfs
+Source code	Bind mount
+Kubernetes DB	Persistent Volumes
+Enterprise Strategy
+
+Production systems use:
+
+External storage
+Network storage
+Distributed storage
+Examples
+NFS
+EBS
+EFS
+Ceph
+SAN
+Real Company Kubernetes Flow
+Container
+    ↓
+Persistent Volume Claim
+    ↓
+Persistent Volume
+    ↓
+Cloud Storage
+Best Practices 🔥
+1. Never Store Important Data in Writable Layer
+
+Because:
+❌ Data loss risk
+
+2. Use Volumes for Databases
+
+Examples:
+
+MySQL
+PostgreSQL
+MongoDB
+3. Use tmpfs for Secrets
+
+Avoid disk persistence.
+
+4. Backup Volumes Regularly
+
+Critical production requirement.
+
+5. Use Separate Volumes
+
+Avoid sharing everything.
+
+PART 2 — STORAGE DRIVERS 🔥
+######################################
+
+VERY IMPORTANT INTERNALS.
+
+What is Storage Driver?
+
+Storage driver manages:
+
+Image layers
+Writable layers
+Filesystem operations
+Why Important?
+
+Storage driver affects:
+
+Performance
+Disk usage
+Scalability
+Common Drivers
+Driver	Status
+overlay2	Modern default
+devicemapper	Older
+btrfs	Advanced
+zfs	Enterprise advanced
+11. overlay2 🔥
+
+MOST IMPORTANT DRIVER.
+
+What is overlay2?
+
+Modern Docker storage driver using:
+
+OverlayFS
+Why Popular?
+
+✅ Fast
+✅ Stable
+✅ Efficient
+✅ Lightweight
+
+Architecture
+Read-only layers
+       +
+Writable layer
+       ↓
+Merged filesystem
+Uses Copy-on-Write
+
+Files copied only:
+
+When modified.
+Real Company Usage
+
+Most Linux production servers use:
+
+overlay2
+Verify Storage Driver
+docker info
+
+Look for:
+
+Storage Driver: overlay2
+12. devicemapper
+
+Older storage driver.
+
+How It Works?
+
+Uses:
+
+Block-level storage.
+Advantages
+
+Good isolation.
+
+Disadvantages
+
+❌ Complex
+❌ Slower
+❌ Hard management
+
+Real Usage
+
+Older enterprise environments.
+
+Mostly replaced now.
+
+13. btrfs
+
+Advanced Linux filesystem.
+
+Features
+
+✅ Snapshots
+✅ Checksums
+✅ Compression
+
+Advantages
+
+Advanced filesystem features.
+
+Disadvantages
+
+❌ More complexity
+❌ Less common
+
+Real Company Usage
+
+Specialized Linux environments.
+
+14. zfs 🔥
+
+Enterprise-grade filesystem.
+
+Features
+
+✅ Data integrity
+✅ Compression
+✅ Snapshots
+✅ RAID support
+
+Why Powerful?
+
+Excellent for:
+
+Massive storage systems.
+Real Company Usage
+
+Used in:
+
+Enterprise storage
+NAS systems
+Large databases
+Storage Driver Comparison 🔥
+
+| Driver | Performance | Complexity | Usage |
+|---|---|---|
+| overlay2 | High | Low | Most common |
+| devicemapper | Medium | High | Legacy |
+| btrfs | High | Medium | Advanced |
+| zfs | Very High | High | Enterprise |
+
+HANDS-ON LABS 🔥
+LAB 1 — Create Volume
+docker volume create appdata
+LAB 2 — List Volumes
+docker volume ls
+LAB 3 — Inspect Volume
+docker volume inspect appdata
+LAB 4 — Persistent Storage
+
+Run:
+
+docker run -it -v appdata:/data ubuntu bash
+
+Inside:
+
+echo "docker persistent storage" > /data/test.txt
+
+Exit container.
+
+Delete container.
+
+Run new container with same volume.
+
+Verify file exists.
+
+LAB 5 — Bind Mount
+mkdir project
+echo "hello" > project/index.html
+
+Run:
+
+docker run -it \
+-v $(pwd)/project:/usr/share/nginx/html \
+nginx
+LAB 6 — tmpfs
+docker run -it --tmpfs /cache ubuntu bash
+
+Inside:
+
+df -h
+
+Observe:
+
+tmpfs mount.
+LAB 7 — Check Storage Driver
+docker info
+
+Observe:
+
+Storage Driver: overlay2
+REAL COMPANY SCENARIO 🔥
+E-Commerce Architecture
+Frontend Container
+      ↓
+Volume for uploads
+
+MySQL Container
+      ↓
+Persistent DB Volume
+
+Redis Container
+      ↓
+tmpfs cache
+Kubernetes Enterprise Storage
+Pod
+ ↓
+PVC
+ ↓
+StorageClass
+ ↓
+Cloud Volume
+INTERVIEW QUESTIONS 🔥
+Why are containers ephemeral?
+
+Writable layer removed when container deleted.
+
+Difference between bind mount and volume?
+
+Bind mount = Host-managed
+Volume = Docker-managed
+
+Why volumes preferred in production?
+
+Better portability, performance, and management.
+
+What is tmpfs?
+
+RAM-based temporary filesystem.
+
+What is overlay2?
+
+Modern Docker storage driver using OverlayFS.
+
+What is Copy-on-Write?
+
+File copied only when modified.
+
+Why not store DB data inside container layer?
+
+Risk of permanent data loss.
+
+MINI CHALLENGE 🔥
+
+Complete all:
+
+Create named volume
+Persist data
+Delete container
+Recover data
+Create bind mount
+Sync host + container files
+Create tmpfs mount
+Verify memory filesystem
+Inspect storage driver
+Compare volume vs bind mount behavior
+NEXT TOPICS 🚀

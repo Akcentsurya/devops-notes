@@ -1,0 +1,722 @@
+1. What is YAML?
+Definition
+
+YAML is a human-readable data serialization language.
+
+Used for:
+
+Configuration files
+Infrastructure as Code
+Kubernetes manifests
+CI/CD pipelines
+Full Form
+
+Originally:
+
+YAML Ain't Markup Language
+Why YAML Created?
+
+Before YAML:
+
+XML was popular
+Very verbose
+Hard to read
+
+Example XML:
+
+<server>
+  <name>nginx</name>
+</server>
+
+YAML became:
+
+Cleaner
+Easier
+Human friendly
+Why Kubernetes Uses YAML
+
+Kubernetes follows:
+
+Declarative model
+
+You declare:
+
+What you WANT
+
+Kubernetes ensures it.
+
+YAML is perfect for declarative configurations.
+
+Example Kubernetes YAML
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: nginx-pod
+
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+
+This says:
+
+I want a Pod running nginx
+2. YAML Basic Structure
+
+YAML is based on:
+
+Indentation
+Key-value pairs
+Key-Value Pair
+name: nginx
+Key	Value
+name	nginx
+Multiple Key-Values
+name: nginx
+version: 1.25
+port: 80
+VERY IMPORTANT RULE
+Indentation Matters
+
+YAML uses SPACES.
+
+NOT tabs.
+
+Correct
+spec:
+  containers:
+Wrong
+spec:
+        containers:
+
+or using tabs.
+
+Common Production Issue
+
+Most YAML failures happen because of:
+
+Wrong indentation
+3. YAML Data Types
+
+YAML supports:
+
+Type	Example
+String	nginx
+Integer	80
+Float	1.5
+Boolean	true
+Null	null
+List	- item
+Dictionary	key: value
+Strings
+name: nginx
+Quoted Strings
+name: "nginx web server"
+Integers
+replicas: 3
+Boolean
+enabled: true
+Null
+value: null
+4. Dictionaries (Maps)
+What is Dictionary?
+
+Collection of key-value pairs.
+
+Example
+metadata:
+  name: nginx
+  namespace: default
+Structure
+metadata
+├── name
+└── namespace
+Nested Dictionary
+spec:
+  resources:
+    limits:
+      memory: "128Mi"
+Structure
+spec
+└── resources
+    └── limits
+        └── memory
+5. Lists in YAML
+What is List?
+
+Collection of items.
+
+Represented using:
+
+-
+Example
+containers:
+- nginx
+- busybox
+- redis
+Kubernetes Example
+containers:
+- name: nginx
+  image: nginx
+
+- name: redis
+  image: redis
+Structure
+containers
+├── item 1
+└── item 2
+VERY IMPORTANT
+
+List items must align properly.
+
+Correct
+containers:
+- name: nginx
+Wrong
+containers:
+   - name: nginx
+
+if indentation inconsistent.
+
+6. YAML Hierarchy
+
+YAML creates hierarchy using indentation.
+
+Example
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+Hierarchy
+spec
+└── containers
+    └── name/image
+7. Comments in YAML
+
+Comments begin with:
+
+#
+Example
+# nginx container
+image: nginx
+Why Comments Important
+
+Production YAML files become huge.
+
+Comments help:
+
+Documentation
+Team understanding
+Maintenance
+8. Multi-Line Strings
+Problem
+
+Sometimes long text needed.
+
+Pipe Symbol
+message: |
+  This is line 1
+  This is line 2
+
+Preserves newlines.
+
+Folded Style
+message: >
+  This becomes
+  single line
+9. YAML Anchors and Aliases
+
+ADVANCED TOPIC.
+
+Why Needed?
+
+Avoid duplication.
+
+Anchor
+default: &default
+  memory: "128Mi"
+Alias
+resources:
+  <<: *default
+Used Heavily In
+Helm
+CI/CD
+Large configs
+10. YAML vs JSON
+JSON Example
+{
+  "name": "nginx"
+}
+YAML Example
+name: nginx
+Why YAML Preferred?
+YAML	JSON
+Human friendly	More strict
+Less symbols	More brackets
+Easier reading	Harder reading
+Important Fact
+
+Kubernetes internally converts YAML → JSON.
+
+11. Kubernetes YAML Structure
+
+Almost all Kubernetes YAML follows:
+
+apiVersion:
+kind:
+metadata:
+spec:
+apiVersion
+
+Defines:
+
+Kubernetes API version
+Examples
+apiVersion: v1
+apiVersion: apps/v1
+Why Important?
+
+Different resources belong to different API groups.
+
+kind
+
+Defines object type.
+
+Examples:
+
+Pod
+Deployment
+Service
+ConfigMap
+metadata
+
+Information about object.
+
+Examples:
+
+name
+labels
+annotations
+namespace
+spec
+
+Desired state/configuration.
+
+MOST IMPORTANT section.
+
+12. Metadata Deep Dive
+Name
+metadata:
+  name: nginx-pod
+
+Unique object name.
+
+Namespace
+namespace: production
+
+Logical isolation.
+
+Labels
+
+VERY IMPORTANT.
+
+What are Labels?
+
+Key-value metadata.
+
+Example
+labels:
+  app: nginx
+  env: prod
+Why Labels Exist?
+
+Used for:
+
+Selection
+Grouping
+Filtering
+Real Usage
+kubectl get pods -l app=nginx
+Annotations
+
+Similar to labels but:
+
+Non-selectable
+Large metadata
+Example
+annotations:
+  owner: devops-team
+13. Spec Deep Dive
+
+Defines:
+
+Desired state
+Example
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+Spec Changes By Resource
+Resource	Spec Meaning
+Pod	Containers
+Deployment	Replicas
+Service	Ports
+PVC	Storage
+14. Container YAML Structure
+
+Example:
+
+containers:
+- name: nginx
+  image: nginx
+
+  ports:
+  - containerPort: 80
+
+  resources:
+    limits:
+      memory: "128Mi"
+Breakdown
+Field	Meaning
+name	Container name
+image	Docker image
+ports	Exposed ports
+resources	CPU/memory rules
+15. Environment Variables
+Example
+env:
+- name: ENV
+  value: production
+Why Important?
+
+External configuration.
+
+16. Ports
+Example
+ports:
+- containerPort: 80
+Important Note
+
+This does NOT expose externally.
+
+Only documentation + internal reference.
+
+17. Commands and Arguments
+Example
+command: ["sleep"]
+args: ["3600"]
+Why Needed?
+
+Override container startup behavior.
+
+18. Resource Requests and Limits
+
+VERY IMPORTANT.
+
+Example
+resources:
+  requests:
+    memory: "64Mi"
+    cpu: "250m"
+
+  limits:
+    memory: "128Mi"
+    cpu: "500m"
+Why Important?
+Field	Purpose
+requests	Scheduling
+limits	Resource protection
+19. Probes YAML
+Liveness Probe
+livenessProbe:
+  httpGet:
+    path: /
+    port: 80
+Readiness Probe
+readinessProbe:
+  httpGet:
+    path: /
+    port: 80
+Why Critical?
+
+Production stability.
+
+20. Volume YAML
+Define Volume
+volumes:
+- name: data
+  emptyDir: {}
+Mount Volume
+volumeMounts:
+- name: data
+  mountPath: /data
+21. Full Production-Level Pod YAML
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: production-pod
+  labels:
+    app: nginx
+    env: production
+
+spec:
+  containers:
+  - name: nginx
+
+    image: nginx:latest
+
+    ports:
+    - containerPort: 80
+
+    env:
+    - name: ENV
+      value: production
+
+    resources:
+      requests:
+        memory: "64Mi"
+        cpu: "250m"
+
+      limits:
+        memory: "128Mi"
+        cpu: "500m"
+
+    livenessProbe:
+      httpGet:
+        path: /
+        port: 80
+
+    readinessProbe:
+      httpGet:
+        path: /
+        port: 80
+22. YAML Validation
+Validate Before Apply
+kubectl apply --dry-run=client -f pod.yaml
+Explain Fields
+
+VERY IMPORTANT COMMAND.
+
+kubectl explain pod
+Nested Explain
+kubectl explain pod.spec.containers
+Why This Command Powerful
+
+Built-in Kubernetes documentation.
+
+23. Common YAML Errors
+1. Wrong Indentation
+
+MOST COMMON.
+
+Wrong
+spec:
+containers:
+Correct
+spec:
+  containers:
+2. Tabs Instead of Spaces
+
+YAML hates tabs.
+
+3. Wrong List Alignment
+Wrong
+containers:
+ - name: nginx
+Correct
+containers:
+- name: nginx
+4. Invalid Types
+
+Wrong:
+
+replicas: "three"
+
+Correct:
+
+replicas: 3
+24. Production YAML Best Practices
+1. Use Labels Properly
+labels:
+  app: payment
+  env: production
+  team: backend
+2. Always Set Resources
+
+Avoid node starvation.
+
+3. Use Readiness/Liveness Probes
+
+Mandatory in production.
+
+4. Use Meaningful Names
+
+Wrong:
+
+name: test
+
+Better:
+
+name: payment-api
+5. Keep YAML Modular
+
+Separate:
+
+Deployment
+Service
+ConfigMap
+25. Deep Hands-On Labs
+LAB 1 — Create Simple Pod YAML
+
+Create:
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: nginx
+
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+
+Apply:
+
+kubectl apply -f pod.yaml
+LAB 2 — Validate YAML
+kubectl apply --dry-run=client -f pod.yaml
+LAB 3 — Break YAML Intentionally
+
+Remove indentation.
+
+Observe errors.
+
+LAB 4 — Use kubectl explain
+kubectl explain pod.spec
+LAB 5 — Add Labels
+labels:
+  app: web
+
+Then filter:
+
+kubectl get pods -l app=web
+LAB 6 — Add Environment Variables
+env:
+- name: ENV
+  value: production
+
+Exec into pod.
+
+Verify:
+
+env
+LAB 7 — Add Resource Limits
+
+Observe scheduling behavior.
+
+LAB 8 — Add Probes
+
+Break app intentionally.
+
+Observe:
+
+Restarts
+Readiness failures
+LAB 9 — Multi-Container YAML
+
+Create:
+
+nginx
+busybox
+
+Inside same Pod.
+
+LAB 10 — Volume Sharing
+
+Create shared volume.
+
+Write file from one container.
+
+Read from another.
+
+26. YAML in Real Production
+
+Used everywhere:
+
+Area	Example
+Kubernetes	Deployments
+Helm	Templates
+GitHub Actions	CI/CD
+ArgoCD	GitOps
+Docker Compose	Containers
+Ansible	Automation
+27. Interview Questions
+Q1. Why Kubernetes uses YAML?
+
+Declarative configuration management.
+
+Q2. Most common YAML issue?
+
+Indentation errors.
+
+Q3. Difference between labels and annotations?
+Labels	Annotations
+Selectable	Non-selectable
+Small metadata	Large metadata
+Q4. What is spec?
+
+Desired state definition.
+
+Q5. What does kubectl explain do?
+
+Shows Kubernetes schema documentation.
+
+Q6. Why requests and limits important?
+
+Scheduling and resource protection.
+
+28. MOST IMPORTANT THINGS TO REMEMBER
+1. YAML is indentation-sensitive
+
+Use spaces only.
+
+2. Kubernetes is declarative
+
+You declare desired state.
+
+3. spec is core section
+
+Defines workload behavior.
+
+4. Labels are extremely important
+
+Used everywhere in Kubernetes.
+
+5. Learn to read YAML visually
+
+Hierarchy understanding is critical.
+
+Next Recommended Topic
+
+Now you should learn:
+
+Deployments and ReplicaSets
+
+Including:
+
+Scaling
+Rolling updates
+Rollbacks
+Self-healing
+ReplicaSet internals
+Deployment strategies
+Zero downtime deployments
+Canary deployments
+Blue/Green deployments
+Production rollout patterns
+Advanced deployment troubleshooting
+
+This is where Kubernetes starts behaving like a real production orchestration platform.

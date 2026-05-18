@@ -1,0 +1,679 @@
+Dockerfile Mastery — Complete Deep Dive 🚀
+
+Today we will master one of the MOST IMPORTANT Docker topics:
+
+Dockerfile
+
+This is where real container engineering starts.
+
+If you understand Dockerfiles deeply:
+
+You can build production-ready containers
+Create enterprise images
+Optimize CI/CD
+Reduce vulnerabilities
+Improve deployment speed
+What We Will Learn 🔥
+Core Topics
+What is Dockerfile?
+Why Dockerfile?
+How Docker build works
+Every Dockerfile instruction
+Layer creation
+Build cache
+Multi-stage builds
+Security best practices
+Layer optimization
+Real company standards
+Hands-on Projects 🔥
+
+We will build:
+
+Node.js image
+Python image
+Java image
+Nginx image
+
+1. What is Dockerfile?
+Definition
+
+A Dockerfile is:
+
+A text file which contains set of instructions to build Docker images.
+
+Child-Level Understanding 🧠
+
+Think:
+
+Dockerfile = Recipe
+
+Image = Final cooked food
+
+Example
+FROM ubuntu
+RUN apt update
+RUN apt install nginx -y
+
+This recipe builds:
+
+Ubuntu image with nginx installed.
+Why Dockerfile Important?
+
+Without Dockerfile:
+
+Manual container setup needed.
+
+With Dockerfile:
+
+Everything automated.
+Real Company Usage
+
+Dockerfiles used in:
+
+CI/CD pipelines
+Kubernetes deployments
+Cloud-native applications
+Microservices
+Docker Build Process 🔥
+
+When you run:
+
+docker build -t myapp .
+
+Docker:
+
+Reads Dockerfile
+Executes instructions
+Creates layers
+Builds image
+
+Internal Architecture
+Dockerfile
+    ↓
+Docker Build Engine
+    ↓
+Layers Created
+    ↓
+Docker Image
+Important Rule 🔥
+
+Every instruction usually creates One image layer.
+
+2. FROM Instruction
+
+MOST IMPORTANT INSTRUCTION.
+
+What is FROM?
+
+Defines:
+
+Base image.
+Example
+FROM ubuntu
+Why Important?
+
+Every image starts from Another image.
+
+Examples
+FROM python:3.12
+FROM node:20
+FROM nginx:latest
+Real Company Usage
+
+Companies create:
+
+Golden base images.
+
+Example:
+
+FROM company-secure-base:v1
+Best Practice
+
+Always use:
+
+Fixed versions
+
+Avoid:
+
+FROM ubuntu:latest
+
+Prefer:
+
+FROM ubuntu:22.04
+
+3. RUN Instruction
+
+Executes commands during image build.
+
+Example
+RUN apt update
+Multiple RUN Example
+RUN apt update
+RUN apt install nginx -y
+Problem ❌
+
+Creates:
+
+Multiple layers.
+Better Practice ✅
+RUN apt update && \
+    apt install -y nginx
+Why?
+
+Fewer layers:
+
+Smaller image
+Faster builds
+Real Company Usage
+
+Used to:
+
+Install packages
+Configure applications
+Create directories
+
+4. CMD Instruction
+
+VERY IMPORTANT.
+
+What is CMD?
+
+Defines:
+
+Default command when container starts.
+Example
+CMD ["nginx", "-g", "daemon off;"]
+Important Behavior
+
+CMD can be overridden.
+
+Example
+
+Dockerfile:
+
+CMD ["echo", "hello"]
+
+Run:
+
+docker run image_name echo "bye"
+
+Output:
+
+bye
+
+Real Company Usage
+
+Used to:
+
+Start application
+Launch web server
+Run APIs
+
+5. ENTRYPOINT
+
+Advanced important topic 🔥
+
+What is ENTRYPOINT?
+
+Defines fixed executable.
+
+Example
+ENTRYPOINT ["python3"]
+Difference: CMD vs ENTRYPOINT
+CMD	ENTRYPOINT
+Easily overridden	Fixed
+Default arguments	Main executable
+Combined Example
+ENTRYPOINT ["python3"]
+CMD ["app.py"]
+
+Runs:
+
+python3 app.py
+
+Real Company Usage
+
+ENTRYPOINT commonly used for:
+
+Standard startup behavior
+Wrapper scripts
+
+6. COPY Instruction
+Definition
+
+Copies files from host → image.
+
+Example
+COPY app.py /app/
+Why Important?
+
+Application code must enter image.
+
+Real Company Usage
+
+Used to copy:
+
+Source code
+Config files
+Scripts
+
+7. ADD Instruction
+
+Similar to COPY but extra features.
+
+Example
+ADD app.tar.gz /app/
+
+Automatically extracts tar files.
+
+Best Practice
+
+Prefer:
+
+COPY
+
+Use ADD only when needed.
+
+Why?
+
+COPY is:
+
+Predictable
+Simpler
+More secure
+8. ENV Instruction
+Definition
+
+Sets environment variables.
+
+Example
+ENV APP_ENV=production
+Access Variable
+
+Inside container:
+
+echo $APP_ENV
+Real Company Usage
+
+Used for:
+
+App configs
+API endpoints
+Runtime behavior
+9. ARG Instruction
+Definition
+
+Build-time variable.
+
+Example
+ARG VERSION=1.0
+Difference: ARG vs ENV
+ARG	ENV
+Build-time	Runtime
+Not available after build	Available inside container
+Example Build
+docker build --build-arg VERSION=2.0 .
+10. LABEL Instruction
+Definition
+
+Adds metadata to image.
+
+Example
+LABEL maintainer="devops@company.com"
+Real Company Usage
+
+Used for:
+
+Ownership
+Version info
+Documentation
+11. EXPOSE Instruction
+Definition
+
+Documents container port.
+
+Example
+EXPOSE 80
+Important
+
+EXPOSE does NOT publish port.
+
+Actual publish:
+
+docker run -p 8080:80 nginx
+Real Company Usage
+
+Documents service ports.
+
+12. WORKDIR
+Definition
+
+Sets working directory.
+
+Example
+WORKDIR /app
+Why Important?
+
+Subsequent commands execute inside:
+
+/app
+Better Than
+RUN cd /app
+13. USER Instruction
+
+SECURITY CRITICAL 🔥
+
+What is USER?
+
+Defines container user.
+
+Example
+USER appuser
+Why Important?
+
+Running as root:
+❌ Dangerous
+
+Real Company Best Practice
+
+Never run apps as:
+
+root
+14. HEALTHCHECK
+
+Production-critical topic 🔥
+
+What is HEALTHCHECK?
+
+Checks container health.
+
+Example
+HEALTHCHECK CMD curl --fail http://localhost || exit 1
+Why Important?
+
+Container may be:
+
+Running
+BUT
+Application crashed internally.
+Real Company Usage
+
+Kubernetes uses health checks heavily.
+
+15. VOLUME
+Definition
+
+Creates mount point for persistent data.
+
+Example
+VOLUME /data
+Why Important?
+
+Container deletion should NOT delete:
+
+Database data
+Uploads
+Real Company Usage
+
+Used for:
+
+MySQL
+PostgreSQL
+Persistent storage
+
+6. STOPSIGNAL
+Definition
+
+Defines signal for graceful shutdown.
+
+Example
+STOPSIGNAL SIGTERM
+Why Important?
+
+Allows:
+
+Clean shutdown
+Data flushing
+17. SHELL Instruction
+
+Changes default shell.
+
+Example
+SHELL ["/bin/bash", "-c"]
+Why Important?
+
+Needed for advanced scripting.
+
+MULTI-STAGE BUILDS 🔥
+
+Architect-level topic.
+
+Problem Without Multi-stage
+
+Build tools remain in final image.
+
+Result:
+
+Huge image.
+Solution
+
+Use separate stages.
+
+Example
+FROM node:20 AS build
+
+WORKDIR /app
+COPY . .
+RUN npm install
+RUN npm run build
+
+FROM nginx:latest
+
+COPY --from=build /app/dist /usr/share/nginx/html
+Benefits
+
+✅ Smaller image
+✅ Better security
+✅ Faster deployment
+
+BUILD CACHE OPTIMIZATION 🔥
+
+VERY IMPORTANT.
+
+Bad Dockerfile ❌
+COPY . .
+RUN npm install
+
+If any file changes:
+
+npm install reruns.
+
+Slow builds ❌
+
+Better Dockerfile ✅
+COPY package.json .
+RUN npm install
+
+COPY . .
+Why?
+
+Dependency layer cached.
+
+SECURE DOCKERFILES 🔥
+
+Production critical.
+
+Best Practices
+1. Use Minimal Images
+
+Prefer:
+
+alpine
+distroless
+2. Avoid Root User
+
+Use:
+
+USER appuser
+3. Pin Versions
+
+Avoid:
+
+FROM node:latest
+
+Use:
+
+FROM node:20.11.1
+4. Remove Unnecessary Packages
+
+Smaller attack surface.
+
+5. Scan Images
+
+Tools:
+
+Trivy
+Snyk
+Clair
+NODE.JS PROJECT 🔥
+Project Structure
+node-app/
+ ├── app.js
+ ├── package.json
+ └── Dockerfile
+app.js
+const http = require('http');
+
+http.createServer((req,res)=>{
+  res.end("Node App Running");
+}).listen(3000);
+Dockerfile
+FROM node:20
+
+WORKDIR /app
+
+COPY package.json .
+
+RUN npm install
+
+COPY . .
+
+EXPOSE 3000
+
+CMD ["node", "app.js"]
+Build Image
+docker build -t node-app .
+Run Container
+docker run -p 3000:3000 node-app
+PYTHON PROJECT 🔥
+app.py
+from flask import Flask
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return "Python App Running"
+
+app.run(host='0.0.0.0', port=5000)
+requirements.txt
+flask
+Dockerfile
+FROM python:3.12
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
+Build
+docker build -t python-app .
+Run
+docker run -p 5000:5000 python-app
+JAVA PROJECT 🔥
+Dockerfile
+FROM openjdk:17
+
+WORKDIR /app
+
+COPY app.jar .
+
+EXPOSE 8080
+
+CMD ["java", "-jar", "app.jar"]
+Build
+docker build -t java-app .
+Run
+docker run -p 8080:8080 java-app
+NGINX PROJECT 🔥
+index.html
+<h1>Hello from Nginx Container</h1>
+Dockerfile
+FROM nginx:latest
+
+COPY index.html /usr/share/nginx/html
+
+EXPOSE 80
+Build
+docker build -t nginx-custom .
+Run
+docker run -p 8080:80 nginx-custom
+REAL COMPANY WORKFLOW 🔥
+Developer
+   ↓
+Git Push
+   ↓
+CI/CD Pipeline
+   ↓
+Docker Build
+   ↓
+Image Scan
+   ↓
+Registry Push
+   ↓
+Kubernetes Deploy
+INTERVIEW QUESTIONS 🔥
+What is Dockerfile?
+
+Text file containing instructions to build Docker images.
+
+Difference between CMD and ENTRYPOINT?
+
+CMD = Default command
+ENTRYPOINT = Fixed executable
+
+Difference between COPY and ADD?
+
+ADD has extra features like tar extraction.
+
+Why multi-stage builds important?
+
+Reduce image size and improve security.
+
+Why avoid root user?
+
+Security best practice.
+
+Why layer optimization important?
+
+Smaller images and faster builds.
+
+MINI CHALLENGE 🔥
+
+Complete ALL:
+
+Build Node.js image
+Build Python image
+Build Java image
+Build Nginx image
+Add HEALTHCHECK
+Add non-root USER
+Optimize layers
+Use multi-stage build
+Compare image sizes
+Inspect image history

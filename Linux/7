@@ -1,0 +1,677 @@
+. SERVICES & systemd IN LINUX — COMPLETE DEEP DIVE
+
+This is one of the MOST IMPORTANT Linux administration topics.
+
+If processes are:
+
+running programs
+
+then services are:
+
+managed background applications
+
+Almost ALL production systems depend on services.
+
+Examples:
+
+SSH
+NGINX
+Docker
+Jenkins
+MySQL
+Kubernetes
+Apache
+Redis
+
+All run as:
+
+services
+
+And most modern Linux systems use:
+
+systemd
+
+to manage them.
+
+WHY SERVICES IMPORTANT?
+
+Without services:
+
+no web servers
+no databases
+no Docker
+no SSH
+no Kubernetes
+
+Services are core building blocks of Linux servers.
+
+REAL DEVOPS USAGE
+
+DevOps engineers constantly:
+
+start services
+stop services
+restart services
+debug failed services
+automate startup
+analyze logs
+create custom services
+PHASE 1 — WHAT IS A SERVICE?
+DEFINITION
+
+A service is:
+
+a background process managed by the system
+
+Usually starts automatically.
+
+CHARACTERISTICS
+
+Services:
+
+run in background
+survive terminal close
+auto-start on boot
+managed centrally
+SERVICE VS NORMAL PROCESS
+Normal Process	Service
+user started	system managed
+terminal dependent	background
+temporary	persistent
+manual control	automated
+EXAMPLES
+Service	Purpose
+sshd	SSH access
+nginx	web server
+docker	containers
+mysql	database
+cron	scheduler
+PHASE 2 — WHAT IS systemd?
+DEFINITION
+
+systemd is:
+
+Linux system and service manager
+
+Modern replacement for older init systems.
+
+BEFORE systemd
+
+Older systems used:
+
+SysVinit
+Upstart
+WHY systemd CREATED?
+
+To solve:
+
+slow boot
+poor dependency handling
+difficult service management
+WHAT systemd DOES
+
+systemd manages:
+
+services
+boot process
+logging
+mounts
+devices
+timers
+networking
+IMPORTANT CONCEPT
+
+systemd is:
+
+PID 1
+
+Most important process.
+
+CHECK PID 1
+ps -p 1
+
+Output usually:
+
+systemd
+PHASE 3 — systemctl COMMAND
+WHAT IS systemctl?
+
+Primary command for managing services.
+
+MOST IMPORTANT COMMAND.
+
+BASIC SYNTAX
+systemctl [action] [service]
+CHECK SERVICE STATUS
+systemctl status ssh
+OUTPUT CONTAINS
+active/inactive
+PID
+logs
+uptime
+errors
+START SERVICE
+sudo systemctl start nginx
+STOP SERVICE
+sudo systemctl stop nginx
+RESTART SERVICE
+sudo systemctl restart nginx
+RELOAD SERVICE
+sudo systemctl reload nginx
+DIFFERENCE:
+restart vs reload
+Restart	Reload
+full restart	config reload only
+downtime possible	minimal interruption
+ENABLE SERVICE
+
+Start automatically during boot.
+
+sudo systemctl enable nginx
+DISABLE SERVICE
+sudo systemctl disable nginx
+CHECK ENABLED
+systemctl is-enabled nginx
+CHECK ACTIVE
+systemctl is-active nginx
+LIST SERVICES
+systemctl list-units --type=service
+LIST FAILED SERVICES
+systemctl --failed
+LAB — BASIC SERVICE MANAGEMENT
+
+Install nginx:
+
+sudo apt install nginx
+
+Check status:
+
+systemctl status nginx
+
+Stop:
+
+sudo systemctl stop nginx
+
+Start:
+
+sudo systemctl start nginx
+
+Restart:
+
+sudo systemctl restart nginx
+
+Enable:
+
+sudo systemctl enable nginx
+PHASE 4 — SERVICE STATES
+ACTIVE STATES
+State	Meaning
+active	running
+inactive	stopped
+failed	crashed/error
+activating	starting
+deactivating	stopping
+SUB STATES
+
+Examples:
+
+running
+exited
+dead
+CHECK STATUS
+systemctl status nginx
+WHY IMPORTANT?
+
+Troubleshooting production systems.
+
+PHASE 5 — UNIT FILES
+WHAT IS UNIT?
+
+systemd uses:
+
+units
+
+to manage resources.
+
+TYPES OF UNITS
+Unit	Purpose
+.service	service
+.socket	socket
+.target	grouping
+.mount	filesystem
+.timer	scheduler
+MOST IMPORTANT
+.service
+LOCATION OF UNIT FILES
+Path	Purpose
+/usr/lib/systemd/system	package services
+/etc/systemd/system	custom services
+EXAMPLE
+/usr/lib/systemd/system/nginx.service
+VIEW UNIT FILE
+cat /usr/lib/systemd/system/nginx.service
+PHASE 6 — SERVICE UNIT FILE STRUCTURE
+EXAMPLE UNIT FILE
+[Unit]
+Description=My App
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /app/app.py
+Restart=always
+User=appuser
+
+[Install]
+WantedBy=multi-user.target
+SECTIONS
+Section	Purpose
+[Unit]	metadata/dependencies
+[Service]	execution config
+[Install]	boot behavior
+IMPORTANT DIRECTIVES
+Description
+
+Human readable name.
+
+Description=My Service
+ExecStart
+
+Command to execute.
+
+ExecStart=/app/start.sh
+User
+
+Run as specific user.
+
+User=nginx
+Restart
+
+Restart policy.
+
+Restart=always
+After
+
+Dependency order.
+
+After=network.target
+WantedBy
+
+Boot target.
+
+WantedBy=multi-user.target
+PHASE 7 — CREATE CUSTOM SERVICE
+WHY CUSTOM SERVICES?
+
+Run:
+
+Python apps
+Node.js apps
+Java apps
+automation scripts
+
+as managed services.
+
+STEP 1 — CREATE SCRIPT
+nano /home/user/test.sh
+
+Add:
+
+#!/bin/bash
+
+while true
+do
+   echo "Running"
+   sleep 10
+done
+
+Make executable:
+
+chmod +x /home/user/test.sh
+STEP 2 — CREATE SERVICE FILE
+sudo nano /etc/systemd/system/test.service
+ADD
+[Unit]
+Description=Test Service
+
+[Service]
+ExecStart=/home/user/test.sh
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+STEP 3 — RELOAD systemd
+sudo systemctl daemon-reload
+WHY daemon-reload?
+
+systemd reloads unit files.
+
+STEP 4 — START SERVICE
+sudo systemctl start test
+STEP 5 — ENABLE
+sudo systemctl enable test
+STEP 6 — CHECK STATUS
+systemctl status test
+LAB — CREATE CUSTOM SERVICE
+
+Create:
+
+custom bash loop service
+auto restart enabled
+boot enabled
+PHASE 8 — JOURNALD LOGGING
+WHAT IS journald?
+
+systemd logging system.
+
+COMMAND
+journalctl
+VIEW ALL LOGS
+journalctl
+SERVICE LOGS
+journalctl -u nginx
+LIVE LOGS
+journalctl -f
+SINCE TODAY
+journalctl --since today
+BOOT LOGS
+journalctl -b
+ERRORS ONLY
+journalctl -p err
+WHY IMPORTANT?
+
+Production debugging.
+
+REAL DEVOPS USAGE
+
+Debug:
+
+failed containers
+crashed services
+boot failures
+application startup
+LAB — JOURNALCTL
+journalctl -u ssh
+
+Follow logs:
+
+journalctl -f
+
+Restart service and observe logs.
+
+PHASE 9 — TARGETS IN systemd
+WHAT IS TARGET?
+
+Group of units.
+
+Similar to:
+
+runlevels
+COMMON TARGETS
+Target	Purpose
+multi-user.target	server mode
+graphical.target	GUI
+rescue.target	recovery
+CHECK DEFAULT TARGET
+systemctl get-default
+CHANGE TARGET
+sudo systemctl set-default multi-user.target
+SWITCH TARGET
+sudo systemctl isolate rescue.target
+PHASE 10 — DEPENDENCIES
+WHY DEPENDENCIES IMPORTANT?
+
+Some services require others.
+
+Example:
+
+web app requires network
+database before application
+AFTER DIRECTIVE
+After=network.target
+REQUIRES DIRECTIVE
+Requires=mysql.service
+PHASE 11 — TIMER UNITS
+WHAT IS TIMER?
+
+systemd replacement for cron.
+
+WHY TIMERS?
+
+Better:
+
+logging
+dependency handling
+monitoring
+TIMER FILE
+
+Example:
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+PHASE 12 — RESOURCE LIMITS
+LIMIT CPU/MEMORY
+
+Example:
+
+MemoryMax=500M
+CPUQuota=50%
+WHY IMPORTANT?
+
+Prevent service resource abuse.
+
+PHASE 13 — TROUBLESHOOTING SERVICES
+MOST COMMON ISSUES
+Problem	Cause
+failed service	bad config
+permission denied	wrong user
+restart loop	crashing app
+dependency issue	startup order
+DEBUG FLOW
+STEP 1
+
+Check status:
+
+systemctl status service
+STEP 2
+
+Check logs:
+
+journalctl -u service
+STEP 3
+
+Check config syntax.
+
+STEP 4
+
+Test manually.
+
+REAL EXAMPLE — NGINX FAILURE
+
+Check:
+
+nginx -t
+
+Then:
+
+systemctl restart nginx
+PHASE 14 — SERVICE SECURITY
+RUN AS NON-ROOT
+
+Avoid:
+
+root
+
+Use:
+
+User=appuser
+FILE PERMISSIONS
+
+Protect:
+
+configs
+secrets
+certificates
+RESTART POLICIES
+Restart=on-failure
+PHASE 15 — BOOT PROCESS
+LINUX BOOT FLOW
+BIOS/UEFI
+→ Bootloader
+→ Kernel
+→ systemd
+→ Services
+→ Login
+systemd ROLE
+
+Starts:
+
+networking
+logging
+ssh
+containers
+applications
+PHASE 16 — IMPORTANT COMMANDS
+RELOAD CONFIG
+systemctl daemon-reload
+REEXEC systemd
+systemctl daemon-reexec
+MASK SERVICE
+
+Prevent service start completely.
+
+sudo systemctl mask nginx
+UNMASK
+sudo systemctl unmask nginx
+SHOW UNIT FILE
+systemctl cat nginx
+SHOW DEPENDENCIES
+systemctl list-dependencies nginx
+PHASE 17 — REAL DEVOPS SCENARIOS
+SCENARIO 1 — APPLICATION AUTO-RESTART
+
+Use:
+
+Restart=always
+SCENARIO 2 — NODE.JS APP AS SERVICE
+
+Create custom unit.
+
+SCENARIO 3 — DOCKER SERVICE DOWN
+
+Check:
+
+systemctl status docker
+journalctl -u docker
+SCENARIO 4 — SERVER NOT BOOTING
+
+Use:
+
+journalctl -b
+SCENARIO 5 — MEMORY LIMITING
+
+Use:
+
+MemoryMax=1G
+PHASE 18 — ADVANCED LABS
+LAB 1 — CUSTOM PYTHON SERVICE
+
+Create Python infinite loop app.
+Run using systemd.
+
+Requirements:
+
+auto restart
+custom user
+boot enabled
+LAB 2 — SERVICE FAILURE DEBUGGING
+
+Break nginx config intentionally.
+
+Observe:
+
+systemctl status nginx
+journalctl -u nginx
+
+Fix config.
+
+LAB 3 — AUTO-RESTART TEST
+
+Create crashing script:
+
+exit 1
+
+Use:
+
+Restart=always
+
+Observe restart loop.
+
+LAB 4 — BOOT TARGETS
+
+Switch:
+
+multi-user.target
+
+Observe difference.
+
+LAB 5 — SERVICE DEPENDENCIES
+
+Create service dependent on network.
+
+LAB 6 — LOG ANALYSIS
+
+Use:
+
+journalctl
+
+Analyze:
+
+boot logs
+SSH logs
+Docker logs
+PHASE 19 — INTERVIEW QUESTIONS
+Q1 — What is systemd?
+Q2 — What is PID 1?
+Q3 — Difference between service and process?
+Q4 — Difference between restart and reload?
+Q5 — What is journald?
+Q6 — Explain unit files.
+Q7 — What is daemon-reload?
+Q8 — Difference between enable and start?
+Q9 — What is target in systemd?
+Q10 — Explain Linux boot process.
+PHASE 20 — MOST IMPORTANT REAL COMMANDS
+DAILY COMMANDS
+systemctl status nginx
+systemctl restart nginx
+journalctl -u nginx
+systemctl enable docker
+systemctl --failed
+FINAL REALITY
+
+Services & systemd are:
+
+core Linux administration
+mandatory for DevOps
+critical for cloud infrastructure
+required for Docker/Kubernetes
+essential for production troubleshooting
+
+If you deeply master:
+
+systemctl
+unit files
+journald
+service debugging
+dependencies
+boot targets
+custom services
+
+you become MUCH stronger:
+
+Linux Administrator
+DevOps Engineer
+SRE
+Platform Engineer
+Cloud Engineer

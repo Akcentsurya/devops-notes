@@ -1,0 +1,796 @@
+7. SHELL SCRIPTING IN LINUX — COMPLETE DEEP DIVE
+
+Shell scripting is one of the MOST IMPORTANT Linux skills.
+
+If Linux commands are:
+
+tools
+
+then shell scripting is:
+
+automation
+
+Shell scripting allows Linux engineers to:
+
+automate tasks
+deploy applications
+monitor servers
+manage backups
+process logs
+control infrastructure
+automate DevOps pipelines
+
+Almost every DevOps engineer uses shell scripting daily.
+
+WHAT IS SHELL?
+DEFINITION
+
+Shell is:
+
+command interpreter
+
+It acts between:
+
+user
+Linux kernel
+FLOW
+User → Shell → Kernel → Hardware
+TYPES OF SHELLS
+Shell	Description
+sh	Bourne shell
+bash	Bourne Again Shell
+zsh	Z shell
+ksh	Korn shell
+fish	Friendly shell
+MOST COMMON
+bash
+CHECK CURRENT SHELL
+echo $SHELL
+WHAT IS SHELL SCRIPT?
+
+A file containing Linux commands.
+
+Instead of running:
+
+command1
+command2
+command3
+
+manually,
+
+you save them in:
+
+script.sh
+
+and execute once.
+
+WHY SHELL SCRIPTING IMPORTANT?
+
+Automation.
+
+Without scripting:
+
+repetitive work
+manual deployments
+human mistakes
+slow operations
+
+With scripting:
+
+automation
+repeatability
+consistency
+scalability
+REAL DEVOPS USAGE
+
+Shell scripts used in:
+
+CI/CD pipelines
+Docker entrypoints
+Kubernetes jobs
+server automation
+monitoring
+backups
+deployment automation
+PHASE 1 — FIRST SHELL SCRIPT
+CREATE SCRIPT
+nano hello.sh
+
+Add:
+
+#!/bin/bash
+
+echo "Hello Linux"
+WHAT IS SHEBANG?
+#!/bin/bash
+
+Tells Linux:
+
+which interpreter to use
+MAKE EXECUTABLE
+chmod +x hello.sh
+RUN SCRIPT
+./hello.sh
+OUTPUT
+Hello Linux
+LAB — FIRST SCRIPT
+
+Create:
+
+hello.sh
+
+Add:
+
+3 echo statements
+current date
+username
+
+Hint:
+
+date
+whoami
+PHASE 2 — VARIABLES
+WHAT IS VARIABLE?
+
+Stores data.
+
+WHY VARIABLES IMPORTANT?
+
+Dynamic scripts.
+
+Without variables:
+
+hardcoded values
+inflexible automation
+CREATE VARIABLE
+name="surya"
+ACCESS VARIABLE
+echo $name
+IMPORTANT RULE
+
+NO spaces:
+
+name="surya"
+
+WRONG:
+
+name = "surya"
+SYSTEM VARIABLES
+
+Examples:
+
+$HOME
+$USER
+$PATH
+$PWD
+LAB — VARIABLES
+
+Create:
+
+vars.sh
+
+Add:
+
+#!/bin/bash
+
+name="surya"
+city="hyderabad"
+
+echo $name
+echo $city
+echo $HOME
+PHASE 3 — USER INPUT
+read COMMAND
+
+Takes input from user.
+
+EXAMPLE
+read name
+COMPLETE SCRIPT
+#!/bin/bash
+
+echo "Enter name:"
+read name
+
+echo "Welcome $name"
+LAB — USER INPUT
+
+Create script asking:
+
+username
+age
+city
+
+Display formatted output.
+
+PHASE 4 — COMMAND SUBSTITUTION
+WHAT IS IT?
+
+Store command output into variable.
+
+OLD STYLE
+today=`date`
+MODERN STYLE
+today=$(date)
+
+Preferred.
+
+EXAMPLE
+current_user=$(whoami)
+
+echo $current_user
+LAB
+
+Create script displaying:
+
+current user
+hostname
+uptime
+current directory
+PHASE 5 — CONDITIONALS (if)
+WHY CONDITIONALS IMPORTANT?
+
+Decision making.
+
+Automation depends on conditions.
+
+BASIC SYNTAX
+if [ condition ]
+then
+   commands
+fi
+EXAMPLE
+#!/bin/bash
+
+num=10
+
+if [ $num -gt 5 ]
+then
+   echo "Greater"
+fi
+COMPARISON OPERATORS
+Operator	Meaning
+-eq	equal
+-ne	not equal
+-gt	greater
+-lt	less
+-ge	greater/equal
+-le	less/equal
+STRING COMPARISON
+if [ "$name" = "surya" ]
+FILE CONDITIONS
+Condition	Meaning
+-f	file exists
+-d	directory exists
+-x	executable
+-r	readable
+-w	writable
+EXAMPLE
+if [ -f test.txt ]
+then
+   echo "File exists"
+fi
+LAB — CONDITIONALS
+
+Create script:
+
+ask filename
+check file exists
+print message
+PHASE 6 — if-else
+SYNTAX
+if [ condition ]
+then
+   commands
+else
+   commands
+fi
+EXAMPLE
+#!/bin/bash
+
+read num
+
+if [ $num -gt 0 ]
+then
+   echo "Positive"
+else
+   echo "Negative"
+fi
+LAB
+
+Create login validator:
+
+ask username
+compare expected value
+show access granted/denied
+PHASE 7 — elif
+MULTIPLE CONDITIONS
+if [ condition ]
+then
+   commands
+
+elif [ condition ]
+then
+   commands
+
+else
+   commands
+fi
+EXAMPLE
+marks=75
+
+if [ $marks -ge 90 ]
+then
+   echo "A"
+
+elif [ $marks -ge 70 ]
+then
+   echo "B"
+
+else
+   echo "C"
+fi
+LAB
+
+Create grading system.
+
+PHASE 8 — LOOPS
+WHY LOOPS IMPORTANT?
+
+Automation of repetitive tasks.
+
+VERY IMPORTANT.
+
+TYPES
+Loop	Purpose
+for	iterate items
+while	repeat while condition
+until	repeat until condition
+FOR LOOP
+EXAMPLE
+for i in 1 2 3 4 5
+do
+   echo $i
+done
+RANGE LOOP
+for i in {1..10}
+do
+   echo $i
+done
+REAL USAGE
+
+Loop through:
+
+servers
+files
+containers
+logs
+LAB — FOR LOOP
+
+Create:
+
+for i in {1..100}
+do
+   echo "Hello $i"
+done
+WHILE LOOP
+EXAMPLE
+count=1
+
+while [ $count -le 5 ]
+do
+   echo $count
+   count=$((count+1))
+done
+LAB — WHILE LOOP
+
+Create countdown script.
+
+PHASE 9 — CASE STATEMENTS
+WHAT IS case?
+
+Cleaner multiple conditions.
+
+EXAMPLE
+case $1 in
+
+start)
+   echo "Starting"
+   ;;
+
+stop)
+   echo "Stopping"
+   ;;
+
+restart)
+   echo "Restarting"
+   ;;
+
+*)
+   echo "Invalid"
+   ;;
+esac
+REAL DEVOPS USAGE
+
+Service management scripts.
+
+LAB
+
+Create menu-driven script:
+
+start
+stop
+restart
+PHASE 10 — FUNCTIONS
+WHY FUNCTIONS IMPORTANT?
+
+Reusable code.
+
+CREATE FUNCTION
+greet() {
+   echo "Hello"
+}
+CALL FUNCTION
+greet
+PARAMETERS
+add() {
+   echo $(($1+$2))
+}
+
+add 5 3
+LAB — FUNCTIONS
+
+Create:
+
+add function
+multiply function
+greeting function
+PHASE 11 — SCRIPT ARGUMENTS
+POSITIONAL PARAMETERS
+Variable	Meaning
+$1	first argument
+$2	second
+$#	total arguments
+$@	all arguments
+EXAMPLE
+#!/bin/bash
+
+echo $1
+echo $2
+
+Run:
+
+./test.sh hello linux
+LAB
+
+Create calculator script:
+
+./calc.sh 5 10
+
+Output:
+
+15
+PHASE 12 — EXIT STATUS
+WHAT IS EXIT STATUS?
+
+Every command returns code.
+
+Code	Meaning
+0	success
+non-zero	failure
+CHECK STATUS
+echo $?
+WHY IMPORTANT?
+
+Automation decisions.
+
+EXAMPLE
+mkdir test
+
+if [ $? -eq 0 ]
+then
+   echo "Success"
+fi
+LAB
+
+Create script checking command success.
+
+PHASE 13 — LOGICAL OPERATORS
+AND
+&&
+
+Run second if first succeeds.
+
+OR
+||
+
+Run second if first fails.
+
+EXAMPLES
+mkdir demo && cd demo
+cd fake || echo "Failed"
+LAB
+
+Create:
+
+directory creation validation
+backup validation
+PHASE 14 — ARITHMETIC OPERATIONS
+EXAMPLE
+a=10
+b=5
+
+sum=$((a+b))
+
+echo $sum
+OPERATIONS
+Symbol	Meaning
++	add
+-	subtract
+*	multiply
+/	divide
+%	modulus
+LAB
+
+Create calculator script.
+
+PHASE 15 — FILE PROCESSING
+READ FILE LINE BY LINE
+while read line
+do
+   echo $line
+done < file.txt
+REAL DEVOPS USAGE
+
+Read:
+
+server lists
+configs
+deployment targets
+LAB
+
+Create:
+
+servers.txt
+
+Loop through and print servers.
+
+PHASE 16 — DEBUGGING SCRIPTS
+DEBUG MODE
+bash -x script.sh
+WHY IMPORTANT?
+
+Shows execution flow.
+
+STRICT MODE
+
+VERY IMPORTANT.
+
+set -e
+set -u
+set -o pipefail
+EXPLANATION
+Option	Meaning
+set -e	exit on error
+set -u	undefined variable error
+pipefail	fail pipeline correctly
+LAB — DEBUGGING
+
+Create buggy script.
+Run:
+
+bash -x script.sh
+PHASE 17 — IMPORTANT SHELL COMMANDS
+basename
+basename /home/test/file.txt
+
+Output:
+
+file.txt
+dirname
+dirname /home/test/file.txt
+seq
+seq 1 10
+sleep
+sleep 5
+watch
+watch date
+PHASE 18 — SCHEDULING (CRON)
+WHAT IS CRON?
+
+Task scheduler.
+
+Runs scripts automatically.
+
+VERY IMPORTANT.
+
+CRONTAB
+
+Edit:
+
+crontab -e
+FORMAT
+* * * * * command
+Field	Meaning
+1	minute
+2	hour
+3	day
+4	month
+5	weekday
+EXAMPLE
+
+Run every minute:
+
+* * * * * /home/user/backup.sh
+REAL DEVOPS USAGE
+
+Automate:
+
+backups
+cleanup
+monitoring
+reports
+LAB — CRON
+
+Create:
+
+date >> time.log
+
+Schedule every minute.
+
+PHASE 19 — ADVANCED SHELL SCRIPTING
+ARRAYS
+arr=("aws" "docker" "k8s")
+
+echo ${arr[0]}
+LOOP ARRAYS
+for i in "${arr[@]}"
+do
+   echo $i
+done
+HERE DOCUMENT
+cat << EOF
+Hello
+Linux
+EOF
+TRAPS
+
+Handle signals.
+
+trap "echo exiting" EXIT
+PHASE 20 — REAL DEVOPS AUTOMATION SCRIPTS
+SCRIPT 1 — BACKUP SCRIPT
+#!/bin/bash
+
+tar -czf backup.tar.gz /home/user/data
+SCRIPT 2 — DISK ALERT
+#!/bin/bash
+
+usage=$(df / | awk 'NR==2 {print $5}' | tr -d '%')
+
+if [ $usage -gt 80 ]
+then
+   echo "Disk usage critical"
+fi
+SCRIPT 3 — SERVICE MONITOR
+#!/bin/bash
+
+systemctl is-active nginx
+
+if [ $? -ne 0 ]
+then
+   systemctl restart nginx
+fi
+SCRIPT 4 — USER CREATION
+#!/bin/bash
+
+read username
+
+sudo useradd -m $username
+SCRIPT 5 — MULTI SERVER LOOP
+for server in $(cat servers.txt)
+do
+   echo "Checking $server"
+done
+PHASE 21 — ADVANCED LABS
+LAB 1 — AUTOMATED BACKUP SYSTEM
+
+Requirements:
+
+backup directory
+timestamp filename
+compress
+log success/failure
+LAB 2 — LOG ANALYZER
+
+Read:
+
+app.log
+
+Count:
+
+ERROR
+WARNING
+INFO
+LAB 3 — SYSTEM HEALTH CHECK
+
+Display:
+
+CPU
+memory
+disk
+uptime
+LAB 4 — USER MANAGEMENT AUTOMATION
+
+Read usernames from file.
+Create users automatically.
+
+LAB 5 — AUTO CLEANUP SCRIPT
+
+Delete logs older than:
+
+30 days
+
+Hint:
+
+find /logs -mtime +30
+PHASE 22 — COMMON MISTAKES
+SPACES IN VARIABLES
+
+WRONG:
+
+name = surya
+
+RIGHT:
+
+name="surya"
+MISSING EXECUTE PERMISSION
+chmod +x script.sh
+WRONG SHEBANG
+
+Use:
+
+#!/bin/bash
+QUOTING ISSUES
+
+Use quotes:
+
+"$variable"
+PHASE 23 — INTERVIEW QUESTIONS
+Q1 — What is shell?
+Q2 — Difference between bash and sh?
+Q3 — What is shebang?
+Q4 — Difference between $* and $@?
+Q5 — Explain exit codes.
+Q6 — Difference between cron and at?
+Q7 — Explain shell variables.
+Q8 — Difference between function and script?
+Q9 — How do you debug shell scripts?
+Q10 — Explain set -e and pipefail.
+FINAL REALITY
+
+Shell scripting is:
+
+core Linux automation
+backbone of DevOps
+heavily used in CI/CD
+critical for cloud operations
+required for production automation
+
+If you deeply master:
+
+variables
+loops
+conditionals
+functions
+cron
+debugging
+automation scripting
+
+you become MUCH stronger:
+
+Linux Engineer
+DevOps Engineer
+Cloud Engineer
+SRE
+Platform Engineer

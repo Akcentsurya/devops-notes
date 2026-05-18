@@ -1,0 +1,890 @@
+HELM — Complete Deep Dive (Beginner → Enterprise Level)
+
+HELM is one of the MOST IMPORTANT tools in Kubernetes and DevOps.
+
+If Kubernetes is:
+
+Operating System for Containers
+
+Then Helm is:
+
+Package Manager for Kubernetes
+
+Like:
+
+apt for Ubuntu
+yum for RHEL
+npm for Node.js
+pip for Python
+
+Helm manages Kubernetes applications.
+
+This guide covers EVERYTHING deeply:
+
+What Helm is
+Why Helm exists
+Problems before Helm
+Helm Architecture
+Charts
+Repositories
+Templates
+Values
+Releases
+Hooks
+Dependencies
+Helm Lifecycle
+Real Production Workflows
+CI/CD Integration
+Enterprise Patterns
+Security
+Debugging
+Advanced Templating
+Labs (Beginner → Advanced)
+Interview Questions
+Real Company Architecture
+1. What is Helm?
+
+Helm is a Kubernetes package manager.
+
+Helm helps:
+
+Install applications
+Upgrade applications
+Rollback applications
+Reuse templates
+Manage configurations
+Version applications
+
+Without Helm:
+You manually create:
+
+deployments.yaml
+service.yaml
+ingress.yaml
+configmap.yaml
+secret.yaml
+pvc.yaml
+hpa.yaml
+
+With Helm:
+
+helm install myapp .
+
+DONE.
+
+2. Why Helm Exists
+
+Before Helm:
+Managing Kubernetes YAML was painful.
+
+Imagine:
+
+Microservice app:
+- 20 deployments
+- 20 services
+- 10 configmaps
+- 5 secrets
+- ingress
+- autoscaling
+
+Problems:
+
+Duplicate YAML
+Hardcoded values
+Difficult upgrades
+No versioning
+Environment management hard
+Rollback difficult
+
+Helm solves this.
+
+3. Problems Without Helm
+Problem 1 — Repeated YAML
+
+Example:
+
+Dev:
+
+replicas: 1
+
+Staging:
+
+replicas: 2
+
+Prod:
+
+replicas: 10
+
+Huge duplication.
+
+Problem 2 — No Templating
+
+Changing image:
+
+image: app:v1
+
+Need manual editing everywhere.
+
+Problem 3 — Rollback Difficult
+
+Bad deployment?
+No easy rollback.
+
+Problem 4 — Sharing Applications Hard
+
+How to distribute:
+
+Prometheus
+Jenkins
+Grafana
+ArgoCD
+
+Helm packages solve this.
+
+4. Helm Architecture
+
+Core components:
+
+Component	Purpose
+Chart	Helm package
+Release	Installed chart
+Repository	Chart storage
+Values	Configurations
+Templates	Dynamic YAML generation
+5. Helm Workflow
+helm install
+      ↓
+Chart
+      ↓
+Templates + Values
+      ↓
+Rendered YAML
+      ↓
+Kubernetes API
+      ↓
+Resources Created
+6. What is a Chart?
+
+Chart = packaged Kubernetes application.
+
+Contains:
+
+YAML templates
+Values
+Metadata
+Dependencies
+
+Example:
+
+nginx-chart/
+7. Chart Structure
+mychart/
+│
+├── Chart.yaml
+├── values.yaml
+├── charts/
+├── templates/
+│   ├── deployment.yaml
+│   ├── service.yaml
+│   └── ingress.yaml
+└── templates/_helpers.tpl
+8. Chart.yaml
+
+Chart metadata.
+
+Example:
+
+apiVersion: v2
+name: myapp
+description: My application
+version: 1.0.0
+appVersion: "2.1"
+9. Understanding Versions
+
+VERY IMPORTANT.
+
+version
+
+Chart version.
+
+Tracks Helm package changes.
+
+Example:
+
+version: 1.0.0
+appVersion
+
+Application version.
+
+Example:
+
+appVersion: "2.1"
+10. values.yaml
+
+MOST IMPORTANT FILE.
+
+Contains configurable values.
+
+Example:
+
+replicaCount: 2
+
+image:
+  repository: nginx
+  tag: latest
+
+service:
+  type: ClusterIP
+  port: 80
+11. Templates
+
+Templates generate dynamic YAML.
+
+Example:
+
+replicas: {{ .Values.replicaCount }}
+
+Helm replaces values dynamically.
+
+12. Templating Engine
+
+Helm uses:
+
+Go Templates
+
+Syntax:
+
+{{ }}
+
+Example:
+
+image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+13. Rendering Process
+
+Input:
+
+Templates
+values.yaml
+
+Output:
+
+Pure Kubernetes YAML
+14. First Helm Chart LAB
+Step 1 — Create Chart
+helm create myapp
+
+Creates:
+
+myapp/
+Step 2 — Explore Structure
+tree myapp
+Step 3 — Install Chart
+helm install myrelease myapp
+Step 4 — Verify
+kubectl get all
+15. What is a Release?
+
+Release = installed instance of chart.
+
+Example:
+
+helm install prod-app myapp
+helm install dev-app myapp
+
+Same chart.
+Different releases.
+
+16. Release Lifecycle
+install
+upgrade
+rollback
+uninstall
+17. Install Command
+helm install myrelease mychart
+
+Meaning:
+
+Create release named myrelease
+Using chart mychart
+18. Upgrade Command
+helm upgrade myrelease mychart
+
+Used when:
+
+image changes
+replicas change
+config changes
+19. Rollback Command
+
+MOST IMPORTANT PRODUCTION FEATURE.
+
+helm rollback myrelease 1
+
+Rollback to revision 1.
+
+20. Release History
+helm history myrelease
+
+Shows:
+
+revisions
+timestamps
+statuses
+21. Uninstall
+helm uninstall myrelease
+
+Deletes release resources.
+
+22. Helm Repositories
+
+Repository stores charts.
+
+Like DockerHub for images.
+
+Popular repos:
+
+Bitnami
+Prometheus
+Grafana
+Elastic
+Argo
+23. Add Repository LAB
+helm repo add bitnami https://charts.bitnami.com/bitnami
+Update Repo
+helm repo update
+Search Charts
+helm search repo nginx
+24. Install Existing Chart LAB
+helm install mynginx bitnami/nginx
+25. List Releases
+helm list
+
+All installed releases.
+
+26. Namespaces in Helm
+
+Install into namespace:
+
+helm install myapp ./mychart -n dev
+
+Create namespace automatically:
+
+helm install myapp ./mychart \
+-n dev \
+--create-namespace
+27. values.yaml Deep Dive
+
+Helm separates:
+
+Template logic
+Environment config
+Dev Values
+replicaCount: 1
+Prod Values
+replicaCount: 10
+28. Override Values
+Using CLI
+helm install myapp . \
+--set replicaCount=5
+Using File
+helm install myapp . -f prod-values.yaml
+
+MOST COMMON in companies.
+
+29. Environment-Based Deployment
+
+Real workflow:
+
+values-dev.yaml
+values-qa.yaml
+values-stage.yaml
+values-prod.yaml
+30. Multi Environment LAB
+values-dev.yaml
+replicaCount: 1
+values-prod.yaml
+replicaCount: 5
+Deploy Dev
+helm install myapp-dev . -f values-dev.yaml
+Deploy Prod
+helm install myapp-prod . -f values-prod.yaml
+31. Helm Template Command
+
+VERY IMPORTANT.
+
+Shows generated YAML WITHOUT deploying.
+
+helm template myapp .
+
+Used heavily in:
+
+CI/CD
+debugging
+validation
+32. Dry Run
+helm install myapp . --dry-run
+
+Simulates installation.
+
+33. Debugging Templates
+helm install myapp . --debug
+34. Conditional Logic
+
+VERY IMPORTANT.
+
+Example
+{{ if .Values.ingress.enabled }}
+
+Create ingress ONLY if enabled.
+
+values.yaml
+ingress:
+  enabled: true
+35. Loops in Templates
+
+Example:
+
+{{ range .Values.env }}
+
+Generate multiple env vars dynamically.
+
+36. Named Templates
+
+Reusable templates.
+
+Stored in:
+
+_helpers.tpl
+
+Example:
+
+{{ include "myapp.fullname" . }}
+37. Helm Functions
+
+Useful functions:
+
+Function	Purpose
+default	fallback value
+quote	add quotes
+upper	uppercase
+lower	lowercase
+toYaml	YAML conversion
+indent	indentation
+38. Example Function
+imagePullPolicy: {{ .Values.policy | default "IfNotPresent" }}
+39. Pipeline Syntax
+{{ .Values.name | upper | quote }}
+40. ConfigMaps with Helm
+values.yaml
+app:
+  message: hello
+configmap.yaml
+data:
+  message: {{ .Values.app.message }}
+41. Secrets with Helm
+
+Example:
+
+data:
+  password: {{ .Values.password | b64enc }}
+
+WARNING:
+Avoid storing secrets directly in values.yaml.
+
+Use:
+
+External Secrets
+Vault
+Sealed Secrets
+42. Helm Hooks
+
+Hooks execute actions at lifecycle events.
+
+Examples
+Hook	Timing
+pre-install	before install
+post-install	after install
+pre-upgrade	before upgrade
+post-delete	after delete
+43. Hook Example
+annotations:
+  "helm.sh/hook": pre-install
+
+Used for:
+
+DB migrations
+backups
+validations
+44. Helm Dependencies
+
+One chart depends on another.
+
+Example:
+
+Application depends on:
+- Redis
+- PostgreSQL
+45. dependencies in Chart.yaml
+dependencies:
+- name: redis
+  version: 17.0.0
+  repository: https://charts.bitnami.com/bitnami
+46. Dependency Update
+helm dependency update
+
+Downloads dependencies.
+
+47. Packaging Charts
+
+Create distributable package.
+
+helm package mychart
+
+Creates:
+
+mychart-1.0.0.tgz
+48. Push Charts to Repository
+
+Companies use:
+
+Nexus
+Artifactory
+Harbor
+ChartMuseum
+49. OCI Support
+
+Modern Helm supports OCI registries.
+
+Example:
+
+helm push mychart oci://registry.example.com/charts
+50. Helm + CI/CD
+
+VERY IMPORTANT REAL-WORLD TOPIC.
+
+Pipeline:
+
+Git Push
+   ↓
+CI Build
+   ↓
+Docker Image
+   ↓
+Helm Upgrade
+   ↓
+Kubernetes Deploy
+51. Real Production Deployment
+helm upgrade --install myapp . \
+-f values-prod.yaml \
+--set image.tag=v2
+
+MOST COMMON COMPANY COMMAND.
+
+52. Atomic Deployments
+
+If deployment fails:
+Rollback automatically.
+
+helm upgrade myapp . --atomic
+53. Wait for Resources
+helm upgrade myapp . --wait
+
+Wait until pods ready.
+
+54. Timeout
+helm upgrade myapp . --timeout 10m
+55. Helm Rollback LAB
+Deploy v1
+helm install myapp .
+Deploy broken v2
+helm upgrade myapp .
+Rollback
+helm rollback myapp 1
+56. Helm Diff Plugin
+
+Shows changes before upgrade.
+
+helm plugin install \
+https://github.com/databus23/helm-diff
+
+Usage:
+
+helm diff upgrade myapp .
+
+VERY COMMON in enterprises.
+
+57. Helm Secrets Plugin
+
+Encrypt secrets.
+
+Uses:
+
+SOPS
+GPG
+KMS
+58. Helmfile
+
+Manage MANY Helm releases.
+
+Example:
+
+releases:
+- name: nginx
+- name: prometheus
+- name: grafana
+
+Used in large environments.
+
+59. GitOps + Helm
+
+Tools:
+
+ArgoCD
+FluxCD
+
+Use Helm charts directly.
+
+Git becomes source of truth.
+
+60. Helm + ArgoCD
+
+ArgoCD:
+
+watches Git
+deploys Helm automatically
+
+VERY COMMON enterprise architecture.
+
+61. Advanced Template Example
+values.yaml
+env:
+- name: DB_HOST
+  value: mysql
+deployment.yaml
+env:
+{{- range .Values.env }}
+- name: {{ .name }}
+  value: {{ .value }}
+{{- end }}
+62. Include Statements
+{{ include "myapp.labels" . }}
+
+Reusable snippets.
+
+63. Template Scope
+
+IMPORTANT ADVANCED TOPIC.
+
+Symbols:
+
+Symbol	Meaning
+.	current scope
+$	root scope
+64. Subcharts
+
+Large applications split into:
+
+frontend
+backend
+database
+
+Each can be subchart.
+
+65. Helm Lint
+
+Validate chart.
+
+helm lint .
+66. Helm Test
+
+Run tests after install.
+
+helm test myapp
+67. Production Best Practices
+Avoid Hardcoding
+
+BAD:
+
+replicas: 5
+
+GOOD:
+
+replicas: {{ .Values.replicaCount }}
+Separate Environment Files
+
+Use:
+
+values-dev.yaml
+values-prod.yaml
+Use Versioned Charts
+
+Track releases properly.
+
+Use CI/CD
+
+Never manually deploy production.
+
+68. Security Best Practices
+Avoid Plain Secrets
+
+Use:
+
+Vault
+External Secrets
+Sealed Secrets
+RBAC for Helm
+
+Helm uses Kubernetes permissions.
+
+Limit:
+
+namespace access
+cluster access
+Scan Charts
+
+Validate templates/security.
+
+69. Common Helm Errors
+YAML Parse Error
+
+Usually:
+
+indentation issue
+invalid template
+Nil Pointer Error
+
+Missing value.
+
+Example:
+
+.Values.image.tag
+
+but tag absent.
+
+Resource Already Exists
+
+Another release owns resource.
+
+70. Debugging Commands
+Render Templates
+helm template .
+Debug Install
+helm install myapp . --debug
+Get Values
+helm get values myapp
+Get Manifest
+helm get manifest myapp
+71. Enterprise Architecture
+
+Real companies:
+
+Developer
+   ↓
+Git Push
+   ↓
+CI Pipeline
+   ↓
+Docker Build
+   ↓
+Helm Package
+   ↓
+Artifact Registry
+   ↓
+ArgoCD
+   ↓
+Kubernetes
+72. Helm vs Kustomize
+Feature	Helm	Kustomize
+Templates	Yes	No
+Package Manager	Yes	No
+Dynamic Logic	Strong	Limited
+Simplicity	Medium	Easy
+
+Many companies use BOTH.
+
+73. Helm Interview Questions
+What is Helm?
+
+Kubernetes package manager.
+
+What is Chart?
+
+Packaged Kubernetes application.
+
+Difference between Chart and Release?
+
+Chart = package
+Release = installed instance
+
+Why values.yaml?
+
+Environment configuration.
+
+How rollback works?
+
+Uses release revisions.
+
+Difference between install and upgrade?
+
+Install creates.
+Upgrade modifies existing release.
+
+74. MOST IMPORTANT COMMANDS
+helm create
+helm install
+helm upgrade
+helm rollback
+helm uninstall
+helm lint
+helm template
+helm history
+helm list
+helm repo add
+
+MASTER THESE.
+
+75. Real Company LAB — End-to-End
+
+Build:
+
+NodeJS app
+Docker image
+Helm chart
+Dev values
+Prod values
+CI/CD deployment
+Step 1 — Create App
+nodejs-app/
+Step 2 — Build Image
+docker build -t app:v1 .
+Step 3 — Create Chart
+helm create app-chart
+Step 4 — Configure Values
+image:
+  repository: app
+  tag: v1
+Step 5 — Deploy
+helm upgrade --install app app-chart \
+-f values-prod.yaml
+76. Production-Level Understanding
+
+Helm is:
+
+Kubernetes package manager
+Deployment automation tool
+Configuration management system
+Release management platform
+Templating engine
+CI/CD deployment mechanism
+
+Without Helm:
+Large Kubernetes environments become difficult to manage.
+
+With Helm:
+
+scalable deployments
+reusable configurations
+enterprise automation
+GitOps workflows
+safe rollbacks
+become possible.

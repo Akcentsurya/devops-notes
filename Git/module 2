@@ -1,0 +1,254 @@
+🚀 MODULE 2: Git Internals + Commit Lifecycle (Deep Dive)
+🧠 1. What happens inside Git? (REAL TRUTH)
+
+When you run:
+
+git init
+
+👉 A hidden folder is created:
+
+.git/
+🔍 What is .git?
+
+👉 “.git directory is the heart of Git. It stores all version history, objects, and metadata.”
+
+📂 Important folders inside .git
+Folder	Purpose
+objects	Stores all data (files, commits)
+refs	Stores branch pointers
+HEAD	Points to current branch
+config	Repo configuration
+🧠 Interview Answer
+
+👉 “Git internally stores everything inside the .git directory using object storage 
+and references to track versions.”
+
+🔥 2. Git Object Model (VERY IMPORTANT 🔥🔥🔥)
+
+Git stores data as objects, not files.
+
+There are 3 main objects:
+
+🧩 1. Blob (Binary Large Object)
+
+👉 Stores file content
+
+No filename
+Only data
+🧩 2. Tree
+
+👉 Represents directory structure
+
+Contains filenames
+Points to blobs
+🧩 3. Commit
+
+👉 Snapshot of project
+
+Points to tree
+Contains author, message, timestamp
+🧠 Interview Explanation
+
+👉 “Git stores data as blobs for file content, trees for directory structure,
+ and commits which reference trees to represent snapshots.”
+
+🔗 3. How Git Links Everything
+Commit → Tree → Blob
+
+Each object has:
+👉 SHA-1 hash (unique ID)
+
+Example:
+
+a1b2c3d4...
+🔐 Why SHA?
+
+👉 Ensures:
+
+Data integrity
+No duplicate storage
+Fast comparison
+🧠 Interview Answer
+
+👉 “Git uses SHA-1 hashing to uniquely identify objects and ensure data integrity.”
+
+⚙️ 4. Commit Lifecycle (CRITICAL 🔥)
+Flow:
+Working Directory → Staging Area → Local Repo
+Step-by-step internally
+1. Modify file
+
+👉 Exists in working directory
+
+2. git add
+
+👉 Creates:
+
+Blob object
+Adds to staging area (index)
+3. git commit
+
+👉 Creates:
+
+Tree object
+Commit object
+🧠 Interview Explanation
+
+👉 “When we run git add, Git creates blob objects and stages them. 
+During commit, Git creates tree and commit objects linking everything together.”
+
+🧪 HANDS-ON LAB (Deep)
+🔍 Inspect Git Objects
+Step 1:
+git init demo
+cd demo
+echo "Hello" > file.txt
+git add file.txt
+Step 2: Check objects
+ls .git/objects
+
+👉 You’ll see folders like:
+
+a1/
+b2/
+Step 3: View object
+git hash-object file.txt
+Step 4: Read object
+git cat-file -p <hash>
+🎯 What you learn
+Git doesn’t store files → stores objects
+Everything is hash-based
+🧪 INTERMEDIATE LAB
+Create multiple commits
+echo "Line1" >> file.txt
+git add .
+git commit -m "Update 1"
+
+echo "Line2" >> file.txt
+git commit -am "Update 2"
+View history
+git log
+Detailed log
+git log --oneline --graph
+🧪 PRO LAB (REAL DEVOPS LEVEL)
+Scenario:
+
+👉 You committed wrong file — need to inspect internals
+
+Step 1:
+git log
+
+Copy commit hash
+
+Step 2:
+git cat-file -p <commit-hash>
+
+👉 You’ll see:
+
+Tree reference
+Author
+Message
+Step 3:
+git cat-file -p <tree-hash>
+
+👉 Shows file structure
+
+🔥 This is advanced debugging skill
+
+🧠 5. HEAD (VERY IMPORTANT)
+What is HEAD?
+
+👉 Pointer to current branch
+
+Example:
+
+HEAD → main
+Detached HEAD
+
+👉 Happens when:
+
+git checkout <commit-id>
+🧠 Interview Answer
+
+👉 “HEAD is a pointer that refers to the current active branch or commit.”
+
+🧠 6. Index (Staging Area Internals)
+
+👉 Stored as:
+
+.git/index
+Role
+Tracks staged changes
+Prepares next commit
+🧠 Interview Answer
+
+👉 “Index is an intermediate staging area where changes are prepared before committing.”
+
+🧠 7. Git is Snapshot-Based (Important Concept)
+
+👉 Git does NOT store changes (like diff systems)
+
+👉 It stores snapshots
+
+Example:
+
+Instead of:
+
++ added line
+
+Git stores:
+👉 Full file snapshot
+
+🧠 Interview Answer
+
+👉 “Git stores snapshots of the entire project instead of differences between files.”
+
+⚡ REAL WORLD USAGE
+
+In companies:
+
+Debug broken commits using hashes
+Analyze history deeply
+Recover lost data
+Optimize repo performance
+🧠 MINI INTERVIEW ROUND (Module 2)
+❓ What are Git objects?
+
+👉 “Git objects are internal data structures like blobs, trees, and
+ commits used to store repository data.”
+
+❓ What is blob?
+
+👉 “Blob stores file content without metadata like filename.”
+
+❓ What is tree?
+
+👉 “Tree represents directory structure and links blobs.”
+
+❓ What is commit object?
+
+👉 “Commit object represents a snapshot and contains metadata and reference to tree.”
+
+❓ What is HEAD?
+
+👉 “HEAD is a pointer to the current branch or commit.”
+
+❓ What happens during git add?
+
+👉 “Git creates blob objects and stages them in index.”
+
+❓ What happens during commit?
+
+👉 “Git creates tree and commit objects linking staged data.”
+
+❓ What is SHA?
+
+👉 “SHA is a hashing algorithm used by Git to uniquely identify objects.”
+
+📌 Your Task
+
+Before moving:
+
+✅ Run all commands
+✅ Inspect .git folder
+✅ Explain flow without notes

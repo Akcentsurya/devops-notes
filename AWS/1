@@ -1,0 +1,276 @@
+teach me what is cloud and intro for aws
+What is Cloud Computing?
+
+Imagine this:
+
+Before cloud:
+
+Companies bought their own servers (big computers)
+Kept them in office/server rooms
+Managed electricity, cooling, security, networking
+Expensive and hard to scale
+
+Now with cloud:
+
+You rent servers, storage, databases, networking from the internet
+Pay only for what you use
+Access anytime from anywhere
+
+That is called Cloud Computing.
+
+Simple Real-Life Example
+
+Think about electricity.
+
+You don’t build your own power plant at home.
+You just use electricity when needed and pay the bill.
+
+Cloud works the same way:
+
+Need server? Rent it
+Need storage? Rent it
+Need database? Rent it
+
+No need to buy physical hardware.
+
+Definition of Cloud Computing
+
+Cloud computing is the delivery of:
+
+servers
+storage
+databases
+networking
+software
+analytics
+security
+
+over the internet.
+
+Why Companies Use Cloud
+1. Cost Saving
+
+No need to buy expensive hardware.
+
+2. Scalability
+
+Increase or decrease resources anytime.
+
+Example:
+
+Website has 100 users today
+Tomorrow 1 million users
+Cloud can handle it
+3. High Availability
+
+Applications run 24/7.
+
+4. Faster Deployment
+
+Create servers in minutes.
+
+5. Global Access
+
+Deploy applications worldwide.
+
+Types of Cloud
+1. Public Cloud
+
+Cloud services available to everyone.
+
+Examples:
+
+Amazon Web Services
+Microsoft Azure
+Google Cloud
+
+Most companies use this.
+
+2. Private Cloud
+
+Cloud used only by one company.
+
+More secure but expensive.
+
+3. Hybrid Cloud
+
+Combination of:
+
+Public cloud
+Private cloud
+
+Used by large enterprises.
+
+Cloud Service Models
+1. IaaS (Infrastructure as a Service)
+
+You get:
+
+Virtual machines
+Storage
+Networking
+
+You manage:
+
+OS
+Applications
+
+Example:
+
+AWS EC2
+2. PaaS (Platform as a Service)
+
+You only deploy code.
+
+Cloud provider manages:
+
+Servers
+OS
+Runtime
+
+Example:
+
+AWS Elastic Beanstalk
+3. SaaS (Software as a Service)
+
+Ready-to-use software.
+
+Examples:
+
+Gmail
+Netflix
+Zoom
+What is AWS?
+
+Amazon Web Services (AWS) is the world’s most popular cloud computing platform.
+
+It was created by:
+
+Amazon
+
+AWS provides 200+ cloud services.
+
+Companies using AWS include:
+
+Netflix
+Airbnb
+Samsung
+Adobe
+NASA
+Why AWS is Popular
+Easy to Use
+
+Create infrastructure quickly.
+
+Global Infrastructure
+
+Data centers worldwide.
+
+Highly Secure
+
+Enterprise-level security.
+
+Pay-As-You-Go
+
+Only pay for usage.
+
+Huge Job Market
+
+AWS skills are in very high demand.
+
+Basic AWS Services You Must Know
+Compute Services
+
+Used to run applications.
+
+EC2
+
+Virtual server in cloud.
+
+Lambda
+
+Run code without server management.
+
+ECS / EKS
+
+Container services.
+
+Storage Services
+S3
+
+Store files, images, videos, backups.
+
+EBS
+
+Storage attached to EC2.
+
+Database Services
+RDS
+
+Managed SQL databases.
+
+DynamoDB
+
+NoSQL database.
+
+Networking Services
+VPC
+
+Private network in AWS.
+
+Route 53
+
+DNS service.
+
+CloudFront
+
+CDN for fast delivery.
+
+Security Services
+IAM
+
+User access management.
+
+KMS
+
+Encryption service.
+
+DevOps & Monitoring
+CloudWatch
+
+Monitoring and logs.
+
+CodePipeline
+
+CI/CD automation.
+
+Simple AWS Architecture Example
+
+User opens website →
+
+Route 53 →
+CloudFront →
+Load Balancer →
+EC2 Servers →
+RDS Database →
+S3 Storage
+
+This is how real production applications work.
+
+Important AWS Regions & Availability Zones
+
+AWS has:
+
+Regions = Geographic areas
+Availability Zones = Multiple data centers inside region
+
+Example:
+
+Mumbai Region
+Singapore Region
+US East Region
+
+This helps:
+
+High availability
+Disaster recovery

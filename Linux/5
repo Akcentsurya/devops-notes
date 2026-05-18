@@ -1,0 +1,894 @@
+5. PROCESSES IN LINUX — COMPLETE DEEP DIVE
+
+Processes are the HEART of Linux.
+
+If files are the data layer,
+then processes are the EXECUTION layer.
+
+Without understanding processes:
+
+you cannot debug Linux
+you cannot troubleshoot servers
+you cannot manage Docker/Kubernetes properly
+you cannot become strong DevOps engineer
+
+Every application:
+
+nginx
+mysql
+docker
+java
+python
+kubernetes
+
+runs as:
+
+processes
+PHASE 1 — WHAT IS A PROCESS?
+DEFINITION
+
+A process is:
+
+a running instance of a program
+
+Example:
+
+Program = nginx binary
+Running nginx = process
+PROGRAM VS PROCESS
+Program	Process
+static file	running execution
+stored on disk	loaded into memory
+passive	active
+REAL LIFE ANALOGY
+
+Think:
+
+recipe book = program
+cooking activity = process
+PROCESS CONTAINS
+
+A process has:
+
+PID
+memory
+CPU state
+open files
+environment variables
+threads
+permissions
+PROCESS LIFECYCLE
+NEW
+READY
+RUNNING
+WAITING
+TERMINATED
+PROCESS STATES
+State	Meaning
+R	running
+S	sleeping
+D	uninterruptible sleep
+T	stopped
+Z	zombie
+WHY IMPORTANT?
+
+Production troubleshooting depends on this.
+
+Example:
+
+zombie processes
+hung processes
+high CPU
+memory leak
+PHASE 2 — VIEWING PROCESSES
+ps COMMAND
+
+Shows processes.
+
+BASIC
+ps
+ALL PROCESSES
+ps -ef
+
+OR:
+
+ps aux
+
+MOST IMPORTANT.
+
+UNDERSTANDING ps aux
+
+Example:
+
+USER PID %CPU %MEM VSZ RSS TTY STAT START TIME COMMAND
+IMPORTANT FIELDS
+Field	Meaning
+PID	process ID
+%CPU	CPU usage
+%MEM	memory usage
+STAT	process state
+COMMAND	executed command
+FIND PROCESS
+ps aux | grep nginx
+REAL DEVOPS USAGE
+
+Check:
+
+nginx running?
+java consuming memory?
+zombie processes?
+Kubernetes components?
+LAB — ps
+ps
+
+ps -ef
+
+ps aux
+
+ps aux | grep bash
+PHASE 3 — PROCESS IDs (PID)
+WHAT IS PID?
+
+Every process gets unique number.
+
+Example:
+
+PID = 1234
+WHY PID IMPORTANT?
+
+Used for:
+
+killing
+monitoring
+tracing
+PID 1
+
+Very special.
+
+Traditionally:
+
+init/systemd
+
+Parent of all processes.
+
+VIEW PID 1
+ps -p 1
+PROCESS TREE
+pstree
+
+Shows parent-child relationships.
+
+LAB
+pstree
+PHASE 4 — FOREGROUND & BACKGROUND PROCESSES
+FOREGROUND PROCESS
+
+Runs attached to terminal.
+
+Example:
+
+sleep 100
+
+Terminal blocked.
+
+BACKGROUND PROCESS
+
+Runs behind terminal.
+
+sleep 100 &
+JOB CONTROL
+Command	Purpose
+jobs	list jobs
+bg	background
+fg	foreground
+STOP PROCESS
+
+Press:
+
+CTRL + Z
+CONTINUE IN BACKGROUND
+bg
+BRING BACK
+fg
+LAB — JOB CONTROL
+sleep 300
+
+Press:
+
+CTRL + Z
+
+Then:
+
+jobs
+bg
+fg
+PHASE 5 — top COMMAND
+WHAT IS top?
+
+Real-time process monitor.
+
+MOST IMPORTANT.
+
+USAGE
+top
+SHOWS
+CPU
+memory
+load average
+running tasks
+IMPORTANT FIELDS
+Field	Meaning
+load average	system load
+us	user CPU
+sy	system CPU
+ni	nice
+id	idle
+SORTING
+
+Inside top:
+
+M = memory
+P = CPU
+KILL FROM top
+
+Press:
+
+k
+REAL DEVOPS USAGE
+
+Monitor:
+
+memory leak
+CPU spikes
+container pressure
+Java processes
+LAB — top
+top
+
+Open another terminal:
+
+yes > /dev/null
+
+Observe CPU spike.
+
+Stop:
+
+CTRL + C
+PHASE 6 — htop
+WHAT IS htop?
+
+Improved top.
+
+Better UI.
+
+INSTALL
+
+Ubuntu:
+
+sudo apt install htop
+
+RHEL:
+
+sudo yum install htop
+RUN
+htop
+FEATURES
+colored UI
+tree view
+easy kill
+scrolling
+PHASE 7 — PROCESS PRIORITY
+NICE VALUE
+
+Controls scheduling priority.
+
+Range:
+
+-20 to 19
+
+Lower:
+
+higher priority
+VIEW NICE
+ps -el
+START WITH NICE
+nice -n 10 command
+CHANGE PRIORITY
+renice 5 PID
+REAL USAGE
+
+Lower priority for:
+
+backups
+batch jobs
+LAB — NICE
+nice -n 10 yes > /dev/null
+
+Check:
+
+top
+PHASE 8 — KILLING PROCESSES
+kill COMMAND
+
+Terminates processes.
+
+NORMAL TERMINATION
+kill PID
+
+Uses:
+
+SIGTERM (15)
+FORCE KILL
+kill -9 PID
+
+Uses:
+
+SIGKILL
+WHY -9 DANGEROUS?
+
+No cleanup.
+
+Can corrupt data.
+
+killall
+killall nginx
+pkill
+pkill nginx
+SIGNALS
+Signal	Meaning
+1	HUP
+2	INT
+9	KILL
+15	TERM
+REAL DEVOPS USAGE
+
+Restart stuck:
+
+java apps
+nginx
+containers
+LAB — kill
+
+Run:
+
+sleep 500
+
+Find PID:
+
+ps aux | grep sleep
+
+Kill:
+
+kill PID
+PHASE 9 — DAEMONS
+WHAT IS DAEMON?
+
+Background service process.
+
+Examples:
+
+sshd
+nginx
+dockerd
+
+Usually ends with:
+
+d
+WHY IMPORTANT?
+
+Linux services run as daemons.
+
+VIEW DAEMONS
+ps -ef | grep sshd
+PHASE 10 — PROCESS MONITORING
+pgrep
+
+Find process by name.
+
+pgrep nginx
+pidof
+pidof nginx
+uptime
+uptime
+
+Shows load average.
+
+vmstat
+vmstat
+
+System performance.
+
+iostat
+iostat
+
+Disk I/O.
+
+free
+free -h
+
+Memory usage.
+
+PHASE 11 — ZOMBIE PROCESSES
+WHAT IS ZOMBIE?
+
+Dead process entry still existing.
+
+State:
+
+Z
+WHY HAPPENS?
+
+Parent didn't collect child exit status.
+
+CHECK
+ps aux | grep Z
+WHY BAD?
+
+Too many zombies:
+
+PID exhaustion
+PHASE 12 — SYSTEMD & SERVICES
+WHAT IS systemd?
+
+Modern Linux init system.
+
+Controls:
+
+services
+boot
+daemons
+SERVICE MANAGEMENT
+
+Start:
+
+sudo systemctl start nginx
+
+Stop:
+
+sudo systemctl stop nginx
+
+Restart:
+
+sudo systemctl restart nginx
+
+Status:
+
+sudo systemctl status nginx
+
+Enable boot:
+
+sudo systemctl enable nginx
+REAL DEVOPS USAGE
+
+Manage:
+
+Docker
+Jenkins
+Nginx
+Kubernetes services
+LAB — SERVICES
+
+Check:
+
+systemctl list-units --type=service
+
+Status:
+
+sudo systemctl status ssh
+
+Restart:
+
+sudo systemctl restart ssh
+PHASE 13 — ADVANCED LABS
+LAB 1 — CPU STRESS TEST
+
+Terminal 1:
+
+top
+
+Terminal 2:
+
+yes > /dev/null
+
+Observe:
+
+CPU usage
+process priority
+
+Stop:
+
+CTRL + C
+LAB 2 — MEMORY CONSUMPTION
+python3
+
+Run:
+
+a = [1] * (10**8)
+
+Observe memory in:
+
+top
+LAB 3 — BACKGROUND JOBS
+sleep 300 &
+jobs
+fg
+LAB 4 — SERVICE TROUBLESHOOTING
+
+Stop SSH:
+
+sudo systemctl stop ssh
+
+Check:
+
+systemctl status ssh
+
+Restart:
+
+sudo systemctl start ssh
+LAB 5 — ZOMBIE PRACTICE
+
+Research + observe zombie processes using:
+
+ps aux
+PHASE 14 — INTERVIEW QUESTIONS
+Q1 — Difference between process and program?
+Q2 — What is PID?
+Q3 — Difference between SIGTERM and SIGKILL?
+Q4 — What is daemon?
+Q5 — Explain zombie process.
+Q6 — Difference between foreground and background process?
+Q7 — Explain load average.
+Q8 — Difference between top and htop?
+Q9 — What is nice value?
+Q10 — Explain systemd.
+6. PACKAGE MANAGEMENT IN LINUX — COMPLETE DEEP DIVE
+
+Package management is how Linux:
+
+installs software
+updates software
+manages dependencies
+patches vulnerabilities
+
+Without package managers:
+Linux administration becomes nightmare.
+
+PHASE 1 — WHAT IS A PACKAGE?
+DEFINITION
+
+Package =
+
+software bundle
+
+Contains:
+
+binaries
+libraries
+configs
+dependencies
+metadata
+PACKAGE FORMATS
+Distribution	Format
+Ubuntu/Debian	.deb
+RHEL/CentOS	.rpm
+WHY PACKAGE MANAGERS EXIST?
+
+To solve:
+
+dependency hell
+version conflicts
+installation automation
+upgrades
+PHASE 2 — PACKAGE MANAGEMENT ARCHITECTURE
+COMPONENTS
+Component	Purpose
+repositories	software sources
+package database	installed packages
+dependency resolver	installs dependencies
+package manager	manages packages
+PACKAGE FLOW
+Repository → Download → Install → Configure
+PHASE 3 — APT (UBUNTU/DEBIAN)
+WHAT IS apt?
+
+Advanced Package Tool.
+
+Ubuntu/Debian package manager.
+
+UPDATE PACKAGE LIST
+sudo apt update
+WHY IMPORTANT?
+
+Refresh repository metadata.
+
+UPGRADE PACKAGES
+sudo apt upgrade
+INSTALL PACKAGE
+sudo apt install nginx
+REMOVE PACKAGE
+sudo apt remove nginx
+REMOVE CONFIGS TOO
+sudo apt purge nginx
+SEARCH PACKAGE
+apt search docker
+SHOW PACKAGE INFO
+apt show nginx
+LIST INSTALLED
+apt list --installed
+AUTOREMOVE
+sudo apt autoremove
+
+Removes unused dependencies.
+
+CLEAN CACHE
+sudo apt clean
+REAL DEVOPS USAGE
+
+Install:
+
+docker
+kubectl
+nginx
+terraform
+ansible
+LAB — apt
+sudo apt update
+
+sudo apt install tree
+
+tree
+
+sudo apt remove tree
+PHASE 4 — dpkg
+WHAT IS dpkg?
+
+Low-level Debian package tool.
+
+Handles .deb.
+
+INSTALL .deb
+sudo dpkg -i package.deb
+LIST PACKAGES
+dpkg -l
+PACKAGE INFO
+dpkg -s nginx
+PHASE 5 — YUM & DNF (RHEL)
+yum
+
+Older RHEL manager.
+
+dnf
+
+Modern replacement.
+
+INSTALL
+sudo dnf install nginx
+UPDATE
+sudo dnf update
+REMOVE
+sudo dnf remove nginx
+SEARCH
+dnf search docker
+PACKAGE INFO
+dnf info nginx
+LAB — dnf
+sudo dnf install htop
+
+htop
+PHASE 6 — RPM COMMAND
+WHAT IS rpm?
+
+Low-level RPM package tool.
+
+INSTALL RPM
+sudo rpm -ivh package.rpm
+QUERY PACKAGE
+rpm -q nginx
+LIST FILES
+rpm -ql nginx
+VERIFY PACKAGE
+rpm -V nginx
+PHASE 7 — REPOSITORIES
+WHAT IS REPOSITORY?
+
+Server containing packages.
+
+WHY IMPORTANT?
+
+Central software distribution.
+
+UBUNTU REPOS
+/etc/apt/sources.list
+RHEL REPOS
+/etc/yum.repos.d/
+ADD REPOSITORY
+
+Ubuntu:
+
+sudo add-apt-repository ppa:name
+REAL USAGE
+
+Install:
+
+Docker repo
+Kubernetes repo
+Hashicorp repo
+PHASE 8 — DEPENDENCIES
+WHAT IS DEPENDENCY?
+
+Software required by another software.
+
+EXAMPLE
+
+Docker may require:
+
+containerd
+iptables
+libc
+WHY IMPORTANT?
+
+Missing dependency:
+
+application fails
+PACKAGE MANAGER AUTOMATION
+
+Automatically resolves dependencies.
+
+PHASE 9 — SOFTWARE UPDATES
+WHY UPDATES IMPORTANT?
+
+Fix:
+
+bugs
+vulnerabilities
+performance issues
+SECURITY PATCHING
+
+Critical in production.
+
+CHECK UPGRADABLE
+
+Ubuntu:
+
+apt list --upgradable
+AUTOMATIC SECURITY UPDATES
+
+Ubuntu:
+
+unattended-upgrades
+PHASE 10 — PACKAGE LOGS
+APT LOGS
+/var/log/apt/
+DNF LOGS
+/var/log/dnf.log
+WHY IMPORTANT?
+
+Audit:
+
+installed software
+update history
+failures
+PHASE 11 — SNAP & FLATPAK
+SNAP
+
+Containerized package system.
+
+snap install code
+FLATPAK
+
+Alternative universal package manager.
+
+WHY CREATED?
+
+Cross-distribution packaging.
+
+PHASE 12 — SOURCE INSTALLATION
+INSTALL FROM SOURCE
+./configure
+make
+sudo make install
+WHY USED?
+latest version
+custom builds
+optimization
+DANGERS
+dependency issues
+hard maintenance
+no package tracking
+PHASE 13 — REAL DEVOPS SCENARIOS
+SCENARIO 1 — PACKAGE INSTALL FAILS
+
+Fix:
+
+sudo apt --fix-broken install
+SCENARIO 2 — DISK FULL FROM PACKAGE CACHE
+
+Cleanup:
+
+sudo apt clean
+SCENARIO 3 — SECURITY PATCHING
+sudo apt update
+sudo apt upgrade
+SCENARIO 4 — PACKAGE VERSION LOCK
+
+Prevent updates:
+
+sudo apt-mark hold nginx
+PHASE 14 — ADVANCED LABS
+LAB 1 — INSTALL WEB SERVER
+
+Ubuntu:
+
+sudo apt install nginx
+
+RHEL:
+
+sudo dnf install nginx
+
+Check:
+
+systemctl status nginx
+LAB 2 — PACKAGE EXPLORATION
+dpkg -L nginx
+
+OR:
+
+rpm -ql nginx
+
+Find:
+
+configs
+logs
+binaries
+LAB 3 — REPOSITORY ADDITION
+
+Add Docker repository.
+
+Study repo configuration.
+
+LAB 4 — SECURITY UPDATE PRACTICE
+sudo apt update
+apt list --upgradable
+LAB 5 — BUILD FROM SOURCE
+
+Install:
+
+htop from source
+
+Practice:
+
+configure
+make
+install
+PHASE 15 — INTERVIEW QUESTIONS
+Q1 — Difference between apt and dpkg?
+Q2 — Difference between yum and rpm?
+Q3 — What is repository?
+Q4 — Explain dependency resolution.
+Q5 — Difference between package manager and package format?
+Q6 — What happens during package installation?
+Q7 — Why security patching important?
+Q8 — What is package cache?
+Q9 — Difference between source install and package install?
+Q10 — Explain Linux software lifecycle.
+FINAL REALITY
+
+Processes + Package Management are:
+
+core Linux administration
+mandatory DevOps skills
+critical for cloud engineering
+essential for Kubernetes/Docker
+necessary for production troubleshooting
+
+If you deeply master:
+
+ps
+top
+kill
+systemctl
+apt/yum/dnf
+repositories
+dependencies
+
+you become MUCH stronger Linux/DevOps engineer.

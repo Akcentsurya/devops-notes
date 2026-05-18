@@ -1,0 +1,870 @@
+TEXT PROCESSING IN LINUX — COMPLETE DEEP DIVE
+
+Text processing is one of the MOST POWERFUL parts of Linux.
+
+Linux became extremely powerful because:
+
+everything produces text
+logs are text
+configs are text
+APIs return text
+commands output text
+
+Linux engineers combine commands to:
+
+filter logs
+extract data
+automate reports
+monitor servers
+debug production issues
+manipulate huge datasets
+
+This is CORE DevOps/System Engineering skill.
+
+WHAT IS TEXT PROCESSING?
+
+Text processing means:
+
+reading text
+modifying text
+filtering text
+searching text
+extracting patterns
+formatting output
+transforming data
+
+Example:
+
+ERROR user login failed
+INFO nginx started
+WARNING disk usage high
+
+You may want:
+
+only ERROR lines
+count warnings
+extract usernames
+replace words
+sort logs
+
+Linux tools do this FAST.
+
+MAJOR TEXT PROCESSING COMMANDS
+FOUNDATION TOOLS
+cat
+tac
+nl
+more
+less
+head
+tail
+SEARCHING
+grep
+egrep
+fgrep
+FILTERING & EXTRACTION
+cut
+awk
+sed
+SORTING & COMPARISON
+sort
+uniq
+diff
+comm
+COUNTING
+wc
+TRANSFORMATION
+tr
+paste
+join
+ADVANCED
+xargs
+tee
+split
+PHASE 1 — cat COMMAND
+WHAT IS cat?
+
+cat means:
+
+concatenate
+
+Used to:
+
+display files
+combine files
+create files
+WHY WE USE IT?
+
+Because:
+
+fast viewing
+scripting
+debugging
+quick inspection
+BASIC USAGE
+cat file.txt
+EXAMPLE
+
+Create file:
+
+echo "Linux" > file.txt
+
+Read:
+
+cat file.txt
+
+Output:
+
+Linux
+MULTIPLE FILES
+cat file1 file2
+MERGE FILES
+cat file1 file2 > combined.txt
+SHOW LINE NUMBERS
+cat -n file.txt
+SHOW SPECIAL CHARACTERS
+cat -A file.txt
+
+Shows:
+
+tabs
+end lines
+spaces
+
+VERY useful debugging configs.
+
+REAL DEVOPS USAGE
+
+Check:
+
+logs
+configs
+Kubernetes YAML
+Docker configs
+
+Example:
+
+cat /etc/nginx/nginx.conf
+LAB — cat
+mkdir textlab
+cd textlab
+
+echo "Linux" > file1
+echo "Docker" > file2
+
+cat file1
+cat file1 file2
+
+cat file1 file2 > merged
+
+cat merged
+PHASE 2 — tac COMMAND
+WHAT IS tac?
+
+Reverse of cat.
+
+Displays lines backward.
+
+EXAMPLE
+tac file.txt
+WHY USE IT?
+
+Useful when:
+
+latest logs at bottom
+need reverse reading
+LAB
+seq 10 > numbers.txt
+
+cat numbers.txt
+tac numbers.txt
+PHASE 3 — head COMMAND
+WHAT IS head?
+
+Displays first lines.
+
+Default:
+
+10 lines
+WHY IMPORTANT?
+
+Huge log files.
+
+You don't want:
+
+cat 10GB.log
+USAGE
+head file.txt
+CUSTOM LINES
+head -5 file.txt
+REAL DEVOPS USAGE
+
+Check:
+
+startup logs
+CSV headers
+configs
+LAB
+seq 100 > big.txt
+
+head big.txt
+head -20 big.txt
+PHASE 4 — tail COMMAND
+WHAT IS tail?
+
+Shows last lines.
+
+WHY IMPORTANT?
+
+Most recent logs are at bottom.
+
+USAGE
+tail file.txt
+LIVE MONITORING
+
+MOST IMPORTANT:
+
+tail -f app.log
+
+This continuously watches logs.
+
+REAL PRODUCTION USE
+
+Monitoring:
+
+nginx logs
+application logs
+Kubernetes logs
+CI/CD logs
+LAB — LIVE LOG MONITORING
+
+Terminal 1:
+
+tail -f app.log
+
+Terminal 2:
+
+while true
+do
+ echo "$(date) app running" >> app.log
+ sleep 2
+done
+
+Observe live updates.
+
+PHASE 5 — less COMMAND
+WHAT IS less?
+
+Interactive file viewer.
+
+Best for huge files.
+
+WHY BETTER THAN cat?
+
+cat dumps everything.
+
+less allows:
+
+scrolling
+searching
+navigation
+USAGE
+less huge.log
+NAVIGATION
+Key	Action
+/word	search
+n	next match
+q	quit
+space	next page
+b	back
+REAL DEVOPS USAGE
+
+Reading:
+
+huge logs
+configs
+audit reports
+LAB
+seq 1000 > huge.txt
+
+less huge.txt
+
+Search:
+
+/500
+PHASE 6 — wc COMMAND
+WHAT IS wc?
+
+Word count.
+
+Counts:
+
+lines
+words
+characters
+USAGE
+wc file.txt
+OPTIONS
+Option	Meaning
+-l	lines
+-w	words
+-c	bytes
+EXAMPLES
+wc -l file.txt
+wc -w file.txt
+wc -c file.txt
+REAL USAGE
+
+Count:
+
+logs
+users
+requests
+records
+LAB
+echo "Linux Docker Kubernetes" > tech.txt
+
+wc tech.txt
+wc -w tech.txt
+wc -c tech.txt
+PHASE 7 — grep (VERY IMPORTANT)
+WHAT IS grep?
+
+Searches patterns inside text.
+
+MOST IMPORTANT Linux command.
+
+WHY grep IS POWERFUL?
+
+Because:
+
+logs are text
+configs are text
+grep filters everything
+BASIC USAGE
+grep "ERROR" app.log
+CASE INSENSITIVE
+grep -i error app.log
+SHOW LINE NUMBERS
+grep -n ERROR app.log
+RECURSIVE SEARCH
+grep -r password /etc
+INVERT MATCH
+
+Show non-matching lines:
+
+grep -v INFO app.log
+COUNT MATCHES
+grep -c ERROR app.log
+REGEX SEARCH
+grep "^ERROR" app.log
+REAL DEVOPS USAGE
+
+Search:
+
+errors
+failed logins
+IP addresses
+HTTP status codes
+Kubernetes issues
+LAB — grep
+
+Create log:
+
+cat > app.log
+
+Add:
+
+INFO app started
+ERROR database failed
+WARNING memory high
+ERROR login failed
+
+Search:
+
+grep ERROR app.log
+grep -n ERROR app.log
+grep -c ERROR app.log
+grep -v INFO app.log
+PHASE 8 — REGULAR EXPRESSIONS (CRITICAL)
+WHAT IS REGEX?
+
+Pattern matching language.
+
+Used in:
+
+grep
+sed
+awk
+programming
+log analysis
+COMMON PATTERNS
+Pattern	Meaning
+.	any character
+^	start
+$	end
+*	zero or more
+[]	range
+[0-9]	digits
+[a-z]	lowercase
+EXAMPLES
+
+Starts with ERROR:
+
+grep "^ERROR" log.txt
+
+Ends with failed:
+
+grep "failed$" log.txt
+
+Only numbers:
+
+grep "^[0-9]*$" file.txt
+LAB — REGEX
+cat > data.txt
+
+Add:
+
+ERROR server
+INFO startup
+12345
+abc123
+
+Try:
+
+grep "^ERROR" data.txt
+grep "^[0-9]*$" data.txt
+PHASE 9 — cut COMMAND
+WHAT IS cut?
+
+Extract columns/fields.
+
+WHY IMPORTANT?
+
+Logs and CSV files.
+
+EXAMPLE DATA
+surya:devops:aws
+john:developer:azure
+EXTRACT FIELD
+cut -d ":" -f1 users.txt
+
+Output:
+
+surya
+john
+OPTIONS
+Option	Meaning
+-d	delimiter
+-f	field
+REAL USAGE
+
+Extract:
+
+usernames
+IPs
+ports
+CSV columns
+LAB
+cat > users.txt
+
+Add:
+
+surya:devops:aws
+john:developer:azure
+
+Try:
+
+cut -d ":" -f1 users.txt
+cut -d ":" -f2 users.txt
+PHASE 10 — sort COMMAND
+WHAT IS sort?
+
+Sorts lines.
+
+USAGE
+sort file.txt
+NUMERIC SORT
+sort -n numbers.txt
+REVERSE SORT
+sort -r file.txt
+REMOVE DUPLICATES
+sort file.txt | uniq
+REAL DEVOPS USAGE
+
+Sort:
+
+logs
+IPs
+memory usage
+CPU stats
+LAB
+cat > nums.txt
+
+Add:
+
+5
+1
+9
+2
+
+Try:
+
+sort nums.txt
+sort -n nums.txt
+sort -nr nums.txt
+PHASE 11 — uniq COMMAND
+WHAT IS uniq?
+
+Removes adjacent duplicates.
+
+IMPORTANT:
+
+Usually used with sort
+EXAMPLE
+sort names.txt | uniq
+COUNT DUPLICATES
+sort names.txt | uniq -c
+LAB
+cat > names.txt
+
+Add:
+
+john
+john
+surya
+surya
+admin
+
+Run:
+
+sort names.txt | uniq
+sort names.txt | uniq -c
+PHASE 12 — tr COMMAND
+WHAT IS tr?
+
+Translate characters.
+
+LOWER → UPPER
+echo "linux" | tr a-z A-Z
+REMOVE CHARACTERS
+echo "hello123" | tr -d 0-9
+REAL USAGE
+
+Clean:
+
+logs
+data
+formatting
+LAB
+echo "devops" | tr a-z A-Z
+
+echo "abc123xyz" | tr -d 0-9
+PHASE 13 — sed (VERY IMPORTANT)
+WHAT IS sed?
+
+Stream editor.
+
+Used to:
+
+replace
+delete
+modify text
+
+VERY POWERFUL.
+
+REPLACE TEXT
+sed 's/linux/unix/' file.txt
+GLOBAL REPLACE
+sed 's/error/warning/g' file.txt
+MODIFY FILE DIRECTLY
+sed -i 's/dev/prod/g' config.txt
+
+VERY IMPORTANT.
+
+DELETE LINE
+sed '2d' file.txt
+REAL DEVOPS USAGE
+
+Modify:
+
+configs
+YAML
+environment files
+deployment files
+LAB — sed
+echo "linux is good" > test.txt
+
+sed 's/linux/unix/' test.txt
+
+Global:
+
+echo "dev dev dev" > dev.txt
+
+sed 's/dev/prod/g' dev.txt
+PHASE 14 — awk (SUPER IMPORTANT)
+WHAT IS awk?
+
+Pattern scanning + data extraction language.
+
+Extremely powerful.
+
+WHY awk IMPORTANT?
+
+Structured text processing.
+
+Used heavily in:
+
+DevOps
+SRE
+Linux admin
+monitoring
+PRINT COLUMN
+awk '{print $1}' file.txt
+EXAMPLE
+surya devops aws
+john developer azure
+COMMAND
+awk '{print $2}' users.txt
+
+Output:
+
+devops
+developer
+FIELD SEPARATOR
+awk -F ":" '{print $1}' users.txt
+BUILT-IN VARIABLES
+Variable	Meaning
+$1	first field
+$2	second field
+NF	number of fields
+NR	record number
+REAL DEVOPS USAGE
+
+Extract:
+
+CPU usage
+memory stats
+disk stats
+Kubernetes pod info
+LAB — awk
+cat > employees.txt
+
+Add:
+
+surya:devops:5000
+john:developer:4000
+
+Run:
+
+awk -F ":" '{print $1}' employees.txt
+awk -F ":" '{print $3}' employees.txt
+PHASE 15 — diff COMMAND
+WHAT IS diff?
+
+Compares files line by line.
+
+WHY IMPORTANT?
+
+Compare:
+
+configs
+backups
+code
+environments
+USAGE
+diff file1 file2
+SIDE BY SIDE
+diff -y file1 file2
+LAB
+echo "hello" > f1
+echo "hello world" > f2
+
+diff f1 f2
+PHASE 16 — tee COMMAND
+WHAT IS tee?
+
+Displays + saves output simultaneously.
+
+USAGE
+ls | tee output.txt
+APPEND
+ls | tee -a output.txt
+REAL USAGE
+
+Capture:
+
+logs
+command outputs
+CI/CD execution logs
+LAB
+date | tee log.txt
+cat log.txt
+PHASE 17 — xargs (ADVANCED)
+WHAT IS xargs?
+
+Converts input into command arguments.
+
+EXAMPLE
+cat files.txt | xargs rm
+WHY IMPORTANT?
+
+Automation.
+
+LAB
+touch a b c
+
+echo "a b c" | xargs rm
+PHASE 18 — PIPES (MOST IMPORTANT)
+WHAT IS PIPE?
+|
+
+Sends output of one command to another.
+
+WHY PIPE IS REVOLUTIONARY?
+
+Small tools combine together.
+
+UNIX philosophy:
+
+Do one thing well
+EXAMPLES
+
+Count errors:
+
+grep ERROR app.log | wc -l
+
+Sort unique IPs:
+
+cat access.log | awk '{print $1}' | sort | uniq
+REAL DEVOPS PIPELINE
+cat access.log \
+| grep 500 \
+| awk '{print $1}' \
+| sort \
+| uniq -c \
+| sort -nr
+
+Finds top IPs causing HTTP 500.
+
+LAB — PIPES
+cat > logs.txt
+
+Add:
+
+ERROR DB
+INFO app
+ERROR login
+WARNING disk
+
+Run:
+
+grep ERROR logs.txt | wc -l
+PHASE 19 — ADVANCED REAL-WORLD LABS
+LAB 1 — TOP FAILED IPS
+
+Create sample log:
+
+cat > access.log
+
+Add:
+
+192.168.1.1 FAIL
+192.168.1.2 OK
+192.168.1.1 FAIL
+192.168.1.3 FAIL
+
+Find failed IP counts:
+
+grep FAIL access.log \
+| awk '{print $1}' \
+| sort \
+| uniq -c
+LAB 2 — LIVE ERROR MONITOR
+
+Terminal 1:
+
+tail -f app.log | grep ERROR
+
+Terminal 2:
+
+echo "ERROR DB down" >> app.log
+LAB 3 — CONFIG MODIFIER
+echo "ENV=dev" > config.txt
+
+sed -i 's/dev/prod/' config.txt
+LAB 4 — CSV ANALYZER
+cat > sales.csv
+
+Add:
+
+john,500
+surya,700
+admin,300
+
+Find total:
+
+awk -F "," '{sum+=$2} END {print sum}' sales.csv
+LAB 5 — FIND LARGE LOG FILES
+find /var/log -name "*.log" \
+| xargs du -sh
+PHASE 20 — PRODUCTION DEVOPS SCENARIOS
+SCENARIO 1 — APPLICATION DOWN
+
+Search errors:
+
+grep ERROR app.log
+SCENARIO 2 — HIGH CPU
+
+Analyze:
+
+top
+ps aux | sort -nrk 3 | head
+SCENARIO 3 — FAILED LOGIN ATTACK
+grep "Failed password" auth.log \
+| awk '{print $11}' \
+| sort \
+| uniq -c \
+| sort -nr
+SCENARIO 4 — KUBERNETES DEBUGGING
+kubectl logs pod \
+| grep ERROR
+PHASE 21 — INTERVIEW QUESTIONS
+Q1 — Difference between grep and awk?
+Q2 — Why awk is powerful?
+Q3 — Difference between sed and awk?
+Q4 — Explain pipe in Linux.
+Q5 — How to monitor logs live?
+Q6 — How to extract columns?
+Q7 — Difference between head and tail?
+Q8 — What are regular expressions?
+Q9 — Explain text processing pipeline.
+Q10 — How to count duplicate lines?
+FINAL REALITY
+
+Linux text processing is:
+
+one of the biggest powers of Linux
+heavily used in DevOps
+critical for SRE
+mandatory for production troubleshooting
+
+If you master:
+
+grep
+sed
+awk
+pipes
+regex
+
+you become MUCH stronger in:
+
+Linux
+DevOps
+CI/CD
+Kubernetes
+monitoring
+troubleshooting
+automation
+
+This is REAL ENGINEER SKILL.

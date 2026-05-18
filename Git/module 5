@@ -1,0 +1,227 @@
+MODULE 5: Git Logs, History & Debugging 🔥
+🧠 1. What is Git History?
+🔹 Interview Answer
+
+👉 “Git history is a record of all commits made in a repository, including changes, authors, and timestamps.”
+
+🔥 2. git log (MOST IMPORTANT COMMAND)
+Basic Command
+git log
+
+👉 Shows:
+
+Commit ID
+Author
+Date
+Message
+🧠 Interview Answer
+
+👉 “git log is used to view commit history of a repository.”
+
+⚙️ Useful Variants (VERY IMPORTANT)
+🔹 One line format
+git log --oneline
+
+👉 Short + clean
+
+🔹 Graph view
+git log --oneline --graph --all
+
+👉 Shows branching visually
+
+🔹 Limit commits
+git log -n 5
+🔹 Filter by author
+git log --author="name"
+🔹 Filter by date
+git log --since="2 days ago"
+🧪 LAB
+git log --oneline --graph --all
+
+👉 Understand commit tree
+
+🔥 3. git diff (SEE CHANGES 🔥)
+🔹 What is diff?
+
+👉 Shows difference between changes
+
+🔹 Commands
+Unstaged changes
+git diff
+Staged changes
+git diff --staged
+Between commits
+git diff <commit1> <commit2>
+🧠 Interview Answer
+
+👉 “git diff shows differences between working directory, staging area, and commits.”
+
+🧪 LAB
+echo "new line" >> file.txt
+git diff
+🔥 4. git show (COMMIT DETAILS)
+Command
+git show <commit-id>
+
+👉 Shows:
+
+Commit info
+Changes
+🧠 Interview Answer
+
+👉 “git show displays detailed information about a specific commit.”
+
+🔥 5. git blame (DEBUGGING KING 🔥🔥🔥)
+🔹 What is blame?
+
+👉 Shows who changed each line
+
+Command
+git blame file.txt
+Output:
+a1b2c3 (John 2024) line 1
+d4e5f6 (Mike 2024) line 2
+🧠 Interview Answer
+
+👉 “git blame is used to identify who last modified each line in a file.”
+
+🏢 Real Usage
+
+👉 Production bug → use blame → find developer → fix fast
+
+🔥 6. git log with file tracking
+Track file history
+git log file.txt
+See changes in file
+git log -p file.txt
+🔥 7. git bisect (ADVANCED 🔥🔥🔥)
+🔹 What is bisect?
+
+👉 Finds bug-causing commit using binary search
+
+Steps
+git bisect start
+git bisect bad
+git bisect good <commit-id>
+
+👉 Git automatically jumps between commits
+
+🧠 Interview Answer
+
+👉 “git bisect is used to identify the commit that introduced a bug using binary search.”
+
+🧪 PRO LAB
+Scenario:
+
+👉 Bug introduced somewhere
+
+git bisect start
+git bisect bad
+git bisect good HEAD~5
+
+👉 Test code each step
+
+🔥 8. git reflog (LIFE SAVER 🔥🔥🔥)
+🔹 What is reflog?
+
+👉 Tracks ALL actions (even deleted commits)
+
+Command
+git reflog
+Example
+a1b2c3 HEAD@{0}: reset
+d4e5f6 HEAD@{1}: commit
+🧠 Interview Answer
+
+👉 “git reflog records all HEAD movements and helps recover lost commits.”
+
+🧪 LIFE SAVER LAB
+Scenario:
+
+👉 You did hard reset 😱
+
+git reset --hard HEAD~1
+Recover:
+git reflog
+git checkout <old-commit>
+
+🔥 You just saved your career 😄
+
+🔥 9. git cherry-pick (Selective commit 🔥)
+What is it?
+
+👉 Apply one commit from another branch
+
+Command
+git cherry-pick <commit-id>
+🧠 Interview Answer
+
+👉 “git cherry-pick applies a specific commit from one branch to another.”
+
+🏢 Real Usage
+
+👉 Hotfix from feature → production
+
+🔥 10. Debugging Workflow (REAL DEVOPS)
+Scenario: Bug in production
+Step 1:
+git log
+Step 2:
+git diff
+Step 3:
+git blame file.txt
+Step 4:
+git bisect
+
+👉 Root cause found ✅
+
+🧠 MINI INTERVIEW ROUND
+❓ What is git log?
+
+👉 “Used to view commit history.”
+
+❓ What is git diff?
+
+👉 “Shows differences between changes.”
+
+❓ What is git blame?
+
+👉 “Shows who modified each line.”
+
+❓ What is git reflog?
+
+👉 “Tracks all HEAD movements.”
+
+❓ What is git bisect?
+
+👉 “Finds bug-causing commit using binary search.”
+
+❓ What is cherry-pick?
+
+👉 “Applies specific commit to another branch.”
+
+🧠 ADVANCED INTERVIEW QUESTIONS
+❓ How do you find who introduced a bug?
+
+👉 “I use git blame to identify the author and git log or bisect to trace the commit.”
+
+❓ You lost a commit after reset. What will you do?
+
+👉 “I will use git reflog to find the commit and restore it.”
+
+❓ How do you compare two commits?
+
+👉 “Using git diff between commit hashes.”
+
+📌 Your Task
+
+Before next module:
+
+✅ Use git log with all options
+✅ Practice git diff
+✅ Use git blame on file
+✅ Simulate bug → use bisect
+✅ Recover commit using reflog
+
+
+

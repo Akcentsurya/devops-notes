@@ -1,0 +1,637 @@
+1. What is Docker?
+
+ Docker is containerization platform used to package and 
+run applications inside containers along with 
+libraries and dependencies.
+
+Imagine:
+
+You developed a Java app.
+
+Your app needs:
+
+Java
+Libraries
+Dependencies
+Configurations
+
+Without Docker:
+
+App may work:
+
+On your laptop
+But fail on server ❌
+Docker Solution
+
+Docker packs everything into one box 📦
+
+That box = Container
+
+Now app runs:
+
+Anywhere
+Same way
+Without issues
+Real Company Problem Before Docker 😭
+
+Developer:
+
+"Works on my machine."
+
+Operations Team:
+
+"Production lo work avvatledu."
+
+Reason:
+
+Different environments
+Different libraries
+Different OS configs
+Docker Solved This 🔥
+
+Docker provides:
+
+Same environment everywhere.
+2. What is Containerization?
+Definition
+
+Containerization means:
+
+Packaging application with libraries and dependencies together 
+into isolated containers.
+
+
+Similarly container contains:
+
+App
+Runtime
+Libraries
+Dependencies
+Without Containerization
+Laptop A → Works
+Laptop B → Fails
+Server → Fails
+With Containerization
+Container → Works everywhere
+
+Why Containerization Important?
+
+Portability : Run anywhere like AWS, laptop Cloud and k8s.
+
+Isolation : One app won't affect another.
+
+Faster Deployment: Containers start in seconds.
+
+Scalability: Easy to create many containers.
+
+
+3. Why Docker Became Popular?
+
+Before Docker:
+
+Heavy VMs
+Slow deployments
+Infra cost high
+Environment issues
+
+Docker solved:
+
+Lightweight deployment
+Fast startup
+Easy scaling
+CI/CD support
+
+Feature	VM	Docker
+
+Startup	Minutes	Seconds
+Size	GBs	MBs
+OS Included	Yes	No
+Performance	Slower	Faster
+Resource Usage	High	Low
+
+4. Docker Architecture
+
+Now understand MOST IMPORTANT topic 🔥
+
+Docker Architecture Diagram
+docker command
+     ↓
+Docker Client
+     ↓
+Docker Daemon
+     ↓
+Container Runtime
+     ↓
+Linux Kernel
+
+
+Docker has multiple components working together.
+
+Components
+Docker Client
+Docker Daemon
+Docker Engine
+Container Runtime
+Docker Registry
+Docker Hub
+
+5. Docker Engine
+
+Docker Engine is the core software running Docker.
+
+It includes:
+
+Docker Daemon
+REST API
+Docker CLI
+Simple Understanding
+
+Docker Engine = Full Docker machinery.
+
+Installed Using
+
+Ubuntu:
+
+sudo apt install docker.io -y
+Check Version
+docker version
+
+6. Docker Client
+Definition
+
+Docker Client is the command-line interface.
+
+You interact using: docker cli
+
+Example Commands
+docker ps
+docker images
+docker run nginx
+What Happens Internally?
+
+You type:
+
+docker run nginx
+
+Docker Client sends request to:
+
+Docker Daemon
+Real Flow
+User
+ ↓
+Docker CLI
+ ↓
+Docker Daemon
+7. Docker Daemon
+Definition
+
+Docker Daemon (dockerd) is background service managing Docker objects.
+
+It Manages
+Containers
+Images
+Networks
+Volumes
+
+Important Point 🔥
+
+Docker daemon does actual work.
+
+Client only sends commands.
+
+Verify Docker Daemon
+systemctl status docker
+Start Docker Service
+sudo systemctl start docker
+Enable Auto Start
+sudo systemctl enable docker
+
+8. Docker Registry
+Definition
+
+Docker Registry stores Docker images.
+
+Like GitHub for Images
+
+GitHub stores: Code
+
+Registry stores: Docker images
+
+Types
+Public Registry :Anyone can access.
+
+Example: Docker Hub
+
+Private Registry
+
+Company internal images.
+
+Examples:
+
+Harbor
+Nexus
+AWS ECR
+GitHub Container Registry
+
+Why Private Registry?
+
+Companies store:
+
+Proprietary apps
+Internal microservices Securely.
+
+9. Docker Hub
+
+
+Docker Hub is the public Docker image registry.
+
+Examples
+
+You can download:
+
+Ubuntu
+Nginx
+MySQL
+Redis
+
+using:
+
+docker pull nginx
+Real Company Usage
+
+Companies:
+
+Pull base images
+Push custom images
+
+10. Internal Docker Flow 🔥
+
+Flow Diagram
+docker command
+     ↓
+Docker Client
+     ↓
+Docker Daemon
+     ↓
+Container Runtime
+     ↓
+Linux Kernel
+Step-by-Step Example
+
+Command:
+
+docker run nginx
+Step 1 — Docker Client
+
+CLI receives command.
+
+Step 2 — Docker Daemon
+
+Daemon checks:
+
+Is image available locally?
+Step 3 — Registry
+
+If not available:
+
+Pull from Docker Hub.
+Step 4 — Container Runtime
+
+Creates container.
+
+Uses:  containerd,runc
+
+Step 5 — Linux Kernel
+
+Kernel provides:
+
+Namespaces
+cgroups
+isolation
+Final Result
+
+Nginx container starts.
+
+11. Images
+
+Docker Image is a Blueprint/template for containers.
+Images are Read-only and Immutable
+
+
+Child-Level Example 🏠
+
+Blueprint → House
+
+Image → Container
+
+Image Contains
+Application
+Libraries
+Runtime
+Configurations
+
+
+
+Pull Image
+docker pull ubuntu
+List Images
+docker images
+Real Company Usage
+
+Companies create:
+
+Java images
+Python images
+NodeJS images
+
+12. Containers
+
+Container is the Running instance of image. 
+which is lightweight, fast and portable.
+
+Example
+docker run ubuntu
+
+Creates:
+
+Container from Ubuntu image.
+Relationship
+Image → Container
+
+
+List Running Containers
+docker ps
+List All Containers
+docker ps -a
+Stop Container
+docker stop container_id
+Remove Container
+docker rm container_id
+
+13. Layers
+
+What are Layers?
+
+Docker images are built in layers.
+
+Each instruction creates one layer.
+
+Example
+FROM ubuntu
+RUN apt update
+RUN apt install nginx
+COPY . /app
+
+Each line creates layer.
+
+Why Layers Important?
+Reusability
+
+Docker reuses unchanged layers.
+
+Faster Builds
+
+Only changed layers rebuild.
+
+Less Storage
+
+Shared layers save space. CI/CD pipelines become fast.
+
+Layer Example
+Layer 1 → Ubuntu
+Layer 2 → Packages
+Layer 3 → App files
+Real Company Benefit
+
+
+
+14. Registries
+
+
+Storage locations for Docker images.
+
+Types
+Registry	Type
+Docker Hub	Public
+AWS ECR	Private
+Harbor	Private
+Nexus	Private
+
+Push Image
+docker push myimage:v1
+Pull Image
+docker pull nginx
+
+15. Repositories
+
+
+A repository is collection of image versions.
+
+Example
+nginx
+
+Repository contains:
+
+nginx:v1
+nginx:v2
+nginx:latest
+Structure
+repository:tag
+
+Example: nginx:latest
+
+16. Tags
+
+Tags are to identify image versions.
+
+Examples
+ubuntu:20.04
+ubuntu:22.04
+nginx:latest
+
+Why Tags Important?
+
+Version control.
+
+Real Company Practice
+
+Never use latest in production.
+
+Use: app:v1.2.3
+
+Why?
+
+Because:
+
+Predictable deployments
+Easy rollback
+
+17. Hands-On Labs 🔥
+
+Now practical.
+
+LAB 1 — Install Docker
+Ubuntu
+
+Update packages:
+
+sudo apt update
+
+Install Docker:
+
+sudo apt install docker.io -y
+Verify
+docker --version
+Start Docker
+sudo systemctl start docker
+Enable Docker
+sudo systemctl enable docker
+Check Status
+systemctl status docker
+LAB 2 — First Container
+
+Run:
+
+docker run hello-world
+What Happened Internally?
+Client sent request
+Daemon checked image
+Pulled from Docker Hub
+Created container
+Executed app
+LAB 3 — Pull Ubuntu Image
+docker pull ubuntu
+Check Images
+docker images
+LAB 4 — Run Ubuntu Container
+docker run -it ubuntu bash
+Explanation
+Option	Meaning
+-i	Interactive
+-t	Terminal
+bash	Start bash shell
+Check OS
+
+Inside container:
+
+cat /etc/os-release
+Exit Container
+exit
+LAB 5 — Check Containers
+docker ps
+Check All Containers
+docker ps -a
+LAB 6 — Run Nginx Web Server
+docker run -d -p 8080:80 nginx
+Understand Command
+Part	Meaning
+-d	Detached mode
+-p	Port mapping
+8080	Host port
+80	Container port
+Open Browser
+
+Visit:
+
+http://localhost:8080
+
+You’ll see:
+
+Nginx welcome page.
+LAB 7 — Inspect Layers
+
+Pull nginx image:
+
+docker pull nginx
+
+Inspect history:
+
+docker history nginx
+Observe
+
+You’ll see:
+
+Multiple layers.
+
+LAB 8 — Container Lifecycle
+
+Run:
+
+docker run -it ubuntu
+
+Open another terminal:
+
+docker ps
+
+Stop container:
+
+docker stop container_id
+
+Remove:
+
+docker rm container_id
+18. Real Company Workflow 🔥
+
+Developer:
+
+Writes code
+
+↓
+
+Dockerfile created
+
+↓
+
+Docker image built
+
+↓
+
+Push to registry
+
+↓
+
+Kubernetes pulls image
+
+↓
+
+Containers deployed
+
+CI/CD Example
+GitHub
+  ↓
+Jenkins
+  ↓
+Docker Build
+  ↓
+Push Registry
+  ↓
+Kubernetes Deploy
+
+19. Important Docker Commands
+Command	Purpose
+docker images	List images
+docker ps	Running containers
+docker ps -a	All containers
+docker pull	Download image
+docker run	Create container
+docker stop	Stop container
+docker rm	Remove container
+docker rmi	Remove image
+docker logs	View logs
+docker exec	Enter container
+
+
+Mini Challenge 🔥
+
+Do this completely:
+
+Install Docker
+Pull Ubuntu image
+Run container
+Install nginx inside container
+Exit container
+Run nginx container
+Open browser
+Stop container
+Remove container
+Remove image

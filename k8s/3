@@ -1,0 +1,820 @@
+Kubernetes Pods — Complete Deep Dive
+
+Pods are the HEART of Kubernetes.
+
+If you understand Pods deeply:
+
+Kubernetes becomes much easier
+Troubleshooting becomes easier
+Networking becomes understandable
+Deployments become logical
+Scaling becomes understandable
+
+Every workload in Kubernetes ultimately runs inside Pods.
+
+What You Will Learn
+
+This is a COMPLETE deep dive into Pods.
+
+You will learn:
+
+What Pods are
+Why Pods exist
+Why Kubernetes did NOT use containers directly
+Pod architecture
+Pod lifecycle
+Pod phases
+Pod states
+Single-container Pods
+Multi-container Pods
+Init containers
+Sidecar containers
+Ephemeral containers
+Static Pods
+Pod restart policies
+Pod networking
+Pod storage
+Pod communication
+Probes
+Resource requests and limits
+QoS classes
+Pod scheduling
+Pod YAML
+Pod security basics
+Pod debugging
+Real-world production usage
+Deep hands-on labs
+Troubleshooting labs
+1. What is a Pod?
+Definition
+
+A Pod is the smallest deployable unit in Kubernetes.
+
+A Pod contains:
+
+One or more containers
+Shared networking
+Shared storage
+Shared lifecycle
+Simple Understanding
+
+Think of Pod as:
+
+Wrapper around containers
+
+Kubernetes does NOT deploy containers directly.
+
+It deploys Pods.
+
+Why Pods Exist
+
+Very important question.
+
+Why not directly run containers?
+
+Because containers often need to:
+
+Communicate closely
+Share storage
+Share network
+Work together
+
+Pods provide this abstraction.
+
+Pod Architecture
+Pod
+├── Container A
+├── Container B
+├── Shared Network
+└── Shared Volumes
+Real Example
+
+Example:
+
+Main application container
+Logging sidecar container
+
+Both run inside same Pod.
+
+2. Why Kubernetes Uses Pods Instead of Containers
+Problem Without Pods
+
+Imagine:
+
+App container
+Logging container
+Monitoring container
+
+Without Pods:
+
+Networking complicated
+Synchronization difficult
+Shared storage difficult
+Pod Solves This
+
+Containers inside same Pod:
+
+Share localhost
+Share storage
+Start together
+Stop together
+3. Single-Container Pods
+
+Most common pattern.
+
+Pod
+└── Nginx Container
+Example
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: nginx-pod
+
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+Create Pod
+kubectl apply -f nginx-pod.yaml
+Verify
+kubectl get pods
+Detailed Breakdown
+Field	Meaning
+apiVersion	Kubernetes API version
+kind	Object type
+metadata	Information about pod
+spec	Desired configuration
+containers	Container list
+image	Container image
+4. Pod Lifecycle
+
+VERY IMPORTANT.
+
+Pods are NOT permanent.
+
+Pods are ephemeral.
+
+Pod Lifecycle Flow
+Pending
+↓
+Running
+↓
+Succeeded / Failed
+Pod Phases
+Phase	Meaning
+Pending	Waiting to start
+Running	Running successfully
+Succeeded	Completed successfully
+Failed	Failed execution
+Unknown	Node communication issue
+5. Pending State
+What Happens Here?
+
+Kubernetes is:
+
+Scheduling pod
+Pulling images
+Creating containers
+Common Reasons for Pending
+Problem	Example
+No resources	CPU/memory shortage
+Image pull issue	Invalid image
+Scheduling issue	No matching nodes
+Lab — Observe Pending
+
+Create impossible resource request:
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: huge-pod
+
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+    resources:
+      requests:
+        memory: "1000Gi"
+
+Apply:
+
+kubectl apply -f huge-pod.yaml
+
+Check:
+
+kubectl get pods
+
+Observe:
+
+Pending
+
+Describe:
+
+kubectl describe pod huge-pod
+
+Read events carefully.
+
+6. Running State
+
+Pod successfully:
+
+Scheduled
+Containers started
+Ready to serve traffic
+Verify Running Pod
+kubectl get pods -o wide
+7. Failed State
+
+Container terminated unsuccessfully.
+
+Example
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: fail-pod
+
+spec:
+  containers:
+  - name: fail
+    image: busybox
+    command: ["false"]
+Why Failed?
+
+Command returns exit code:
+
+1
+
+Failure.
+
+8. Pod Restart Policies
+Types
+Policy	Meaning
+Always	Restart always
+OnFailure	Restart on failure
+Never	Never restart
+Example
+restartPolicy: OnFailure
+Default Policy
+Always
+9. Multi-Container Pods
+What are Multi-Container Pods?
+
+One Pod containing multiple containers.
+
+Why Use Them?
+
+Containers working together closely.
+
+Common Patterns
+Pattern	Purpose
+Sidecar	Helper container
+Ambassador	Proxy communication
+Adapter	Data transformation
+Example
+Pod
+├── Main App
+└── Log Collector
+Shared Network
+
+Inside same Pod:
+
+localhost communication
+
+Container A can access:
+
+localhost:3000
+
+of Container B.
+
+Multi-Container Pod Example
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: multi-container
+
+spec:
+  containers:
+
+  - name: nginx
+    image: nginx
+
+  - name: busybox
+    image: busybox
+    command: ["sleep", "3600"]
+Verify
+kubectl get pods
+Inspect
+kubectl describe pod multi-container
+10. Init Containers
+
+VERY IMPORTANT.
+
+What is Init Container?
+
+Runs BEFORE main containers start.
+
+Why Needed?
+
+Applications often need preparation.
+
+Examples:
+
+Database migrations
+Wait for dependency
+Download config
+Setup permissions
+Flow
+Init Container
+↓
+Completes successfully
+↓
+Main containers start
+Important Rule
+
+Main containers DO NOT start until init containers finish.
+
+Example
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: init-demo
+
+spec:
+  initContainers:
+  - name: init
+    image: busybox
+    command: ['sh', '-c', 'echo Init Done']
+
+  containers:
+  - name: nginx
+    image: nginx
+Verify
+kubectl describe pod init-demo
+
+Observe:
+
+Init containers section
+Real Production Usage
+
+Used heavily for:
+
+Waiting for databases
+Fetching secrets
+Initializing configs
+11. Sidecar Containers
+
+MOST IMPORTANT REAL-WORLD PATTERN.
+
+What is Sidecar?
+
+Helper container running alongside main container.
+
+Example Use Cases
+Use Case	Example
+Logging	Fluentd
+Monitoring	Prometheus exporter
+Proxy	Envoy
+Security	Service mesh
+Example Architecture
+Pod
+├── Application Container
+└── Logging Sidecar
+Why Sidecars Powerful
+
+Application remains simple.
+
+Helper functions separated cleanly.
+
+12. Ephemeral Containers
+What are Ephemeral Containers?
+
+Temporary debugging containers.
+
+Why Needed?
+
+Sometimes:
+
+Main container minimal
+No debugging tools installed
+
+Need temporary debug container.
+
+Example
+kubectl debug -it nginx-pod --image=busybox
+Use Cases
+Troubleshooting
+Network debugging
+Process inspection
+13. Static Pods
+What are Static Pods?
+
+Managed directly by kubelet.
+
+NOT by API server.
+
+Why Used?
+
+Critical system components.
+
+Example:
+
+API server
+ETCD
+
+Often static pods.
+
+Static Pod Location
+
+Usually:
+
+/etc/kubernetes/manifests/
+Important Difference
+Static Pod	Normal Pod
+Managed by kubelet	Managed by API server
+Local node only	Cluster-wide
+Critical components	Applications
+14. Pod Networking
+
+MOST IMPORTANT CONCEPT.
+
+Kubernetes Networking Model
+
+Every Pod gets:
+
+Unique IP address
+Pod-to-Pod Communication
+
+Pods communicate directly.
+
+No NAT required.
+
+Same Node Communication
+Pod A → Pod B
+
+Direct communication.
+
+Cross Node Communication
+
+CNI plugin handles routing.
+
+Verify Pod IPs
+kubectl get pods -o wide
+
+Observe:
+
+IP addresses
+Important Rule
+
+Containers inside same Pod:
+
+Share same IP
+Verify Shared Network Namespace
+kubectl exec -it multi-container -c busybox -- sh
+
+Then:
+
+wget localhost
+
+Access nginx container internally.
+
+15. Pod Storage
+Why Storage Needed?
+
+Containers are ephemeral.
+
+Data disappears if container dies.
+
+Volumes Solve This
+
+Volumes provide shared storage.
+
+Example
+volumes:
+- name: shared-data
+  emptyDir: {}
+Mount Volume
+volumeMounts:
+- mountPath: /data
+  name: shared-data
+Shared Between Containers
+
+All containers inside Pod can access same volume.
+
+16. Probes
+
+VERY IMPORTANT FOR PRODUCTION.
+
+What are Probes?
+
+Health checks.
+
+Types of Probes
+Probe	Purpose
+Liveness Probe	Is app alive?
+Readiness Probe	Ready for traffic?
+Startup Probe	Startup completed?
+Liveness Probe
+
+If failed:
+
+Container restarted
+Readiness Probe
+
+If failed:
+
+Removed from service traffic
+Example
+livenessProbe:
+  httpGet:
+    path: /
+    port: 80
+Why Probes Critical
+
+Without probes:
+
+Broken apps still receive traffic
+Users experience failures
+17. Resource Requests and Limits
+
+VERY IMPORTANT.
+
+Requests
+
+Minimum guaranteed resources.
+
+Limits
+
+Maximum allowed resources.
+
+Example
+resources:
+  requests:
+    memory: "64Mi"
+    cpu: "250m"
+
+  limits:
+    memory: "128Mi"
+    cpu: "500m"
+Why Important?
+
+Scheduler uses requests.
+
+Kernel enforces limits.
+
+If Memory Limit Exceeded
+
+Container gets:
+
+OOMKilled
+Lab — Trigger OOMKilled
+
+Create small memory limit.
+
+Run memory-intensive app.
+
+Observe:
+
+OOMKilled
+18. QoS Classes
+What are QoS Classes?
+
+Kubernetes pod priority under resource pressure.
+
+Types
+QoS	Description
+Guaranteed	Highest priority
+Burstable	Medium
+BestEffort	Lowest
+BestEffort
+
+No requests/limits.
+
+First to be evicted.
+
+Guaranteed
+
+Requests == Limits.
+
+Most protected.
+
+19. Pod YAML Deep Dive
+
+Full Example:
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: complete-pod
+  labels:
+    app: web
+
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+
+    ports:
+    - containerPort: 80
+
+    resources:
+      requests:
+        memory: "64Mi"
+      limits:
+        memory: "128Mi"
+
+    livenessProbe:
+      httpGet:
+        path: /
+        port: 80
+20. Pod Debugging
+
+MOST IMPORTANT PRACTICAL SKILL.
+
+Check Pods
+kubectl get pods
+Detailed Information
+kubectl describe pod <pod-name>
+Logs
+kubectl logs <pod-name>
+Shell Access
+kubectl exec -it <pod-name> -- sh
+Events
+kubectl get events
+21. Common Pod Errors
+CrashLoopBackOff
+
+Container repeatedly crashing.
+
+ImagePullBackOff
+
+Cannot pull image.
+
+Pending
+
+Scheduling failure.
+
+OOMKilled
+
+Memory exceeded.
+
+Error
+
+Container startup failure.
+
+22. Real Production Pod Patterns
+Web Application Pod
+Pod
+├── App Container
+├── Logging Sidecar
+└── Monitoring Exporter
+Service Mesh Pod
+Pod
+├── App Container
+└── Envoy Proxy Sidecar
+23. Deep Hands-On Labs
+LAB 1 — Create Basic Pod
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: nginx-pod
+
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+
+Apply:
+
+kubectl apply -f pod.yaml
+LAB 2 — Inspect Pod
+kubectl describe pod nginx-pod
+
+Observe:
+
+Events
+Conditions
+IP
+Node
+LAB 3 — Access Logs
+kubectl logs nginx-pod
+LAB 4 — Exec into Pod
+kubectl exec -it nginx-pod -- bash
+LAB 5 — Multi-Container Communication
+
+Create multi-container Pod.
+
+Exec into one container.
+
+Access another via:
+
+localhost
+LAB 6 — Init Container
+
+Create init container.
+
+Observe startup order.
+
+LAB 7 — Force CrashLoopBackOff
+command: ["false"]
+
+Observe:
+
+Restart behavior
+LAB 8 — Observe Restart Count
+kubectl get pods
+
+Watch:
+
+RESTARTS
+LAB 9 — Simulate Image Pull Failure
+
+Use invalid image.
+
+Observe:
+
+ImagePullBackOff
+LAB 10 — Resource Limits
+
+Set small memory limit.
+
+Stress container.
+
+Observe OOMKilled.
+
+24. Interview Questions
+Q1. What is Pod?
+
+Smallest deployable unit in Kubernetes.
+
+Q2. Why Pods instead of containers directly?
+
+To provide shared networking, storage, and lifecycle.
+
+Q3. Can Pod have multiple containers?
+
+Yes.
+
+Q4. Do containers inside Pod share IP?
+
+Yes.
+
+Q5. Difference between liveness and readiness probes?
+Probe	Purpose
+Liveness	Restart unhealthy app
+Readiness	Control traffic routing
+Q6. What causes CrashLoopBackOff?
+
+Repeated container crashes.
+
+Q7. What are init containers?
+
+Containers running before main app containers.
+
+Q8. What are sidecars?
+
+Helper containers running alongside app containers.
+
+Q9. Are Pods permanent?
+
+No. Pods are ephemeral.
+
+Q10. What happens if Pod dies?
+
+Controller creates replacement Pod.
+
+MOST IMPORTANT THINGS TO REMEMBER
+1. Pods are ephemeral
+
+Never store critical data inside Pod filesystem.
+
+2. Pods share network namespace
+
+Containers communicate via localhost.
+
+3. Pod IP changes after recreation
+
+Never depend directly on Pod IPs.
+
+Use Services.
+
+4. Probes are critical
+
+Production workloads require probes.
+
+5. Requests and limits matter
+
+Without them:
+
+Scheduling issues
+Resource starvation
+Node instability
+Next Recommended Topic
+

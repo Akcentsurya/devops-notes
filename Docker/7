@@ -1,0 +1,718 @@
+Docker Networking Deep Dive 🚀
+
+Today we are learning one of the MOST IMPORTANT Docker topics:
+
+Docker Networking
+
+This is the foundation of:
+
+Microservices
+Kubernetes
+Cloud-native applications
+Service communication
+
+Without networking:
+
+Containers cannot communicate
+Applications cannot scale
+Distributed systems cannot exist
+
+What We Will Learn 🔥
+PART 1 — Networking Fundamentals
+Why Docker networking exists
+Container communication
+Network namespaces
+Docker networking architecture
+PART 2 — Docker Network Types
+Bridge network
+Host network
+None network
+Overlay network
+Macvlan network
+PART 3 — Networking Internals
+veth pairs
+Linux bridge
+iptables
+NAT
+DNS
+Packet flow
+PART 4 — Architect-Level Topics
+Multi-host networking
+Service discovery
+Secure segmentation
+Production network strategy
+Hands-on Labs 🔥
+docker network ls
+docker network inspect
+docker network create
+Multi-container communication
+DNS testing
+Network isolation
+
+ 1. Why Docker Networking Exists 🔥
+
+MOST IMPORTANT UNDERSTANDING.
+
+Problem Without Networking
+
+Imagine:
+
+Container A → Frontend
+Container B → Backend
+Container C → Database
+
+Without networking:
+❌ Cannot communicate
+
+Real Company Example
+
+E-commerce application:
+
+Frontend
+   ↓
+API
+   ↓
+Database
+
+All components need communication.
+
+Docker Networking Solves
+
+✅ Container communication
+✅ Isolation
+✅ Security
+✅ Service discovery
+✅ Internet access
+
+2. Docker Networking Architecture 🔥
+Basic Architecture
+Container
+   ↓
+veth pair
+   ↓
+Docker Bridge
+   ↓
+Host Network
+   ↓
+Internet
+Main Components
+Component	Purpose
+Network Namespace	Isolation
+veth Pair	Virtual cable
+Linux Bridge	Virtual switch
+iptables	Traffic rules
+NAT	Address translation
+3. Network Namespaces 🔥
+
+Containers get:
+
+Separate network stack.
+
+Each container has:
+
+Own IP
+Own routing table
+Own interfaces
+Own ports
+Verify Inside Container
+
+Run:
+
+docker run -it ubuntu bash
+
+Inside:
+
+ip addr
+
+Observe:
+
+eth0
+lo
+Important Understanding
+
+Container network isolated from:
+
+Host
+Other containers
+4. Docker Network Types 🔥
+
+MOST IMPORTANT SECTION.
+
+Types Overview
+Network Type	Purpose
+Bridge	Default container networking
+Host	Share host network
+None	No networking
+Overlay	Multi-host networking
+Macvlan	Real network identity
+5. Bridge Network 🔥
+
+MOST COMMON NETWORK.
+
+What is Bridge Network?
+
+Default Docker network.
+
+Containers connect through:
+
+Linux bridge.
+Architecture
+Container A
+    ↓
+Docker Bridge (docker0)
+    ↓
+Container B
+Default Bridge Name
+docker0
+Why Important?
+
+Allows:
+
+Container-to-container communication
+Internet access
+Verify Networks
+docker network ls
+
+Observe:
+
+bridge
+host
+none
+Inspect Bridge Network
+docker network inspect bridge
+Observe
+Subnet
+Gateway
+Connected containers
+Create User-Defined Bridge
+docker network create mybridge
+Why User-Defined Better?
+
+✅ Automatic DNS
+✅ Better isolation
+✅ Easier communication
+
+Connect Containers
+
+Run container 1:
+
+docker run -dit --name c1 --network mybridge ubuntu
+
+Run container 2:
+
+docker run -dit --name c2 --network mybridge ubuntu
+Test Communication
+
+Enter c1:
+
+docker exec -it c1 bash
+
+Ping c2:
+
+ping c2
+IMPORTANT 🔥
+
+Docker DNS automatically resolves:
+
+c2 → IP address
+Real Company Usage
+
+Bridge networks used for:
+
+Single-host microservices
+Dev environments
+Docker Compose apps
+6. Host Network 🔥
+What is Host Network?
+
+Container shares Host network directly.
+Architecture
+Container
+    ↓
+Host Network Stack
+
+No isolation.
+
+Run Host Network
+docker run --network host nginx
+What Happens?
+
+Container uses:
+
+Host IP
+Host ports directly
+Advantages
+
+✅ High performance
+✅ No NAT overhead
+
+Disadvantages
+
+❌ Less isolation
+❌ Port conflicts
+
+Real Company Usage
+
+Used for:
+
+High-performance apps
+Monitoring agents
+Network tools
+Verify
+
+Inside container:
+
+ip addr
+
+Observe:
+
+Same interfaces as host.
+7. None Network 🔥
+What is None Network?
+
+Container gets No network access.
+Run
+docker run --network none ubuntu
+Verify
+
+Inside:
+
+ip addr
+
+Observe:
+
+Only loopback interface.
+Why Important?
+
+Maximum isolation.
+
+Real Company Usage
+
+Used for:
+
+Security-sensitive workloads
+Batch processing
+Offline containers
+8. Overlay Network 🔥
+
+VERY IMPORTANT FOR KUBERNETES & SWARM.
+
+What is Overlay Network?
+
+Enables networking across:
+
+Multiple Docker hosts.
+Architecture
+Host 1 Container
+        ↓
+Overlay Network
+        ↓
+Host 2 Container
+Why Needed?
+
+Bridge works only On single host.
+
+Overlay works Across servers.
+Real Company Usage
+
+Critical for:
+
+Kubernetes
+Docker Swarm
+Distributed microservices
+Technology Used
+
+Usually:
+
+VXLAN tunneling.
+Advantages
+
+✅ Multi-host communication
+✅ Scalable
+✅ Distributed systems
+
+Disadvantages
+
+❌ More complexity
+❌ Encapsulation overhead
+
+9. Macvlan Network 🔥
+
+Advanced enterprise topic.
+
+What is Macvlan?
+
+Container gets:
+
+Real MAC address
+Real LAN identity
+Architecture
+Container → Appears as real device on LAN
+Why Important?
+
+Container behaves like:
+
+Physical machine.
+Real Company Usage
+
+Used for:
+
+Legacy apps
+Network appliances
+Monitoring tools
+Advantages
+
+✅ Direct LAN access
+✅ No NAT
+✅ Better compatibility
+
+Disadvantages
+
+❌ Complex setup
+❌ Harder management
+
+10. veth Pairs 🔥
+
+SUPER IMPORTANT INTERNAL.
+
+What is veth Pair?
+
+Virtual Ethernet cable.
+
+Architecture
+Container eth0
+      ↔
+Host veth interface
+Meaning
+
+One side:
+
+Inside container
+
+Other side:
+
+Attached to bridge
+Real Packet Flow
+Container
+   ↓
+veth
+   ↓
+Bridge
+   ↓
+Host NIC
+   ↓
+Internet
+Verify veth Interfaces
+
+On host:
+
+ip link
+
+Observe:
+
+vethxxxxx
+11. Linux Bridge 🔥
+What is Linux Bridge?
+
+Virtual network switch.
+
+Docker Default Bridge
+docker0
+
+acts as switch.
+
+Responsibilities
+Connect containers
+Forward packets
+Manage internal networking
+Inspect Bridge
+brctl show
+
+(May require installation)
+
+12. iptables 🔥
+
+VERY IMPORTANT.
+
+What is iptables?
+
+Linux firewall + packet filtering system.
+
+Docker Uses iptables For
+
+✅ NAT
+✅ Port forwarding
+✅ Security rules
+
+Example
+docker run -p 8080:80 nginx
+
+Docker automatically creates:
+
+iptables rules.
+Verify
+sudo iptables -t nat -L
+Real Company Importance
+
+Controls:
+
+Traffic flow
+Security
+Isolation
+13. NAT (Network Address Translation) 🔥
+What is NAT?
+
+Converts:
+
+Private container IP
+TO
+Host public IP
+Why Needed?
+
+Containers usually use:
+
+172.x.x.x
+
+Private IPs.
+
+Internet Communication
+Container IP
+    ↓
+NAT
+    ↓
+Host IP
+    ↓
+Internet
+Port Mapping Example
+docker run -p 8080:80 nginx
+
+Meaning:
+
+Host:8080 → Container:80
+14. Docker DNS 🔥
+
+VERY IMPORTANT.
+
+Problem Without DNS
+
+Containers would need:
+
+Hardcoded IPs.
+
+Bad idea ❌
+
+Docker Solution
+
+Built-in DNS server.
+
+Example
+ping mysql
+
+Docker resolves:
+
+mysql → container IP
+Why Important?
+
+Supports:
+
+Dynamic environments
+Microservices
+Real Company Usage
+
+Service-to-service communication.
+
+HANDS-ON LABS 🔥
+LAB 1 — List Networks
+docker network ls
+LAB 2 — Inspect Bridge Network
+docker network inspect bridge
+LAB 3 — Create Custom Network
+docker network create dev-network
+LAB 4 — Run Containers
+docker run -dit --name app1 --network dev-network ubuntu
+docker run -dit --name app2 --network dev-network ubuntu
+LAB 5 — Test DNS
+
+Enter app1:
+
+docker exec -it app1 bash
+
+Install ping:
+
+apt update && apt install iputils-ping -y
+
+Ping app2:
+
+ping app2
+
+Observe:
+
+Name resolution working.
+LAB 6 — Host Network
+docker run --network host nginx
+LAB 7 — None Network
+docker run -it --network none ubuntu
+
+Inside:
+
+ip addr
+
+Observe:
+
+Only loopback.
+LAB 8 — Port Mapping
+docker run -d -p 8080:80 nginx
+
+Open browser:
+
+http://localhost:8080
+LAB 9 — Check iptables
+sudo iptables -t nat -L
+
+Observe Docker-created rules.
+
+ARCHITECT-LEVEL TOPICS 🔥
+1. Multi-Host Networking
+
+Modern applications run across:
+
+Multiple servers.
+Solution
+
+Overlay networks.
+
+Kubernetes Uses
+CNI plugins
+VXLAN
+SDN
+Examples
+Calico
+Flannel
+Cilium
+2. Secure Segmentation 🔥
+
+VERY IMPORTANT.
+
+Why Needed?
+
+Not every container should communicate.
+
+Example
+Frontend → API
+API → Database
+Frontend ❌ Database
+Solution
+
+Separate networks.
+
+Example
+docker network create frontend-net
+docker network create backend-net
+Real Company Usage
+
+Zero-trust networking.
+
+3. Service Discovery 🔥
+
+In dynamic systems:
+
+Container IPs change constantly.
+Solution
+
+DNS-based discovery.
+
+Kubernetes Service Discovery
+service-name.namespace.svc.cluster.local
+Docker Compose Service Discovery
+
+Uses:
+
+Container names
+Production Networking Strategy 🔥
+Typical Architecture
+Internet
+   ↓
+Load Balancer
+   ↓
+Frontend Network
+   ↓
+Backend Network
+   ↓
+Database Network
+Benefits
+
+✅ Isolation
+✅ Security
+✅ Scalability
+
+INTERVIEW QUESTIONS 🔥
+What is Docker bridge network?
+
+Default single-host container network.
+
+Difference between bridge and host network?
+
+Bridge provides isolation.
+Host shares host network stack.
+
+What is Overlay network?
+
+Multi-host container networking solution.
+
+What is veth pair?
+
+Virtual Ethernet cable connecting container and host.
+
+Why Docker uses iptables?
+
+NAT, port forwarding, and firewall rules.
+
+What is NAT?
+
+Converts private container IPs to host IP.
+
+Why Docker DNS important?
+
+Enables dynamic service discovery.
+
+REAL COMPANY BEST PRACTICES 🔥
+Use User-Defined Networks
+
+Better DNS + isolation.
+
+Avoid Host Network Unless Necessary
+
+Security risk.
+
+Use Network Segmentation
+
+Separate:
+
+Frontend
+Backend
+Databases
+Restrict Container Communication
+
+Least privilege networking.
+
+Monitor Traffic
+
+Use:
+
+Prometheus
+Cilium
+eBPF tools
+MINI CHALLENGE 🔥
+
+Complete all:
+
+List networks
+Create custom bridge
+Run 2 containers
+Test DNS communication
+Use host network
+Use none network
+Map ports
+Inspect bridge
+Check iptables rules
+Design frontend/backend segmented networks
